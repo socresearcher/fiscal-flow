@@ -31,7 +31,7 @@ Run `python daten/bauen.py`. The source files are in `daten/quellen/`; another f
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
-English version. Version 1.1.0: 596 cross-checks, 0 deviations.
+English version. Version 1.2.0: 596 cross-checks, 0 deviations.
 
 ## Known gaps
 

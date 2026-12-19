@@ -41,7 +41,11 @@
       zeige(teile, x, y) {
         t.replaceChildren();
         for (const p of teile) {
-          if (p.wert != null) h("div", "tt-w", p.wert, t);
+          if (p.wert != null) {
+            const w = h("div", "tt-w", null, t);
+            if (p.symbol) w.appendChild(FF.icon(p.symbol));
+            w.appendChild(document.createTextNode(p.wert));
+          }
           if (p.titel != null) h("div", "tt-t", p.titel, t);
           if (p.zeile != null) h("div", "tt-z", p.zeile, t);
           if (p.hinweis) h("div", "tt-h", p.hinweis, t);

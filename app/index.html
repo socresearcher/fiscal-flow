@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.1.0">
+  <link rel="stylesheet" href="css/app.css?v=1.2.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -69,6 +69,11 @@
     <div class="arbeitsflaeche" id="ansicht-fluss">
       <div class="diagramm-spalte">
         <div class="werkzeug" role="group" aria-label="Diagram tools" data-t-label="Diagrammwerkzeuge">
+          <div class="vb-wahl nur-vollbild">
+            <span class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land-vb"></span>
+            <span class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich-vb"></span>
+            <span class="seg" role="radiogroup" aria-label="Year" data-t-label="Jahr" id="s-jahr-vb"></span>
+          </div>
           <div class="suche" role="search">
             <span data-ic="search" data-ic-klasse="suche-ic"></span>
             <input type="search" id="w-suche" placeholder="Search items …" data-t-platz="Position suchen …" autocomplete="off" spellcheck="false"
@@ -86,7 +91,6 @@
           <span class="werkzeug-rechts">
             <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
             <span class="trenner" aria-hidden="true"></span>
-            <span class="seg nur-vollbild" role="radiogroup" aria-label="Year" data-t-label="Jahr" id="s-jahr-vb"></span>
             <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
             <button type="button" class="btn nur-vollbild" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
             <button type="button" class="btn" id="b-vollbild" aria-label="Full screen" aria-pressed="false" title="Show the diagram in full screen (F)" data-t-title="Diagramm im Vollbild zeigen (F)" data-t-label="Vollbild"><span data-ic="vollbild"></span><span data-t="Vollbild">Full screen</span></button>
@@ -159,7 +163,7 @@
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom buttons, Ctrl + mouse wheel or pinch with two fingers.</span></li>
           <li><span data-ic="hand"></span><span>Drag with the mouse or swipe with one finger to move the section shown.</span></li>
-          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; “Exit” or Esc returns.</span></li>
+          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; country, area and year stay selectable. “Exit” or Esc returns.</span></li>
         </ul>
         <h3>Keyboard</h3>
         <table class="daten kompakt tasten">
@@ -194,7 +198,7 @@
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Lupen-Knöpfe, Strg + Mausrad oder zwei Finger spreizen.</span></li>
           <li><span data-ic="hand"></span><span>Mit der Maus ziehen oder mit einem Finger wischen, um den Ausschnitt zu verschieben.</span></li>
-          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; „Beenden“ oder Esc kehrt zurück.</span></li>
+          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; Land, Bereich und Jahr bleiben wählbar. „Beenden“ oder Esc kehrt zurück.</span></li>
         </ul>
         <h3>Tastatur</h3>
         <table class="daten kompakt tasten">
@@ -269,19 +273,19 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.1.0"></script>
-  <script src="daten/texte-en.js?v=1.1.0"></script>
-  <script src="js/icons.js?v=1.1.0"></script>
-  <script src="js/symbole.js?v=1.1.0"></script>
-  <script src="js/sprache.js?v=1.1.0"></script>
-  <script src="js/adresse.js?v=1.1.0"></script>
-  <script src="js/format.js?v=1.1.0"></script>
-  <script src="js/modell.js?v=1.1.0"></script>
-  <script src="js/layout.js?v=1.1.0"></script>
-  <script src="js/sankey.js?v=1.1.0"></script>
-  <script src="js/vergleich.js?v=1.1.0"></script>
-  <script src="js/panel.js?v=1.1.0"></script>
-  <script src="js/ueberleitung.js?v=1.1.0"></script>
-  <script src="js/app.js?v=1.1.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.2.0"></script>
+  <script src="daten/texte-en.js?v=1.2.0"></script>
+  <script src="js/icons.js?v=1.2.0"></script>
+  <script src="js/symbole.js?v=1.2.0"></script>
+  <script src="js/sprache.js?v=1.2.0"></script>
+  <script src="js/adresse.js?v=1.2.0"></script>
+  <script src="js/format.js?v=1.2.0"></script>
+  <script src="js/modell.js?v=1.2.0"></script>
+  <script src="js/layout.js?v=1.2.0"></script>
+  <script src="js/sankey.js?v=1.2.0"></script>
+  <script src="js/vergleich.js?v=1.2.0"></script>
+  <script src="js/panel.js?v=1.2.0"></script>
+  <script src="js/ueberleitung.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
 </body>
 </html>

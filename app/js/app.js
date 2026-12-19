@@ -184,11 +184,10 @@
     }
   }
   function steuerleiste() {
-    segment($("s-land"), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
-    segment($("s-bereich"), uebersetzt(BEREICHE), Z.bereich, (v) => { Z.bereich = v; auswahl.clear(); detail = null; alles(); });
+    for (const id of ["s-land", "s-land-vb"]) segment($(id), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
+    for (const id of ["s-bereich", "s-bereich-vb"]) segment($(id), uebersetzt(BEREICHE), Z.bereich, (v) => { Z.bereich = v; auswahl.clear(); detail = null; alles(); });
     segment($("s-ansicht"), uebersetzt(ANSICHTEN), Z.ansicht, (v) => { Z.ansicht = v; alles(); });
-    segment($("s-jahr"), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
-    segment($("s-jahr-vb"), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
+    for (const id of ["s-jahr", "s-jahr-vb"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
     optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
     optionen($("w-vgl"), [["", t("keines")]].concat(J.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
     // Überleitungen verbinden alle Bereiche: Bereich, Gliederung und „% der Summe“ haben dort keine Bedeutung
@@ -787,17 +786,19 @@
   }
   /* Die gewählte Position in den freien Bereich über dem Blatt rollen */
   function sichtbarUeberBlatt(d) {
-    if (!d || (window.innerWidth > 1100 && !(vollbild && graphen.length > 1))) return;
+    if (!d || window.innerWidth > 1100) return;
     const karte = document.querySelector(`#diagramme .diagramm-karte[data-ds="${CSS.escape(d.dsId)}"]`);
     const el = karte && karte.querySelector(`[data-key="${CSS.escape(d.key)}"]`);
     if (!el) return;
     const huelle = karte.querySelector(".huelle");
     const r = el.getBoundingClientRect(), rh = huelle.getBoundingClientRect();
-    if (r.left < rh.left || r.right + 110 > rh.right) huelle.scrollBy({ left: r.left + 60 - (rh.left + rh.right) / 2, behavior: weniger() ? "auto" : "smooth" });
+    const seitlich = vollbild && window.innerWidth > 700; // Details rechts über dem Diagramm statt unten
+    const rechts = seitlich ? Math.max(rh.left + 120, $("panel").getBoundingClientRect().left) : rh.right;
+    if (r.left < rh.left || r.right + 110 > rechts) huelle.scrollBy({ left: r.left + 60 - (rh.left + rechts) / 2, behavior: weniger() ? "auto" : "smooth" });
     // Im Vollbild rollt die Diagrammfläche selbst, sonst die Seite
     const roller = vollbild ? $("diagramme") : window;
     const oben = vollbild ? $("diagramme").getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kopf-h")) || 56;
-    const unten = window.innerHeight - $("panel").offsetHeight - 16;
+    const unten = seitlich ? $("diagramme").getBoundingClientRect().bottom : window.innerHeight - $("panel").offsetHeight - 16;
     const mitte = Math.min(r.top + 40, (r.top + r.bottom) / 2);
     if (r.top < oben + 8 || r.top + 40 > unten) roller.scrollBy({ top: mitte - (oben + unten) / 2, behavior: weniger() ? "auto" : "smooth" });
   }

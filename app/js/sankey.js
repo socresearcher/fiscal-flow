@@ -382,7 +382,7 @@
     const tip = opt.tooltip;
     const tipKnoten = (k, ev) => {
       const v = k.werte[opt.ji];
-      const teile = [{ wert: FF.fmt.wert(v, opt.einheit, basis(k)) }, { titel: k.name }];
+      const teile = [{ wert: FF.fmt.wert(v, opt.einheit, basis(k)), symbol: symbolVon(k) }, { titel: k.name }];
       if (opt.einheit !== "mrd") teile.push({ zeile: FF.fmt.mio(v) });
       if (opt.vgl != null && opt.vgl !== opt.ji) {
         const p = FF.fmt.aenderung(v, k.werte[opt.vgl]);

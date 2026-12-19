@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- Country and area can be switched in full screen
+- The card shown when pointing at an item includes its symbol
+
+### Fixed
+
+- Full screen uses the whole width; details open on the right below the toolbar instead of narrowing it
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
