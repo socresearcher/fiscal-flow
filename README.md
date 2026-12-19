@@ -1,0 +1,57 @@
+# Fiscal Flow
+
+Interactive flow diagrams of economic output, public finances and social protection in Austria and Germany, 2023–2025.
+
+The app shows where public money comes from and what it is used for, based on official statistics only. Nothing is
+estimated: every figure is a published value or a sum or difference of published values, and gaps are shown as gaps.
+
+## What it shows
+
+| Area | Content |
+|---|---|
+| Economy | GDP by industry and by type of income; taxes and social contributions by paying and receiving sector (ESA 2010) |
+| Government | Revenue and expenditure of general government by type and by function (ESA 2010, COFOG) |
+| Social protection | Receipts, schemes and benefits (ESSPROS for Austria, Sozialbudget for Germany) |
+
+The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
+explains step by step how their totals relate to each other.
+
+## Use
+
+Open `app/index.html` in a browser. No installation, no server, no internet connection needed.
+
+- Click an item for its meaning, values, calculation and sources.
+- Use the circle next to an item to expand or collapse it.
+- Compare both countries, two years, or values in billion euros, % of the total and % of GDP.
+- Copy a link to the current view, or switch to a table.
+- The interface is available in English and German, with a light and a dark theme.
+
+## Structure
+
+```
+app/                 the complete app: static files, no libraries, no build step
+daten/               build script, explanations, translations and cross-checks of the data package
+daten/quellen/       source files, as far as their licence allows redistribution
+tools/               check of the two languages
+wrangler.jsonc       optional: hosting on Cloudflare Workers Static Assets
+```
+
+File names, code comments and the source language of the texts are German.
+
+`app/` can be served by any static web server. The security headers are in `app/_headers` (Cloudflare format).
+
+## Limits
+
+- Austria and Germany record social protection with different methods; the app names the differences where they matter.
+- Values for recent years are partly provisional or estimated and can be revised by the offices.
+- This is an independent project, not an official publication and not financial or policy advice.
+
+## Licence
+
+Code: [MIT](LICENSE). Data: terms of Eurostat, Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
+Other notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+---
+
+**Deutsch:** Fiscal Flow zeigt Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in Österreich und Deutschland als
+interaktive Flussdiagramme. Zum Starten `app/index.html` öffnen; die Sprache lässt sich oben rechts umstellen.

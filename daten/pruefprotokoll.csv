@@ -1,0 +1,492 @@
+﻿Datensatz;Prüfung;Soll;Ist;Abweichung;Ergebnis
+DE-sozial;2023: I-2 Finanzierung nach Quellen = Finanzierung insgesamt;1323292.000;1323292.000;0.000;ok
+DE-sozial;2023: I-2 Finanzierungsarten (Unterarten) = Finanzierung insgesamt;1323292.000;1323291.000;-1.000;ok
+DE-sozial;2023: I-2 Funktionen + Verwaltung + Sonstige = Leistungen insgesamt;1265510.000;1265511.000;1.000;ok
+DE-sozial;2023: I-2 Leistungsarten = Leistungen insgesamt;1265510.000;1265510.000;0.000;ok
+DE-sozial;2023: I-2 Finanzierungssaldo = Finanzierung − Leistungen;57781.000;57782.000;1.000;ok
+DE-sozial;2024: I-2 Finanzierung nach Quellen = Finanzierung insgesamt;1401491.000;1401492.000;1.000;ok
+DE-sozial;2024: I-2 Finanzierungsarten (Unterarten) = Finanzierung insgesamt;1401491.000;1401491.000;0.000;ok
+DE-sozial;2024: I-2 Funktionen + Verwaltung + Sonstige = Leistungen insgesamt;1354137.000;1354137.000;0.000;ok
+DE-sozial;2024: I-2 Leistungsarten = Leistungen insgesamt;1354137.000;1354137.000;0.000;ok
+DE-sozial;2024: I-2 Finanzierungssaldo = Finanzierung − Leistungen;47354.000;47354.000;0.000;ok
+DE-sozial;2025: I-2 Finanzierung nach Quellen = Finanzierung insgesamt;1488239.000;1488239.000;0.000;ok
+DE-sozial;2025: I-2 Finanzierungsarten (Unterarten) = Finanzierung insgesamt;1488239.000;1488239.000;0.000;ok
+DE-sozial;2025: I-2 Funktionen + Verwaltung + Sonstige = Leistungen insgesamt;1430950.000;1430950.000;0.000;ok
+DE-sozial;2025: I-2 Leistungsarten = Leistungen insgesamt;1430950.000;1430951.000;1.000;ok
+DE-sozial;2025: I-2 Finanzierungssaldo = Finanzierung − Leistungen;57289.000;57289.000;0.000;ok
+DE-sozial;2024: III-5 Unternehmen: Summe der Arten = Insgesamt;384543.000;384543.000;0.000;ok
+DE-sozial;2024: III-5 Bund: Summe der Arten = Insgesamt;282306.000;282307.000;1.000;ok
+DE-sozial;2024: III-5 Länder: Summe der Arten = Insgesamt;127445.000;127445.000;0.000;ok
+DE-sozial;2024: III-5 Gemeinden: Summe der Arten = Insgesamt;151641.000;151642.000;1.000;ok
+DE-sozial;2024: III-5 Sozialversicherung: Summe der Arten = Insgesamt;5261.000;5260.000;-1.000;ok
+DE-sozial;2024: III-5 Private Organisationen: Summe der Arten = Insgesamt;14645.000;14645.000;0.000;ok
+DE-sozial;2024: III-5 Private Haushalte: Summe der Arten = Insgesamt;435650.000;435650.000;0.000;ok
+DE-sozial;2024: III-5 Übrige Welt: Summe der Arten = Insgesamt;1.000;1.000;0.000;ok
+DE-sozial;2024: III-5 Summe = I-2 Finanzierung;1401491.000;1401493.000;2.000;ok
+DE-sozial;2024: III-1 Institution 11: Leistungsarten = Leistungen insgesamt;409398.000;409398.000;0.000;ok
+DE-sozial;2024: III-1 Institution 11: Finanzierungsarten = Finanzierung insgesamt;409090.000;409091.000;1.000;ok
+DE-sozial;2024: III-1 Institution 12: Leistungsarten = Leistungen insgesamt;327121.000;327120.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 12: Finanzierungsarten = Finanzierung insgesamt;316429.000;316430.000;1.000;ok
+DE-sozial;2024: III-1 Institution 13: Leistungsarten = Leistungen insgesamt;65677.000;65677.000;0.000;ok
+DE-sozial;2024: III-1 Institution 13: Finanzierungsarten = Finanzierung insgesamt;66539.000;66538.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 14: Leistungsarten = Leistungen insgesamt;16466.000;16466.000;0.000;ok
+DE-sozial;2024: III-1 Institution 14: Finanzierungsarten = Finanzierung insgesamt;18180.000;18180.000;0.000;ok
+DE-sozial;2024: III-1 Institution 15: Leistungsarten = Leistungen insgesamt;40258.000;40258.000;0.000;ok
+DE-sozial;2024: III-1 Institution 15: Finanzierungsarten = Finanzierung insgesamt;39793.000;39792.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 21: Leistungsarten = Leistungen insgesamt;2900.000;2899.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 21: Finanzierungsarten = Finanzierung insgesamt;2897.000;2898.000;1.000;ok
+DE-sozial;2024: III-1 Institution 22: Leistungsarten = Leistungen insgesamt;9922.000;9923.000;1.000;ok
+DE-sozial;2024: III-1 Institution 22: Finanzierungsarten = Finanzierung insgesamt;24787.000;24787.000;0.000;ok
+DE-sozial;2024: III-1 Institution 23: Leistungsarten = Leistungen insgesamt;2700.000;2700.000;0.000;ok
+DE-sozial;2024: III-1 Institution 23: Finanzierungsarten = Finanzierung insgesamt;15402.000;15401.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 24: Leistungsarten = Leistungen insgesamt;31803.000;31802.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 24: Finanzierungsarten = Finanzierung insgesamt;32575.000;32575.000;0.000;ok
+DE-sozial;2024: III-1 Institution 25: Leistungsarten = Leistungen insgesamt;3131.000;3130.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 25: Finanzierungsarten = Finanzierung insgesamt;6107.000;6107.000;0.000;ok
+DE-sozial;2024: III-1 Institution 31: Leistungsarten = Leistungen insgesamt;76454.000;76454.000;0.000;ok
+DE-sozial;2024: III-1 Institution 31: Finanzierungsarten = Finanzierung insgesamt;81207.000;81207.000;0.000;ok
+DE-sozial;2024: III-1 Institution 32: Leistungsarten = Leistungen insgesamt;4873.000;4872.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 32: Finanzierungsarten = Finanzierung insgesamt;4873.000;4873.000;0.000;ok
+DE-sozial;2024: III-1 Institution 33: Leistungsarten = Leistungen insgesamt;22878.000;22879.000;1.000;ok
+DE-sozial;2024: III-1 Institution 33: Finanzierungsarten = Finanzierung insgesamt;23116.000;23117.000;1.000;ok
+DE-sozial;2024: III-1 Institution 41: Leistungsarten = Leistungen insgesamt;72142.000;72142.000;0.000;ok
+DE-sozial;2024: III-1 Institution 41: Finanzierungsarten = Finanzierung insgesamt;72142.000;72142.000;0.000;ok
+DE-sozial;2024: III-1 Institution 42: Leistungsarten = Leistungen insgesamt;37321.000;37321.000;0.000;ok
+DE-sozial;2024: III-1 Institution 42: Finanzierungsarten = Finanzierung insgesamt;46070.000;46070.000;0.000;ok
+DE-sozial;2024: III-1 Institution 43: Leistungsarten = Leistungen insgesamt;15698.000;15698.000;0.000;ok
+DE-sozial;2024: III-1 Institution 43: Finanzierungsarten = Finanzierung insgesamt;26889.000;26890.000;1.000;ok
+DE-sozial;2024: III-1 Institution 44: Leistungsarten = Leistungen insgesamt;2167.000;2166.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 44: Finanzierungsarten = Finanzierung insgesamt;2167.000;2167.000;0.000;ok
+DE-sozial;2024: III-1 Institution 51: Leistungsarten = Leistungen insgesamt;640.000;640.000;0.000;ok
+DE-sozial;2024: III-1 Institution 51: Finanzierungsarten = Finanzierung insgesamt;640.000;640.000;0.000;ok
+DE-sozial;2024: III-1 Institution 52: Leistungsarten = Leistungen insgesamt;3.000;3.000;0.000;ok
+DE-sozial;2024: III-1 Institution 52: Finanzierungsarten = Finanzierung insgesamt;3.000;3.000;0.000;ok
+DE-sozial;2024: III-1 Institution 53: Leistungsarten = Leistungen insgesamt;1840.000;1840.000;0.000;ok
+DE-sozial;2024: III-1 Institution 53: Finanzierungsarten = Finanzierung insgesamt;1840.000;1840.000;0.000;ok
+DE-sozial;2024: III-1 Institution 54: Leistungsarten = Leistungen insgesamt;532.000;533.000;1.000;ok
+DE-sozial;2024: III-1 Institution 54: Finanzierungsarten = Finanzierung insgesamt;532.000;532.000;0.000;ok
+DE-sozial;2024: III-1 Institution 61: Leistungsarten = Leistungen insgesamt;61076.000;61076.000;0.000;ok
+DE-sozial;2024: III-1 Institution 61: Finanzierungsarten = Finanzierung insgesamt;61076.000;61076.000;0.000;ok
+DE-sozial;2024: III-1 Institution 62: Leistungsarten = Leistungen insgesamt;7949.000;7949.000;0.000;ok
+DE-sozial;2024: III-1 Institution 62: Finanzierungsarten = Finanzierung insgesamt;7949.000;7949.000;0.000;ok
+DE-sozial;2024: III-1 Institution 63: Leistungsarten = Leistungen insgesamt;58186.000;58187.000;1.000;ok
+DE-sozial;2024: III-1 Institution 63: Finanzierungsarten = Finanzierung insgesamt;58186.000;58186.000;0.000;ok
+DE-sozial;2024: III-1 Institution 64: Leistungsarten = Leistungen insgesamt;1395.000;1395.000;0.000;ok
+DE-sozial;2024: III-1 Institution 64: Finanzierungsarten = Finanzierung insgesamt;1395.000;1395.000;0.000;ok
+DE-sozial;2024: III-1 Institution 65: Leistungsarten = Leistungen insgesamt;2926.000;2927.000;1.000;ok
+DE-sozial;2024: III-1 Institution 65: Finanzierungsarten = Finanzierung insgesamt;2926.000;2926.000;0.000;ok
+DE-sozial;2024: III-1 Institution 66: Leistungsarten = Leistungen insgesamt;60305.000;60304.000;-1.000;ok
+DE-sozial;2024: III-1 Institution 66: Finanzierungsarten = Finanzierung insgesamt;60305.000;60305.000;0.000;ok
+DE-sozial;2024: III-1 Institution 67: Leistungsarten = Leistungen insgesamt;73987.000;73987.000;0.000;ok
+DE-sozial;2024: III-1 Institution 67: Finanzierungsarten = Finanzierung insgesamt;73987.000;73987.000;0.000;ok
+DE-sozial;2024: III-1 Institution 68: Leistungsarten = Leistungen insgesamt;5227.000;5227.000;0.000;ok
+DE-sozial;2024: III-1 Institution 68: Finanzierungsarten = Finanzierung insgesamt;5227.000;5227.000;0.000;ok
+DE-sozial;2024: III-1 Finanzierung ohne interne Zahlungen = Insgesamt;1401491.000;1401490.000;-1.000;ok
+DE-sozial;2024: III-1 Leistungen ohne interne Zahlungen = Insgesamt;1354137.000;1354134.000;-3.000;ok
+DE-sozial;2024: III-1 Leistungen insgesamt = I-2;1354137.000;1354137.000;0.000;ok
+DE-sozial;2024: Art ag_tats: III-1 (Institutionen) = III-5 (Quellen);359079.000;359079.000;0.000;ok
+DE-sozial;2024: Art ag_unterst: III-1 (Institutionen) = III-5 (Quellen);120332.000;120333.000;1.000;ok
+DE-sozial;2024: Art steuer: III-1 (Institutionen) = III-5 (Quellen);468483.000;468480.000;-3.000;ok
+DE-sozial;2024: Art sonstige: III-1 (Institutionen) = III-5 (Quellen);26716.000;26716.000;0.000;ok
+DE-sozial;2024: Beiträge der Versicherten: III-1 = III-5;426883.000;426882.000;-1.000;ok
+DE-sozial;2024: III-3 Gruppe 1 = III-1 ohne interne Zahlungen;792017.000;792016.000;-1.000;ok
+DE-sozial;2024: III-3 Gruppe 2 = III-1 ohne interne Zahlungen;81768.000;81768.000;0.000;ok
+DE-sozial;2024: III-3 Gruppe 3 = III-1 ohne interne Zahlungen;106524.000;106525.000;1.000;ok
+DE-sozial;2024: III-3 Gruppe 4 = III-1 ohne interne Zahlungen;147267.000;147269.000;2.000;ok
+DE-sozial;2024: III-3 Gruppe 5 = III-1 ohne interne Zahlungen;3017.000;3015.000;-2.000;ok
+DE-sozial;2024: III-3 Gruppe 6 = III-1 ohne interne Zahlungen;270898.000;270897.000;-1.000;ok
+DE-sozial;2024: III-3 Summe der Gruppen = Finanzierung insgesamt;1401491.000;1401490.000;-1.000;ok
+DE-sozial;2024: Beiträge von Bürgergeld, Sozialhilfe und Sondersystemen an die SV (III-1) = Differenz der Gruppensummen (III-2);8737.000;8737.000;0.000;ok
+DE-sozial;2024: III-2 Funktion Krankheit: konsolidierte Flüsse = Insgesamt (Zeile 0);437554.000;437553.000;-1.000;ok
+DE-sozial;2024: III-2 Funktion Invalidität: konsolidierte Flüsse = Insgesamt (Zeile 0);89827.000;89828.000;1.000;ok
+DE-sozial;2024: III-2 Funktion Alter: konsolidierte Flüsse = Insgesamt (Zeile 0);466434.000;466434.000;0.000;ok
+DE-sozial;2024: III-2 Funktion Hinterbliebene: konsolidierte Flüsse = Insgesamt (Zeile 0);68524.000;68524.000;0.000;ok
+DE-sozial;2024: III-2 Funktion Kinder: konsolidierte Flüsse = Insgesamt (Zeile 0);148571.000;148572.000;1.000;ok
+DE-sozial;2024: III-2 Funktion Ehegatten: konsolidierte Flüsse = Insgesamt (Zeile 0);3094.000;3095.000;1.000;ok
+DE-sozial;2024: III-2 Funktion Mutterschaft: konsolidierte Flüsse = Insgesamt (Zeile 0);3786.000;3785.000;-1.000;ok
+DE-sozial;2024: III-2 Funktion Arbeitslosigkeit: konsolidierte Flüsse = Insgesamt (Zeile 0);45493.000;45492.000;-1.000;ok
+DE-sozial;2024: III-2 Funktion Wohnen: konsolidierte Flüsse = Insgesamt (Zeile 0);27541.000;27541.000;0.000;ok
+DE-sozial;2024: III-2 Funktion Allgemeine Lebenshilfen: konsolidierte Flüsse = Insgesamt (Zeile 0);8485.000;8484.000;-1.000;ok
+DE-sozial;2024: III-2 Funktion Verwaltungsausgaben: konsolidierte Flüsse = Insgesamt (Zeile 0);48546.000;48547.000;1.000;ok
+DE-sozial;2024: III-2 Funktion Sonstige Ausgaben: konsolidierte Flüsse = Insgesamt (Zeile 0);6282.000;6282.000;0.000;ok
+DE-sozial;2024: III-2 Sozialversicherung (Gruppe 1) = Summe der Zweige ohne interne Zahlungen (III-1);806963.000;806962.000;-1.000;ok
+DE-sozial;2024: III-2 Gruppe 3 = Summe ihrer Institutionen;104205.000;104205.000;0.000;ok
+DE-sozial;2024: III-2 Gruppe 4 = Summe ihrer Institutionen;127327.000;127328.000;1.000;ok
+DE-sozial;2024: III-2 Gruppe 5 = Summe ihrer Institutionen;2910.000;2908.000;-2.000;ok
+DE-sozial;2024: III-2 Gruppe 6 = Summe ihrer Institutionen;271052.000;271051.000;-1.000;ok
+DE-sozial;2025: III-5 Unternehmen: Summe der Arten = Insgesamt;408151.000;408150.000;-1.000;ok
+DE-sozial;2025: III-5 Bund: Summe der Arten = Insgesamt;294422.000;294422.000;0.000;ok
+DE-sozial;2025: III-5 Länder: Summe der Arten = Insgesamt;132640.000;132640.000;0.000;ok
+DE-sozial;2025: III-5 Gemeinden: Summe der Arten = Insgesamt;161186.000;161186.000;0.000;ok
+DE-sozial;2025: III-5 Sozialversicherung: Summe der Arten = Insgesamt;5505.000;5505.000;0.000;ok
+DE-sozial;2025: III-5 Private Organisationen: Summe der Arten = Insgesamt;16199.000;16199.000;0.000;ok
+DE-sozial;2025: III-5 Private Haushalte: Summe der Arten = Insgesamt;470136.000;470135.000;-1.000;ok
+DE-sozial;2025: III-5 Übrige Welt: Summe der Arten = Insgesamt;0.000;0.000;0.000;ok
+DE-sozial;2025: III-5 Summe = I-2 Finanzierung;1488239.000;1488237.000;-2.000;ok
+DE-sozial;2025: III-1 Institution 11: Leistungsarten = Leistungen insgesamt;433247.000;433247.000;0.000;ok
+DE-sozial;2025: III-1 Institution 11: Finanzierungsarten = Finanzierung insgesamt;429900.000;429901.000;1.000;ok
+DE-sozial;2025: III-1 Institution 12: Leistungsarten = Leistungen insgesamt;352109.000;352110.000;1.000;ok
+DE-sozial;2025: III-1 Institution 12: Finanzierungsarten = Finanzierung insgesamt;355342.000;355342.000;0.000;ok
+DE-sozial;2025: III-1 Institution 13: Leistungsarten = Leistungen insgesamt;73043.000;73043.000;0.000;ok
+DE-sozial;2025: III-1 Institution 13: Finanzierungsarten = Finanzierung insgesamt;73223.000;73223.000;0.000;ok
+DE-sozial;2025: III-1 Institution 14: Leistungsarten = Leistungen insgesamt;17049.000;17048.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 14: Finanzierungsarten = Finanzierung insgesamt;18787.000;18786.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 15: Leistungsarten = Leistungen insgesamt;46454.000;46454.000;0.000;ok
+DE-sozial;2025: III-1 Institution 15: Finanzierungsarten = Finanzierung insgesamt;44173.000;44173.000;0.000;ok
+DE-sozial;2025: III-1 Institution 21: Leistungsarten = Leistungen insgesamt;2779.000;2778.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 21: Finanzierungsarten = Finanzierung insgesamt;2931.000;2931.000;0.000;ok
+DE-sozial;2025: III-1 Institution 22: Leistungsarten = Leistungen insgesamt;10359.000;10359.000;0.000;ok
+DE-sozial;2025: III-1 Institution 22: Finanzierungsarten = Finanzierung insgesamt;25665.000;25666.000;1.000;ok
+DE-sozial;2025: III-1 Institution 23: Leistungsarten = Leistungen insgesamt;3200.000;3200.000;0.000;ok
+DE-sozial;2025: III-1 Institution 23: Finanzierungsarten = Finanzierung insgesamt;15410.000;15410.000;0.000;ok
+DE-sozial;2025: III-1 Institution 24: Leistungsarten = Leistungen insgesamt;34095.000;34094.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 24: Finanzierungsarten = Finanzierung insgesamt;34925.000;34925.000;0.000;ok
+DE-sozial;2025: III-1 Institution 25: Leistungsarten = Leistungen insgesamt;3215.000;3216.000;1.000;ok
+DE-sozial;2025: III-1 Institution 25: Finanzierungsarten = Finanzierung insgesamt;6565.000;6565.000;0.000;ok
+DE-sozial;2025: III-1 Institution 31: Leistungsarten = Leistungen insgesamt;79382.000;79382.000;0.000;ok
+DE-sozial;2025: III-1 Institution 31: Finanzierungsarten = Finanzierung insgesamt;84634.000;84633.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 32: Leistungsarten = Leistungen insgesamt;5116.000;5117.000;1.000;ok
+DE-sozial;2025: III-1 Institution 32: Finanzierungsarten = Finanzierung insgesamt;5116.000;5117.000;1.000;ok
+DE-sozial;2025: III-1 Institution 33: Leistungsarten = Leistungen insgesamt;24720.000;24721.000;1.000;ok
+DE-sozial;2025: III-1 Institution 33: Finanzierungsarten = Finanzierung insgesamt;24936.000;24936.000;0.000;ok
+DE-sozial;2025: III-1 Institution 41: Leistungsarten = Leistungen insgesamt;75688.000;75688.000;0.000;ok
+DE-sozial;2025: III-1 Institution 41: Finanzierungsarten = Finanzierung insgesamt;75688.000;75688.000;0.000;ok
+DE-sozial;2025: III-1 Institution 42: Leistungsarten = Leistungen insgesamt;37556.000;37556.000;0.000;ok
+DE-sozial;2025: III-1 Institution 42: Finanzierungsarten = Finanzierung insgesamt;46249.000;46249.000;0.000;ok
+DE-sozial;2025: III-1 Institution 43: Leistungsarten = Leistungen insgesamt;16123.000;16123.000;0.000;ok
+DE-sozial;2025: III-1 Institution 43: Finanzierungsarten = Finanzierung insgesamt;27893.000;27893.000;0.000;ok
+DE-sozial;2025: III-1 Institution 44: Leistungsarten = Leistungen insgesamt;2268.000;2268.000;0.000;ok
+DE-sozial;2025: III-1 Institution 44: Finanzierungsarten = Finanzierung insgesamt;2268.000;2268.000;0.000;ok
+DE-sozial;2025: III-1 Institution 51: Leistungsarten = Leistungen insgesamt;651.000;651.000;0.000;ok
+DE-sozial;2025: III-1 Institution 51: Finanzierungsarten = Finanzierung insgesamt;651.000;651.000;0.000;ok
+DE-sozial;2025: III-1 Institution 52: Leistungsarten = Leistungen insgesamt;3.000;2.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 52: Finanzierungsarten = Finanzierung insgesamt;3.000;3.000;0.000;ok
+DE-sozial;2025: III-1 Institution 53: Leistungsarten = Leistungen insgesamt;1881.000;1881.000;0.000;ok
+DE-sozial;2025: III-1 Institution 53: Finanzierungsarten = Finanzierung insgesamt;1881.000;1881.000;0.000;ok
+DE-sozial;2025: III-1 Institution 54: Leistungsarten = Leistungen insgesamt;697.000;697.000;0.000;ok
+DE-sozial;2025: III-1 Institution 54: Finanzierungsarten = Finanzierung insgesamt;697.000;697.000;0.000;ok
+DE-sozial;2025: III-1 Institution 61: Leistungsarten = Leistungen insgesamt;62189.000;62189.000;0.000;ok
+DE-sozial;2025: III-1 Institution 61: Finanzierungsarten = Finanzierung insgesamt;62189.000;62189.000;0.000;ok
+DE-sozial;2025: III-1 Institution 62: Leistungsarten = Leistungen insgesamt;7834.000;7834.000;0.000;ok
+DE-sozial;2025: III-1 Institution 62: Finanzierungsarten = Finanzierung insgesamt;7834.000;7834.000;0.000;ok
+DE-sozial;2025: III-1 Institution 63: Leistungsarten = Leistungen insgesamt;57510.000;57510.000;0.000;ok
+DE-sozial;2025: III-1 Institution 63: Finanzierungsarten = Finanzierung insgesamt;57510.000;57510.000;0.000;ok
+DE-sozial;2025: III-1 Institution 64: Leistungsarten = Leistungen insgesamt;1411.000;1412.000;1.000;ok
+DE-sozial;2025: III-1 Institution 64: Finanzierungsarten = Finanzierung insgesamt;1411.000;1411.000;0.000;ok
+DE-sozial;2025: III-1 Institution 65: Leistungsarten = Leistungen insgesamt;2959.000;2959.000;0.000;ok
+DE-sozial;2025: III-1 Institution 65: Finanzierungsarten = Finanzierung insgesamt;2959.000;2959.000;0.000;ok
+DE-sozial;2025: III-1 Institution 66: Leistungsarten = Leistungen insgesamt;62557.000;62558.000;1.000;ok
+DE-sozial;2025: III-1 Institution 66: Finanzierungsarten = Finanzierung insgesamt;62557.000;62557.000;0.000;ok
+DE-sozial;2025: III-1 Institution 67: Leistungsarten = Leistungen insgesamt;79747.000;79746.000;-1.000;ok
+DE-sozial;2025: III-1 Institution 67: Finanzierungsarten = Finanzierung insgesamt;79747.000;79747.000;0.000;ok
+DE-sozial;2025: III-1 Institution 68: Leistungsarten = Leistungen insgesamt;5406.000;5407.000;1.000;ok
+DE-sozial;2025: III-1 Institution 68: Finanzierungsarten = Finanzierung insgesamt;5406.000;5406.000;0.000;ok
+DE-sozial;2025: III-1 Finanzierung ohne interne Zahlungen = Insgesamt;1488239.000;1488239.000;0.000;ok
+DE-sozial;2025: III-1 Leistungen ohne interne Zahlungen = Insgesamt;1430950.000;1430952.000;2.000;ok
+DE-sozial;2025: III-1 Leistungen insgesamt = I-2;1430950.000;1430950.000;0.000;ok
+DE-sozial;2025: Art ag_tats: III-1 (Institutionen) = III-5 (Quellen);385444.000;385444.000;0.000;ok
+DE-sozial;2025: Art ag_unterst: III-1 (Institutionen) = III-5 (Quellen);127361.000;127361.000;0.000;ok
+DE-sozial;2025: Art steuer: III-1 (Institutionen) = III-5 (Quellen);488085.000;488085.000;0.000;ok
+DE-sozial;2025: Art sonstige: III-1 (Institutionen) = III-5 (Quellen);26252.000;26252.000;0.000;ok
+DE-sozial;2025: Beiträge der Versicherten: III-1 = III-5;461095.000;461097.000;2.000;ok
+DE-sozial;2025: III-3 Gruppe 1 = III-1 ohne interne Zahlungen;856039.000;856037.000;-2.000;ok
+DE-sozial;2025: III-3 Gruppe 2 = III-1 ohne interne Zahlungen;85495.000;85497.000;2.000;ok
+DE-sozial;2025: III-3 Gruppe 3 = III-1 ohne interne Zahlungen;111907.000;111907.000;0.000;ok
+DE-sozial;2025: III-3 Gruppe 4 = III-1 ohne interne Zahlungen;152098.000;152098.000;0.000;ok
+DE-sozial;2025: III-3 Gruppe 5 = III-1 ohne interne Zahlungen;3233.000;3232.000;-1.000;ok
+DE-sozial;2025: III-3 Gruppe 6 = III-1 ohne interne Zahlungen;279468.000;279468.000;0.000;ok
+DE-sozial;2025: III-3 Summe der Gruppen = Finanzierung insgesamt;1488239.000;1488238.000;-1.000;ok
+DE-sozial;2025: Beiträge von Bürgergeld, Sozialhilfe und Sondersystemen an die SV (III-1) = Differenz der Gruppensummen (III-2);9465.000;9465.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Krankheit: konsolidierte Flüsse = Insgesamt (Zeile 0);469062.000;469062.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Invalidität: konsolidierte Flüsse = Insgesamt (Zeile 0);95578.000;95577.000;-1.000;ok
+DE-sozial;2025: III-2 Funktion Alter: konsolidierte Flüsse = Insgesamt (Zeile 0);492608.000;492608.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Hinterbliebene: konsolidierte Flüsse = Insgesamt (Zeile 0);70680.000;70680.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Kinder: konsolidierte Flüsse = Insgesamt (Zeile 0);155312.000;155312.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Ehegatten: konsolidierte Flüsse = Insgesamt (Zeile 0);3246.000;3246.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Mutterschaft: konsolidierte Flüsse = Insgesamt (Zeile 0);3870.000;3870.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Arbeitslosigkeit: konsolidierte Flüsse = Insgesamt (Zeile 0);47562.000;47562.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Wohnen: konsolidierte Flüsse = Insgesamt (Zeile 0);27854.000;27854.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Allgemeine Lebenshilfen: konsolidierte Flüsse = Insgesamt (Zeile 0);7303.000;7303.000;0.000;ok
+DE-sozial;2025: III-2 Funktion Verwaltungsausgaben: konsolidierte Flüsse = Insgesamt (Zeile 0);51189.000;51188.000;-1.000;ok
+DE-sozial;2025: III-2 Funktion Sonstige Ausgaben: konsolidierte Flüsse = Insgesamt (Zeile 0);6686.000;6687.000;1.000;ok
+DE-sozial;2025: III-2 Sozialversicherung (Gruppe 1) = Summe der Zweige ohne interne Zahlungen (III-1);863200.000;863200.000;0.000;ok
+DE-sozial;2025: III-2 Gruppe 3 = Summe ihrer Institutionen;109218.000;109218.000;0.000;ok
+DE-sozial;2025: III-2 Gruppe 4 = Summe ihrer Institutionen;131634.000;131635.000;1.000;ok
+DE-sozial;2025: III-2 Gruppe 5 = Summe ihrer Institutionen;3140.000;3139.000;-1.000;ok
+DE-sozial;2025: III-2 Gruppe 6 = Summe ihrer Institutionen;279614.000;279613.000;-1.000;ok
+DE-sozial;2025: III-4 Summe = I-2 Leistungen;1430950.000;1430950.000;0.000;ok
+DE-sozial;2025: III-4 Zellen = Leistungen insgesamt;1430950.000;1430951.000;1.000;ok
+AT-sozial;2023: Einnahmen ohne interne Transfers = Statistik Austria Tab. 6 „Einnahmen insgesamt“;146590.937;146591.000;0.063;ok
+AT-sozial;2023: Einnahmenart arbeitgeber = Tab. 6;49706.530;49706.700;0.170;ok
+AT-sozial;2023: Einnahmenart versicherte = Tab. 6;37250.651;37250.700;0.049;ok
+AT-sozial;2023: Einnahmenart steuer = Tab. 6;57441.159;57441.200;0.041;ok
+AT-sozial;2023: Einnahmenart sonstige = Tab. 6;2192.598;2192.400;-0.198;ok
+AT-sozial;2023: Beiträge arbeitnehmer = Tab. 6;29647.916;29648.000;0.084;ok
+AT-sozial;2023: Beiträge selbstaendige = Tab. 6;4251.435;4251.400;-0.035;ok
+AT-sozial;2023: Beiträge rentner = Tab. 6;3351.300;3351.300;-0.000;ok
+AT-sozial;2023: interne Transfers (Einnahmenseite) = Tab. 6 „Transfers“;21242.582;21242.500;-0.082;ok
+AT-sozial;2024: Einnahmen ohne interne Transfers = Statistik Austria Tab. 6 „Einnahmen insgesamt“;160290.882;160291.500;0.618;ok
+AT-sozial;2024: Einnahmenart arbeitgeber = Tab. 6;53126.513;53126.700;0.187;ok
+AT-sozial;2024: Einnahmenart versicherte = Tab. 6;40128.444;40128.600;0.156;ok
+AT-sozial;2024: Einnahmenart steuer = Tab. 6;64777.239;64777.500;0.261;ok
+AT-sozial;2024: Einnahmenart sonstige = Tab. 6;2258.687;2258.700;0.013;ok
+AT-sozial;2024: Beiträge arbeitnehmer = Tab. 6;31937.508;31937.600;0.092;ok
+AT-sozial;2024: Beiträge selbstaendige = Tab. 6;4474.146;4474.200;0.054;ok
+AT-sozial;2024: Beiträge rentner = Tab. 6;3716.789;3716.800;0.011;ok
+AT-sozial;2024: interne Transfers (Einnahmenseite) = Tab. 6 „Transfers“;23295.726;23295.700;-0.026;ok
+AT-sozial;2023: Ausgaben ohne interne Transfers = Statistik Austria Tab. 1 „Sozialausgaben“;146144.718;146145.100;0.382;ok
+AT-sozial;2024: Ausgaben ohne interne Transfers = Statistik Austria Tab. 1 „Sozialausgaben“;161520.578;161520.600;0.022;ok
+AT-sozial;2025: Ausgaben ohne interne Transfers = Statistik Austria Tab. 1 „Sozialausgaben“;171761.736;171761.200;-0.536;ok
+AT-staat;2023: BIP Statistik Austria = Eurostat nama_10_gdp (B.1*g);479907.800;479907.750;-0.050;ok
+AT-staat;2024: BIP Statistik Austria = Eurostat nama_10_gdp (B.1*g);499949.900;499949.910;0.010;ok
+AT-staat;2025: BIP Statistik Austria = Eurostat nama_10_gdp (B.1*g);518196.100;518196.090;-0.010;ok
+AT-staat;D29: Aufgliederung entfällt – Einzelwerte übersteigen die Summe in S.13 (2023: -287.2 Mio. €);;;;ok
+AT-staat;D6111: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D6112: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;P11: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;P12: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D42: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D43: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D44: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D45: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D71: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D72: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D73: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D74: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D75: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D92: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D99: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;2023: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);237720.700;237720.700;-0.000;ok
+AT-staat;2023: Finanzierungssaldo B.9 = TR − TE;-12249.300;-12249.300;0.000;ok
+AT-staat;2024: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);250238.800;250238.600;-0.200;ok
+AT-staat;2024: Finanzierungssaldo B.9 = TR − TE;-22952.600;-22952.700;-0.100;ok
+AT-staat;2025: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);261304.700;261304.700;-0.000;ok
+AT-staat;2025: Finanzierungssaldo B.9 = TR − TE;-21372.400;-21372.500;-0.100;ok
+AT-staat;D11: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D12: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D621: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D622: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D623: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D71P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D72P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D73P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D74P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D75P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;D99P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+AT-staat;2023: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;249970.000;249970.100;0.100;ok
+AT-staat;2024: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;273191.500;273191.400;-0.100;ok
+AT-staat;2025: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;282677.200;282677.200;0.000;ok
+AT-staat;2023: COFOG 01 = Summe der Gruppen;26898.181;26898.181;0.000;ok
+AT-staat;2024: COFOG 01 = Summe der Gruppen;29966.956;29966.956;-0.000;ok
+AT-staat;2025: COFOG 01 = Summe der Gruppen;31234.599;31234.599;0.000;ok
+AT-staat;2023: COFOG 02 = Summe der Gruppen;2899.150;2899.150;-0.000;ok
+AT-staat;2024: COFOG 02 = Summe der Gruppen;3341.976;3341.976;0.000;ok
+AT-staat;2025: COFOG 02 = Summe der Gruppen;3706.382;3706.382;-0.000;ok
+AT-staat;2023: COFOG 03 = Summe der Gruppen;6435.679;6435.679;-0.000;ok
+AT-staat;2024: COFOG 03 = Summe der Gruppen;7384.817;7384.817;0.000;ok
+AT-staat;2025: COFOG 03 = Summe der Gruppen;7300.970;7300.970;0.000;ok
+AT-staat;2023: COFOG 04 = Summe der Gruppen;34941.728;34941.728;-0.000;ok
+AT-staat;2024: COFOG 04 = Summe der Gruppen;34937.109;34937.109;-0.000;ok
+AT-staat;2025: COFOG 04 = Summe der Gruppen;34606.544;34606.544;0.000;ok
+AT-staat;2023: COFOG 05 = Summe der Gruppen;2834.103;2834.103;0.000;ok
+AT-staat;2024: COFOG 05 = Summe der Gruppen;3442.802;3442.802;0.000;ok
+AT-staat;2025: COFOG 05 = Summe der Gruppen;3943.262;3943.262;0.000;ok
+AT-staat;2023: COFOG 06 = Summe der Gruppen;1890.576;1890.576;-0.000;ok
+AT-staat;2024: COFOG 06 = Summe der Gruppen;1947.691;1947.691;0.000;ok
+AT-staat;2025: COFOG 06 = Summe der Gruppen;2019.493;2019.493;-0.000;ok
+AT-staat;2023: COFOG 07 = Summe der Gruppen;43662.358;43662.358;0.000;ok
+AT-staat;2024: COFOG 07 = Summe der Gruppen;47210.980;47210.980;-0.000;ok
+AT-staat;2025: COFOG 07 = Summe der Gruppen;50279.622;50279.622;-0.000;ok
+AT-staat;2023: COFOG 08 = Summe der Gruppen;5787.195;5787.195;-0.000;ok
+AT-staat;2024: COFOG 08 = Summe der Gruppen;6335.325;6335.325;0.000;ok
+AT-staat;2025: COFOG 08 = Summe der Gruppen;6142.731;6142.731;0.000;ok
+AT-staat;2023: COFOG 09 = Summe der Gruppen;23302.753;23302.753;0.000;ok
+AT-staat;2024: COFOG 09 = Summe der Gruppen;26028.395;26028.395;0.000;ok
+AT-staat;2025: COFOG 09 = Summe der Gruppen;26657.702;26657.702;-0.000;ok
+AT-staat;2023: COFOG 10 = Summe der Gruppen;101318.237;101318.237;0.000;ok
+AT-staat;2024: COFOG 10 = Summe der Gruppen;112595.399;112595.399;-0.000;ok
+AT-staat;2025: COFOG 10 = Summe der Gruppen;116785.878;116785.878;0.000;ok
+AT-staat;2023: COFOG insgesamt (national) = Summe der Abteilungen;249969.961;249969.961;-0.000;ok
+AT-staat;2023: COFOG insgesamt (national) = TE (Eurostat);249970.000;249969.961;-0.039;ok
+AT-staat;2023: COFOG-Blätter = TE;249970.000;249969.961;-0.039;ok
+AT-staat;2023: Hinweis – Eurostat gov_10a_exp TOTAL (älterer Datenstand) gegenüber TE;249970.000;249471.200;-498.800;Hinweis
+AT-staat;2024: COFOG insgesamt (national) = Summe der Abteilungen;273191.450;273191.450;0.000;ok
+AT-staat;2024: COFOG insgesamt (national) = TE (Eurostat);273191.500;273191.450;-0.050;ok
+AT-staat;2024: COFOG-Blätter = TE;273191.500;273191.450;-0.050;ok
+AT-staat;2024: Hinweis – Eurostat gov_10a_exp TOTAL (älterer Datenstand) gegenüber TE;273191.500;272668.300;-523.200;Hinweis
+AT-staat;2025: COFOG insgesamt (national) = Summe der Abteilungen;282677.182;282677.182;-0.000;ok
+AT-staat;2025: COFOG insgesamt (national) = TE (Eurostat);282677.200;282677.182;-0.018;ok
+AT-staat;2025: COFOG-Blätter = TE;282677.200;282677.182;-0.018;ok
+AT-staat;2023: Statistik Austria Summe Einnahmen = Eurostat TR;237720.700;237720.670;-0.030;ok
+AT-staat;2023: Statistik Austria Summe Ausgaben = Eurostat TE;249970.000;249969.965;-0.035;ok
+AT-staat;2024: Statistik Austria Summe Einnahmen = Eurostat TR;250238.800;250238.845;0.045;ok
+AT-staat;2024: Statistik Austria Summe Ausgaben = Eurostat TE;273191.500;273191.449;-0.051;ok
+AT-staat;2025: Statistik Austria Summe Einnahmen = Eurostat TR;261304.700;261304.734;0.034;ok
+AT-staat;2025: Statistik Austria Summe Ausgaben = Eurostat TE;282677.200;282677.182;-0.018;ok
+DE-staat;2023: Hinweis – BIP laut BMAS-Sozialbudget (I-1) gegenüber Eurostat (verwendet);4254930.000;4219300.000;-35630.000;Hinweis
+DE-staat;2024: Hinweis – BIP laut BMAS-Sozialbudget (I-1) gegenüber Eurostat (verwendet);4386940.000;4329000.000;-57940.000;Hinweis
+DE-staat;2025: Hinweis – BIP laut BMAS-Sozialbudget (I-1) gegenüber Eurostat (verwendet);4529710.000;4469900.000;-59810.000;Hinweis
+DE-staat;D214D: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D214J: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D214K: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D29C: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D29D: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D29: Aufgliederung entfällt – Einzelwerte übersteigen die Summe in S.13 (2023: -2631.0 Mio. €);;;;ok
+DE-staat;D51C3: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D51D: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D59B: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D59C: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D59E: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D91B: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D91C: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D6111: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D6112: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D71: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D73: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;2023: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);1934907.000;1934907.000;0.000;ok
+DE-staat;2023: Finanzierungssaldo B.9 = TR − TE;-94986.000;-94986.000;0.000;ok
+DE-staat;2024: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);2028340.000;2028340.000;0.000;ok
+DE-staat;2024: Finanzierungssaldo B.9 = TR − TE;-119146.000;-119146.000;0.000;ok
+DE-staat;2025: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat);2137940.000;2137940.000;0.000;ok
+DE-staat;2025: Finanzierungssaldo B.9 = TR − TE;-132104.000;-132104.000;0.000;ok
+DE-staat;D621: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D622: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D623: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D72P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;D73P: in der Quelle ohne Wert – Position entfällt (Betrag in „übrige“ der übergeordneten Position);;;;ok
+DE-staat;P5: Aufgliederung entfällt – negative Einzelwerte (im Flussdiagramm nicht darstellbar);;;;ok
+DE-staat;INV: Aufgliederung entfällt – negative Einzelwerte (im Flussdiagramm nicht darstellbar);;;;ok
+DE-staat;2023: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;2029893.000;2029893.000;0.000;ok
+DE-staat;2024: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;2147486.000;2147486.000;0.000;ok
+DE-staat;2025: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE;2270044.000;2270044.000;0.000;ok
+DE-staat;2023: COFOG 01 = Summe der Gruppen;256508.000;256508.000;0.000;ok
+DE-staat;2024: COFOG 01 = Summe der Gruppen;281945.000;281945.000;0.000;ok
+DE-staat;2025: COFOG 01 = Summe der Gruppen;287131.000;287131.000;0.000;ok
+DE-staat;2023: COFOG 02 = Summe der Gruppen;51672.000;51672.000;0.000;ok
+DE-staat;2024: COFOG 02 = Summe der Gruppen;58287.000;58287.000;0.000;ok
+DE-staat;2025: COFOG 02 = Summe der Gruppen;68469.000;68469.000;0.000;ok
+DE-staat;2023: COFOG 03 = Summe der Gruppen;67499.000;67499.000;0.000;ok
+DE-staat;2024: COFOG 03 = Summe der Gruppen;71209.000;71209.000;0.000;ok
+DE-staat;2025: COFOG 03 = Summe der Gruppen;75319.000;75319.000;0.000;ok
+DE-staat;2023: COFOG 04 = Summe der Gruppen;239603.000;239603.000;0.000;ok
+DE-staat;2024: COFOG 04 = Summe der Gruppen;235521.000;235521.000;0.000;ok
+DE-staat;2025: COFOG 04 = Summe der Gruppen;251567.000;251567.000;0.000;ok
+DE-staat;2023: COFOG 05 = Summe der Gruppen;23006.000;23006.000;0.000;ok
+DE-staat;2024: COFOG 05 = Summe der Gruppen;24842.000;24842.000;0.000;ok
+DE-staat;2025: COFOG 05 = Summe der Gruppen;24970.000;24970.000;0.000;ok
+DE-staat;2023: COFOG 06 = Summe der Gruppen;18418.000;18418.000;0.000;ok
+DE-staat;2024: COFOG 06 = Summe der Gruppen;20680.000;20680.000;0.000;ok
+DE-staat;2025: COFOG 06 = Summe der Gruppen;20501.000;20501.000;0.000;ok
+DE-staat;2023: COFOG 07 = Summe der Gruppen;315518.000;315518.000;0.000;ok
+DE-staat;2024: COFOG 07 = Summe der Gruppen;330004.000;330004.000;0.000;ok
+DE-staat;2025: COFOG 07 = Summe der Gruppen;354208.000;354208.000;0.000;ok
+DE-staat;2023: COFOG 08 = Summe der Gruppen;42023.000;42023.000;0.000;ok
+DE-staat;2024: COFOG 08 = Summe der Gruppen;45644.000;45644.000;0.000;ok
+DE-staat;2025: COFOG 08 = Summe der Gruppen;46137.000;46137.000;0.000;ok
+DE-staat;2023: COFOG 09 = Summe der Gruppen;190073.000;190073.000;0.000;ok
+DE-staat;2024: COFOG 09 = Summe der Gruppen;194733.000;194733.000;0.000;ok
+DE-staat;2025: COFOG 09 = Summe der Gruppen;207826.000;207826.000;0.000;ok
+DE-staat;2023: COFOG 10 = Summe der Gruppen;825573.000;825573.000;0.000;ok
+DE-staat;2024: COFOG 10 = Summe der Gruppen;884621.000;884621.000;0.000;ok
+DE-staat;2025: COFOG 10 = Summe der Gruppen;933916.000;933916.000;0.000;ok
+DE-staat;2023: COFOG insgesamt (national) = Summe der Abteilungen;2029893.000;2029893.000;0.000;ok
+DE-staat;2023: COFOG insgesamt (national) = TE (Eurostat);2029893.000;2029893.000;0.000;ok
+DE-staat;2023: COFOG-Blätter = TE;2029893.000;2029893.000;0.000;ok
+DE-staat;2023: Hinweis – Eurostat gov_10a_exp TOTAL (älterer Datenstand) gegenüber TE;2029893.000;2031433.000;1540.000;Hinweis
+DE-staat;2024: COFOG insgesamt (national) = Summe der Abteilungen;2147486.000;2147486.000;0.000;ok
+DE-staat;2024: COFOG insgesamt (national) = TE (Eurostat);2147486.000;2147486.000;0.000;ok
+DE-staat;2024: COFOG-Blätter = TE;2147486.000;2147486.000;0.000;ok
+DE-staat;2024: Hinweis – Eurostat gov_10a_exp TOTAL (älterer Datenstand) gegenüber TE;2147486.000;2139717.000;-7769.000;Hinweis
+DE-staat;2025: COFOG insgesamt (national) = Summe der Abteilungen;2270044.000;2270044.000;0.000;ok
+DE-staat;2025: COFOG insgesamt (national) = TE (Eurostat);2270044.000;2270044.000;0.000;ok
+DE-staat;2025: COFOG-Blätter = TE;2270044.000;2270044.000;0.000;ok
+AT-wirtschaft;2023: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);431667.600;431667.700;0.100;ok
+AT-wirtschaft;2023: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);431667.600;431667.600;0.000;ok
+AT-wirtschaft;2023: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);479907.800;479907.700;-0.100;ok
+AT-wirtschaft;2023: Gütersteuern netto = D.21 − D.31;48240.100;48240.100;0.000;ok
+AT-wirtschaft;2023: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);479907.800;479907.800;0.000;ok
+AT-wirtschaft;2024: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);449432.700;449432.700;0.000;ok
+AT-wirtschaft;2024: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);449432.700;449432.700;0.000;ok
+AT-wirtschaft;2024: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);499949.900;499949.900;0.000;ok
+AT-wirtschaft;2024: Gütersteuern netto = D.21 − D.31;50517.200;50517.200;0.000;ok
+AT-wirtschaft;2024: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);499949.900;499949.900;0.000;ok
+AT-wirtschaft;2025: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);463130.300;463130.300;0.000;ok
+AT-wirtschaft;2025: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);463130.300;463130.300;0.000;ok
+AT-wirtschaft;2025: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);518196.100;518196.100;0.000;ok
+AT-wirtschaft;2025: Gütersteuern netto = D.21 − D.31;55065.800;55065.800;-0.000;ok
+AT-wirtschaft;2025: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);518196.100;518196.000;-0.100;ok
+AT-wirtschaft;2023: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;66333.000;66333.000;0.000;ok
+AT-wirtschaft;2023: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);50981.400;50982.000;0.600;ok
+AT-wirtschaft;2023: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;65458.300;65458.000;-0.300;ok
+AT-wirtschaft;2024: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;67959.000;67960.000;1.000;ok
+AT-wirtschaft;2024: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);52580.200;52580.000;-0.200;ok
+AT-wirtschaft;2024: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;67445.800;67446.000;0.200;ok
+AT-wirtschaft;2025: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;72666.000;72666.000;0.000;ok
+AT-wirtschaft;2025: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);56389.200;56390.000;0.800;ok
+AT-wirtschaft;2025: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;71992.800;71993.000;0.200;ok
+AT-wirtschaft;2023: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;66228.000;66228.000;0.000;ok
+AT-wirtschaft;2023: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;66028.400;66028.000;-0.400;ok
+AT-wirtschaft;2024: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;69500.000;69500.000;0.000;ok
+AT-wirtschaft;2024: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;69303.600;69304.000;0.400;ok
+AT-wirtschaft;2025: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;71728.000;71728.000;0.000;ok
+AT-wirtschaft;2025: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;71524.200;71524.000;-0.200;ok
+AT-wirtschaft;2023: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;79803.000;79803.000;0.000;ok
+AT-wirtschaft;2023: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;73257.400;73257.000;-0.400;ok
+AT-wirtschaft;2024: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;85929.000;85928.000;-1.000;ok
+AT-wirtschaft;2024: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;78991.300;78991.000;-0.300;ok
+AT-wirtschaft;2025: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;90651.000;90651.000;0.000;ok
+AT-wirtschaft;2025: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;83119.300;83119.000;-0.300;ok
+DE-wirtschaft;2023: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);3888686.000;3888686.000;0.000;ok
+DE-wirtschaft;2023: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);3888686.000;3888686.000;0.000;ok
+DE-wirtschaft;2023: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);4254930.000;4254930.000;0.000;ok
+DE-wirtschaft;2023: Gütersteuern netto = D.21 − D.31;366244.000;366244.000;0.000;ok
+DE-wirtschaft;2023: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);4254930.000;4254930.000;0.000;ok
+DE-wirtschaft;2024: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);3979644.000;3979644.000;0.000;ok
+DE-wirtschaft;2024: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);3979644.000;3979644.000;0.000;ok
+DE-wirtschaft;2024: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);4386940.000;4386940.000;0.000;ok
+DE-wirtschaft;2024: Gütersteuern netto = D.21 − D.31;407296.000;407296.000;0.000;ok
+DE-wirtschaft;2024: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);4386940.000;4386940.000;0.000;ok
+DE-wirtschaft;2025: Summe der Wirtschaftsbereiche = Bruttowertschöpfung TOTAL (nama_10_a10);4104359.000;4104359.000;0.000;ok
+DE-wirtschaft;2025: Bruttowertschöpfung nama_10_a10 = nama_10_gdp (B.1g);4104359.000;4104359.000;0.000;ok
+DE-wirtschaft;2025: Entstehung: B.1g + (D.21 − D.31) = BIP (B.1*g);4529710.000;4529710.000;0.000;ok
+DE-wirtschaft;2025: Gütersteuern netto = D.21 − D.31;425351.000;425351.000;0.000;ok
+DE-wirtschaft;2025: Verteilung: D.1 + B.2a3g + (D.2 − D.3) = BIP (B.1*g);4529710.000;4529710.000;0.000;ok
+DE-wirtschaft;2023: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;437066.000;437066.000;0.000;ok
+DE-wirtschaft;2023: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);398661.000;398661.000;0.000;ok
+DE-wirtschaft;2023: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;428790.000;428790.000;0.000;ok
+DE-wirtschaft;2024: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;449220.000;449220.000;0.000;ok
+DE-wirtschaft;2024: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);407532.000;407532.000;0.000;ok
+DE-wirtschaft;2024: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;443702.000;443702.000;0.000;ok
+DE-wirtschaft;2025: D2 gezahlt (alle Sektoren und übrige Welt) = erhalten;465847.000;465847.000;0.000;ok
+DE-wirtschaft;2025: D.2 ohne Sektorzuordnung = Gütersteuern D.21 (nama_10_gdp);425351.000;425351.000;0.000;ok
+DE-wirtschaft;2025: D2 erhalten vom Staat (Sektorkonten) = gov_10a_main D2REC;459921.000;459921.000;0.000;ok
+DE-wirtschaft;2023: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;534776.000;534776.000;0.000;ok
+DE-wirtschaft;2023: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;534052.000;534052.000;0.000;ok
+DE-wirtschaft;2024: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;554208.000;554208.000;0.000;ok
+DE-wirtschaft;2024: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;553452.000;553452.000;0.000;ok
+DE-wirtschaft;2025: D5 gezahlt (alle Sektoren und übrige Welt) = erhalten;572411.000;572411.000;0.000;ok
+DE-wirtschaft;2025: D5 erhalten vom Staat (Sektorkonten) = gov_10a_main D5REC;571625.000;571625.000;0.000;ok
+DE-wirtschaft;2023: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;875787.000;875787.000;0.000;ok
+DE-wirtschaft;2023: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;710845.000;710845.000;0.000;ok
+DE-wirtschaft;2024: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;927497.000;927497.000;0.000;ok
+DE-wirtschaft;2024: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;756749.000;756749.000;0.000;ok
+DE-wirtschaft;2025: D61 gezahlt (alle Sektoren und übrige Welt) = erhalten;998164.000;998164.000;0.000;ok
+DE-wirtschaft;2025: D61 erhalten vom Staat (Sektorkonten) = gov_10a_main D61REC;823069.000;823069.000;0.000;ok
+AT-ueberleitung;2023: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;65458.300;65458.000;-0.300;ok
+AT-ueberleitung;2024: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;67445.800;67446.000;0.200;ok
+AT-ueberleitung;2025: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;71992.800;71993.000;0.200;ok
+AT-ueberleitung;2023: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;66028.400;66028.000;-0.400;ok
+AT-ueberleitung;2024: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;69303.600;69304.000;0.400;ok
+AT-ueberleitung;2025: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;71524.200;71524.000;-0.200;ok
+AT-ueberleitung;2023: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;73257.400;73257.000;-0.400;ok
+AT-ueberleitung;2024: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;78991.300;78992.000;0.700;ok
+AT-ueberleitung;2025: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;83119.300;83119.000;-0.300;ok
+DE-ueberleitung;2023: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;428790.000;428790.000;0.000;ok
+DE-ueberleitung;2024: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;443702.000;443702.000;0.000;ok
+DE-ueberleitung;2025: Überleitung D.2: Abgaben brutto − an die übrige Welt = gov_10a_main D2REC;459921.000;459921.000;0.000;ok
+DE-ueberleitung;2023: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;534052.000;534052.000;0.000;ok
+DE-ueberleitung;2024: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;553452.000;553452.000;0.000;ok
+DE-ueberleitung;2025: Überleitung D5: gezahlt − an andere Sektoren = gov_10a_main D5REC;571625.000;571625.000;0.000;ok
+DE-ueberleitung;2023: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;710845.000;710845.000;0.000;ok
+DE-ueberleitung;2024: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;756749.000;756749.000;0.000;ok
+DE-ueberleitung;2025: Überleitung D61: gezahlt − an andere Sektoren = gov_10a_main D61REC;823069.000;823069.000;0.000;ok

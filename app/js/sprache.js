@@ -1,0 +1,247 @@
+/* Sprache der Oberfläche und des Datenpakets (Englisch als Standard, Deutsch als Quellsprache).
+
+   Oberfläche:  FF.t("Deutscher Text mit {platz}", { platz }) liefert den Text in der gewählten Sprache; EN unten
+                ordnet jedem deutschen Text die englische Fassung zu. Fehlt eine, bleibt der deutsche Text stehen
+                und wird in FF.sprache.fehlend vermerkt (tools/check-texts.js prüft das).
+   Daten:       window.FISKAL_EN (daten/texte-en.js, erzeugt von bauen.py) ordnet die Anzeigetexte des Datenpakets zu.
+                Die Texte werden an Ort und Stelle ausgetauscht; die deutschen Originale bleiben gemerkt.
+                Welche Felder Texte sind, steht hier und in bauen.py gleich.
+   Markup:      data-t (Text), data-t-title, data-t-label (aria-label), data-t-platz (placeholder) nennen den deutschen Text. */
+(function (FF) {
+  "use strict";
+  const EN = {
+    // Kopf, Steuerleiste
+    "Zum Inhalt springen": "Skip to content",
+    "Wirtschaft, Staat und Sozialschutz · Österreich und Deutschland · 2023–2025": "Economy, government and social protection · Austria and Germany · 2023–2025",
+    "Allgemeine Funktionen": "General functions",
+    "Rückgängig": "Undo", "Wiederholen": "Redo",
+    "Rückgängig (Strg + Z)": "Undo (Ctrl + Z)", "Wiederholen (Strg + Y)": "Redo (Ctrl + Y)",
+    "Link zu dieser Ansicht kopieren": "Copy link to this view",
+    "Anleitung, Begriffe und Daten (?)": "Guide, glossary and data (?)",
+    "Anleitung, Begriffe und Daten": "Guide, glossary and data",
+    "Helles Design einschalten": "Switch to light theme", "Dunkles Design einschalten": "Switch to dark theme",
+    "Ansicht wählen": "Choose view", "Land": "Country", "Bereich": "Area", "Ansicht": "View",
+    "Österreich": "Austria", "Deutschland": "Germany", "Österreich und Deutschland nebeneinander": "Austria and Germany side by side",
+    "AT": "AT", "DE": "DE", "AT | DE": "AT | DE",
+    "Wirtschaftsleistung (BIP) und Abgaben": "Economic output (GDP) and taxes", "Wirtschaft": "Economy",
+    "Gesamtstaat": "General government", "Staat": "Government", "Sozialschutz": "Social protection",
+    "Flüsse": "Flows", "Zeitverlauf": "Over time",
+    "Überleitungen: wie die Bereiche zusammenhängen": "Bridges: how the areas fit together", "Überleitungen": "Bridges",
+    "Quellen und Prüfung": "Sources and checks", "Quellen": "Sources",
+    "Überleitungen verbinden alle drei Bereiche": "Bridges connect all three areas",
+    "Gliederung": "Breakdown", "Jahr": "Year", "Jahre": "Years",
+    "Jahre nacheinander abspielen": "Play the years in sequence", "Abspielen anhalten": "Pause playback",
+    "Weitere Einstellungen: Vergleichsjahr, Einheit, Färbung": "More settings: comparison year, unit, colouring", "Weitere Einstellungen": "More settings",
+    "Vergleichsjahr": "Compare with", "keines": "none", "Einheit": "Unit",
+    "Mrd. €": "€ bn", "Mio. €": "€ m", "% der Summe": "% of total", "% des BIP": "% of GDP",
+    "Färbung": "Colour by", "Herkunft und Zweck (Kategorien)": "Origin and purpose (categories)",
+    "Richtung (Einnahmen/Ausgaben)": "Direction (revenue/expenditure)", "Veränderung": "Change",
+    "Amtliche Summen": "Official totals",
+
+    // Werkzeuge
+    "Diagrammwerkzeuge": "Diagram tools", "Position suchen …": "Search items …", "Position im Diagramm suchen (Taste /)": "Search for an item in the diagram (key /)", "Treffer": "Results",
+    "Ebenen und Filter": "Levels and filters", "Ebenen": "Levels",
+    "Zoom": "Zoom", "Verkleinern": "Zoom out", "Vergrößern": "Zoom in", "Ganzes Diagramm auf Breite einpassen": "Fit the whole diagram to the width",
+    "Zoom {wert} – auf 100 % zurücksetzen": "Zoom {wert} – reset to 100%",
+    "Tabelle statt Diagramm": "Table instead of diagram", "Flüsse als Tabelle statt als Diagramm": "Show the flows as a table instead of a diagram", "Tabelle": "Table",
+    "Ansicht zurücksetzen": "Reset view", "Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)": "Reset expanded items, hidden items, groups and focus of this view (can be undone)", "Zurücksetzen": "Reset",
+    "Ansicht zurückgesetzt": "View reset",
+    "Details": "Details", "Detailbereich ein- oder ausblenden (D)": "Show or hide the details (D)",
+    "Detailbereich ausblenden (D)": "Hide the details (D)", "Detailbereich einblenden (D)": "Show the details (D)", "eine Auswahl ist vorhanden": "an item is selected",
+    "Legende": "Legend", "Legende ein- oder ausblenden (L)": "Show or hide the legend (L)", "Legende ausblenden (L)": "Hide the legend (L)", "Legende einblenden (L)": "Show the legend (L)",
+    "Vollbild": "Full screen", "Beenden": "Exit", "Vollbild beenden": "Exit full screen", "Vollbild beenden (Esc oder F)": "Exit full screen (Esc or F)", "Diagramm im Vollbild zeigen (F)": "Show the diagram in full screen (F)",
+    "Keine Position gefunden": "No item found",
+    "Link zu dieser Ansicht kopiert": "Link to this view copied",
+    "Kopieren nicht möglich – bitte die Adresse aus der Adresszeile verwenden": "Copying is not possible – please use the address in the address bar",
+
+    // Ebenen und Filter
+    "Gliederungstiefe je Stufe": "Level of detail per stage",
+    "{stufe}: eine Ebene weniger": "{stufe}: one level less", "{stufe}: eine Ebene mehr": "{stufe}: one level more",
+    "{a} von {n}": "{a} of {n}", "Ebene {a} von {n}": "Level {a} of {n}", "eine Ebene": "one level",
+    "Teilweise aufgeklappt: Ebene {a} überall, einzelne Positionen bis Ebene {b}": "Partly expanded: level {a} everywhere, some items down to level {b}",
+    "anzeigen": "show", "Stufe „{stufe}“ anzeigen": "Show stage “{stufe}”", "Stufe „{stufe}“ ein- oder ausblenden": "Show or hide stage “{stufe}”",
+    "Nicht ausblendbar: Für die angrenzenden Stufen gibt es keine gemeinsame Tabelle.": "Cannot be hidden: there is no table that links the neighbouring stages.",
+    "Zwischenebenen zeigen": "Show intermediate levels", "Aufgeklappte Knoten bleiben als Sammelknoten stehen": "Expanded items stay visible as subtotals",
+    "Interne Zahlungen zeigen": "Show internal payments", "Zahlungen zwischen Systemen (nicht additiv)": "Payments between schemes (not additive)",
+    "Fester Maßstab über die Jahre": "Same scale for all years", "Balkenhöhen bleiben zwischen den Jahren vergleichbar": "Bar heights stay comparable between years",
+    "Gleicher Maßstab für beide Länder": "Same scale for both countries", "In % des BIP: gleiche Höhe heißt gleicher BIP-Anteil": "In % of GDP: equal height means equal share of GDP",
+    "Aufklappen in beiden Ländern": "Expand in both countries", "Aufklappen, Fokus und Ausblenden gelten für beide Länder, wo die Position existiert": "Expanding, focus and hiding apply to both countries where the item exists",
+    "Kleine Positionen bündeln": "Bundle small items", "nein": "no", "unter {p}": "below {p}",
+    "Fokus: {name}": "Focus: {name}", "Fokus aufheben": "Clear focus", "ausgeblendet: {name}": "hidden: {name}", "Wieder einblenden": "Show again",
+    "Gruppe": "Group", "Gruppe: {name}": "Group: {name}", "Gruppe auftrennen": "Split group",
+
+    // Auswahl
+    "{n} vorgemerkt: {namen}": "{n} marked: {namen}", "Zusammenführen": "Merge",
+    "Vorgemerkte Knoten zu einer Gruppe zusammenführen": "Merge the marked items into one group",
+    "Mindestens zwei Knoten derselben Stufe und desselben Landes vormerken": "Mark at least two items of the same stage and country",
+    "Auswahl leeren": "Clear marks", "{name} + {n} weitere": "{name} + {n} more", "Zusammengeführt: {name}": "Merged: {name}", "Ausgeblendet: {name}": "Hidden: {name}",
+    "Ausgewählt: {name}. Der Detailbereich ist ausgeblendet.": "Selected: {name}. The details are hidden.", "Einblenden": "Show", "Fluss ausgewählt. Der Detailbereich ist ausgeblendet.": "Flow selected. The details are hidden.",
+
+    // Diagramm
+    "Flussdiagramm {land} {jahr}: {name}": "Flow diagram {land} {jahr}: {name}", "{n} Ebenen": "{n} levels",
+    "aufklappbar": "expandable", "aufgeklappt": "expanded", "zuklappen": "collapse", "Unterpositionen aufklappen": "expand sub-items",
+    "Kontext: nicht nach dem Fokus aufteilbar": "Context: cannot be split by the focus", "Zwischenebene – Doppelklick klappt zu": "Intermediate level – double-click to collapse", "Doppelklick klappt auf": "Double-click to expand",
+    "{anteil} von „{name}“": "{anteil} of “{name}”", "Kontext: Diese Tabelle lässt sich nicht nach dem Fokus aufteilen.": "Context: this table cannot be split by the focus.",
+    "Zusammenfassung innerhalb derselben Gliederung (kein Zahlungsstrom).": "Subtotal within the same breakdown (not a payment).",
+    "Veränderung: kein Vorjahr in den Daten – Vergleichsjahr wählen": "Change: no previous year in the data – choose a comparison year",
+    "Veränderung {a} → {b}": "Change {a} → {b}", "übrige": "other", "Einnahmen nach": "Revenue by", "Ausgaben nach": "Expenditure by", "neutral: {namen}": "neutral: {namen}",
+    "Einnahmen, Finanzierung (fließt zum Mittelpunkt)": "Revenue, financing (flows to the centre)", "Ausgaben, Leistungen (fließt vom Mittelpunkt weg)": "Expenditure, benefits (flows away from the centre)",
+    "schraffiert, unten abgesetzt: Saldo, kein Zahlungsstrom – {a} / {b}": "hatched, set apart at the bottom: balance, not a payment – {a} / {b}",
+    "intern (nicht additiv)": "internal (not additive)", "Rahmen: Wert {jahr}": "Outline: value in {jahr}",
+    "übrige „{name}“ ({n})": "other “{name}” ({n})", "übrige Positionen ({n})": "other items ({n})",
+
+    // Hinweise des Modells
+    "Stufe „{stufe}“ lässt sich nicht ausblenden: Für die angrenzenden Stufen gibt es keine gemeinsame Tabelle.": "Stage “{stufe}” cannot be hidden: there is no table that links the neighbouring stages.",
+    "{jahr}: {stufen} – keine Daten für dieses Jahr.": "{jahr}: {stufen} – no data for this year.",
+    "Für {jahr} fehlt die Verbindung {von} → {nach}.": "The link {von} → {nach} is missing for {jahr}.",
+    "Für {jahr} gibt es in dieser Ansicht keine Daten.": "There are no data for {jahr} in this view.", "Für {jahr} verfügbar:": "Available for {jahr}:",
+    "„{name}“ lässt sich in dieser Ansicht nicht aufteilen: Beide angrenzenden Tabellen gliedern gröber.": "“{name}” cannot be split in this view: both neighbouring tables are less detailed.",
+    "Im Fokus wird kein Saldo gezeigt: Einnahmen lassen sich nicht nach dem Fokus aufteilen.": "No balance is shown while a focus is set: revenue cannot be split by the focus.",
+    "Der gewählte Fokus hat in diesem Jahr keine Werte.": "The chosen focus has no values in this year.",
+    "Jedes Land hat einen eigenen Maßstab: gleiche Höhe heißt nicht gleicher Wert. Für den Vergleich unter „Ebenen“ den gleichen Maßstab einschalten.": "Each country has its own scale: equal height does not mean equal value. To compare, switch on the same scale under “Levels”.",
+    "Gleicher Maßstab in Mrd. €: Österreichs Beträge sind rund ein Achtel der deutschen und erscheinen entsprechend schmal. Für einen Strukturvergleich „% des BIP“ wählen.": "Same scale in € bn: Austria’s amounts are about one eighth of Germany’s and look accordingly thin. Choose “% of GDP” to compare the structure.",
+    "Diese Position ist in der gewählten Gliederung und im Jahr {jahr} nicht enthalten.": "This item is not part of the chosen breakdown in {jahr}.",
+    "„{name}“ ist hier nur als Teil von „{teil}“ ausgewiesen.": "Here “{name}” is only shown as part of “{teil}”.",
+
+    // Details
+    "Details schließen": "Close details", "Details schließen (Esc)": "Close details (Esc)", "Code: {code}": "Code: {code}",
+    "Was bedeutet das?": "What does this mean?", "Diese Position ist ein Teil davon.": "This item is one part of it.", "Begriffe in dieser Tabelle ({n})": "Terms in this table ({n})",
+    "Zwischenebene: Die angrenzende Tabelle gliedert hier nicht feiner, oder Zwischenebenen sind eingeschaltet. Der Knoten fasst seine sichtbaren Unterpositionen zusammen.": "Intermediate level: the neighbouring table is not more detailed here, or intermediate levels are switched on. The item sums up its visible sub-items.",
+    "Automatisch gebündelt, weil jede Position unter der eingestellten Schwelle liegt.": "Bundled automatically because each item is below the chosen threshold.",
+    "Interne Zahlung zwischen Systemen: nicht additiv zu den übrigen Werten.": "Internal payment between schemes: must not be added to the other values.",
+    "Kontext: Diese Werte lassen sich nicht nach dem gewählten Fokus aufteilen und zeigen den gesamten Fluss.": "Context: these values cannot be split by the chosen focus and show the whole flow.",
+    "Saldo, kein Zahlungsstrom: Differenz zwischen Einnahmen und Ausgaben der angeschlossenen Positionen. Im Diagramm schraffiert und unten abgesetzt.": "Balance, not a payment: the difference between revenue and expenditure of the connected items. Hatched and set apart at the bottom of the diagram.",
+    "Aufklappen": "Expand", "Unterpositionen anzeigen": "Show sub-items", "Zuklappen": "Collapse", "Unterpositionen zusammenfassen": "Combine the sub-items",
+    "Auftrennen": "Split", "Gruppe wieder in ihre Positionen auftrennen": "Split the group into its items again",
+    "Fokus": "Focus", "Wieder alle Flüsse zeigen": "Show all flows again", "Nur Flüsse zeigen, die durch diesen Knoten laufen": "Show only flows that pass through this item",
+    "Ausblenden": "Hide", "Diesen Knoten und seine Flüsse ausblenden": "Hide this item and its flows",
+    "Vorgemerkt": "Marked", "Vormerken": "Mark", "Nicht mehr zum Zusammenführen vormerken": "Remove the mark for merging",
+    "Zum Zusammenführen mit anderen Positionen derselben Stufe vormerken (auch mit Strg-Klick)": "Mark for merging with other items of the same stage (also with Ctrl-click)",
+    "Diese Größe steht auch in einem anderen Bereich, dort mit anderer Abgrenzung. Die Überleitung zeigt, wie die Werte zusammenhängen.": "This figure also appears in another area, where it is defined differently. The bridge shows how the values fit together.",
+    "Überleitung öffnen": "Open the bridge",
+    "Werte": "Values", "Wert": "Value", "Δ Vorjahr": "Δ prev. year", "Anteil": "Share", "Anteil am Ausgangsknoten": "Share of origin",
+    "Datenstand: {liste}": "Data status: {liste}", "Datenstand": "Data status", "Datenstand {jahr}": "Data status {jahr}", "Bestandteile {jahr}": "Components {jahr}",
+    "Die Summe der Bestandteile kann wegen Rundung der Quelle geringfügig abweichen.": "The sum of the components may differ slightly because the source rounds its figures.",
+    "Zusammengeführt aus": "Merged from", "Fluss": "Flow", "Quelle": "Source",
+    "Eine Position oder einen Fluss anklicken: Bedeutung, Werte aller Jahre, Bestandteile und Quellen erscheinen hier.": "Click an item or a flow: its meaning, the values of all years, its components and its sources appear here.",
+    "Der Kreis neben einer Position klappt Unterpositionen auf oder zu.": "The circle next to an item expands or collapses its sub-items.",
+    "„Fokus“ zeigt nur die Flüsse durch eine Position.": "“Focus” shows only the flows through one item.",
+    "Mit Strg-Klick mehrere Positionen vormerken und zusammenführen.": "Ctrl-click several items to mark and merge them.",
+    "Taste / öffnet die Suche nach Positionen.": "Press / to search for items.",
+    "Strg + Z macht jeden Schritt rückgängig.": "Ctrl + Z undoes every step.",
+    "{land}: Datengrundlage dieser Ansicht": "{land}: data used in this view",
+
+    // Tabellen, Zeitverlauf
+    "Flüsse {land} {jahr}: {name}": "Flows {land} {jahr}: {name}", "Flüsse als Tabelle": "Flows as a table", "Von": "From", "Nach": "To", "Art": "Type",
+    "Zahlungsstrom": "Payment", "Zusammenfassung": "Subtotal", "Saldo": "Balance", "Kontext": "Context",
+    "Stufe": "Stage", "Struktur je Jahr": "Structure by year",
+    "Anteile der sichtbaren Positionen an der Summe (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.": "Shares of the visible items in the total (without internal payments). Items expanded or merged in the flow view are treated the same way here.",
+    "von": "from", "bis": "to", "Struktur je Jahr in Prozent": "Structure by year in percent", "keine Daten für dieses Jahr": "no data for this year",
+    "Veränderung {a} bis {b} in Prozent": "Change from {a} to {b} in percent", "Bitte ein späteres „bis“-Jahr wählen.": "Please choose a later “to” year.",
+    "{land} {jahr}: Werte aus „{name}“": "{land} {jahr}: values from “{name}”", "{land} {jahr}: keine Daten": "{land} {jahr}: no data", "Werte nach {name}": "Values by {name}",
+    "Position": "Item", "Δ nominal": "Δ nominal", "intern": "internal", "Summe (ohne interne)": "Total (without internal)",
+    "nicht veröffentlicht": "not published", "{p} gegenüber {jahr}": "{p} vs {jahr}",
+
+    // Überleitungen
+    "Dieselbe Größe ist in den drei Bereichen verschieden abgegrenzt. Diese Rechnungen führen von einem Wert zum anderen – nur mit amtlichen Werten, ohne Schätzung. Wo sich etwas nicht zuordnen lässt, steht ein Rest oder ein Vergleich statt einer Rechnung.": "The same figure is defined differently in the three areas. These calculations lead from one value to the other, using official values only and no estimates. Where something cannot be allocated, a remainder or a comparison is shown instead.",
+    "Schritt": "Step", "nicht genau zuordenbar": "cannot be allocated exactly", "Vergleich, keine Rechnung": "comparison, not a calculation", "geht genau auf": "adds up exactly",
+    "Rundung der Quelle: {w}": "Rounding in the source: {w}", "Warum sich die Werte unterscheiden": "Why the values differ", "Im Diagramm ansehen": "See it in the diagram", "Herkunft der Werte": "Where the values come from",
+    "Je Land eigener Maßstab; für einen Vergleich „% des BIP“ wählen.": "Each country has its own scale; choose “% of GDP” to compare.",
+    "Gesamtwert": "Total", "kommt hinzu": "added", "geht ab": "deducted", "Teil des Werts darüber": "part of the value above",
+
+    // Quellen und Prüfung
+    "Grundsätze": "Principles", "Version {version}, Daten vom {datum}": "Version {version}, data as of {datum}",
+    "Version {version}, Daten vom {datum}. {n} automatische Gegenproben, davon {a} mit Abweichung.": "Version {version}, data as of {datum}. {n} automatic cross-checks, {a} with deviations.",
+    "BIP": "GDP", "Hinweise und Lücken": "Notes and gaps", "Tabellen und Jahre": "Tables and years", "Verbindung": "Link", "Zeilen": "Rows",
+    "Prüfprotokoll ({n} Einträge, {a} Abweichungen)": "Check log ({n} entries, {a} deviations)", "Prüfung": "Check", "Soll": "Expected", "Ist": "Actual", "Differenz": "Difference", "Ergebnis": "Result",
+
+    // Hilfe
+    "So funktioniert Fiscal Flow": "How Fiscal Flow works", "Schließen": "Close", "Hilfe schließen": "Close help", "Hilfe": "Help",
+    "Anleitung": "Guide", "Begriffe": "Glossary", "Daten und Lizenz": "Data and licence", "Begriff suchen …": "Search the glossary …", "Begriff suchen": "Search the glossary", "Kein Begriff gefunden": "No term found",
+    "Daten: Eurostat, Statistik Austria, Statistisches Bundesamt (Destatis), Bundesministerium für Arbeit und Soziales; eigene Berechnung und Darstellung. Alle Werte in Euro zu jeweiligen Preisen. Einzelheiten unter „Quellen“.": "Data: Eurostat, Statistics Austria, Federal Statistical Office of Germany (Destatis), Federal Ministry of Labour and Social Affairs (BMAS); own calculations and presentation. All values in euros at current prices. Details under “Sources”.",
+  };
+  const DATEN = window.FISKAL_EN || {};
+  const TITEL = {
+    de: ["Fiscal Flow – Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in Österreich und Deutschland 2023–2025",
+      "Interaktives Flussdiagramm zu Wirtschaftsleistung, Steuern, Staatsausgaben und Sozialschutz in Österreich und Deutschland 2023 bis 2025, mit Quellen und Gegenproben."],
+    en: ["Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025",
+      "Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks."],
+  };
+  let sprache = null;
+  const fehlend = new Set();
+
+  function t(text, werte) {
+    let s = text;
+    if (sprache !== "de") {
+      if (Object.prototype.hasOwnProperty.call(EN, text)) s = EN[text];
+      else fehlend.add(text);
+    }
+    return werte ? s.replace(/\{(\w+)\}/g, (m, k) => (werte[k] == null ? m : String(werte[k]))) : s;
+  }
+
+  /* ───── Texte des Datenpakets ───── */
+  const TEXTFELDER = new Set(["name", "kurz", "hinweis", "system", "pruefung", "titel", "stand", "einheit", "text", "kennung"]);
+  const LISTENFELDER = new Set(["hinweise", "grundsaetze", "gruende"]);
+  const KARTENFELDER = new Set(["jahrStatus", "summenNamen", "bilanzNamen", "legende"]);
+  let stellen = null; // [Objekt, Schlüssel, deutscher Text]
+  const deutschVon = new Map();
+  function merke(o, k) { if (typeof o[k] === "string" && o[k]) stellen.push([o, k, o[k]]); }
+  function sammle(o) {
+    if (Array.isArray(o)) { for (const v of o) if (v && typeof v === "object") sammle(v); return; }
+    for (const [k, v] of Object.entries(o)) {
+      if (k === "pruefungen") continue;
+      if (TEXTFELDER.has(k) && typeof v === "string") { merke(o, k); if (k === "name") deutschVon.set(o, v); }
+      else if (LISTENFELDER.has(k) && Array.isArray(v)) v.forEach((_, i) => merke(v, i));
+      else if (KARTENFELDER.has(k) && v && typeof v === "object") for (const x of Object.keys(v)) merke(v, x);
+      else if (v && typeof v === "object") sammle(v);
+    }
+  }
+  function vorbereiten(P) {
+    stellen = [];
+    sammle(P);
+    // Merkmale, die vom deutschen Wortlaut abhängen, einmal sprachunabhängig festhalten
+    for (const ds of P.datensaetze) {
+      ds.jahrFest = {};
+      for (const [j, s] of Object.entries(ds.jahrStatus)) ds.jahrFest[j] = s === "endgültig" || /nicht als vorläufig/.test(s);
+    }
+    for (const p of P.pruefungen.liste) {
+      p.art = p[5] === "ok" ? "ok" : p[5] === "Hinweis" ? "hinweis" : "abweichung";
+      merke(p, 1);
+      merke(p, 5);
+    }
+  }
+
+  /* ───── Markup ───── */
+  function seite() {
+    for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.dataset.t);
+    for (const e of document.querySelectorAll("[data-t-title]")) e.title = t(e.dataset.tTitle);
+    for (const e of document.querySelectorAll("[data-t-label]")) e.setAttribute("aria-label", t(e.dataset.tLabel));
+    for (const e of document.querySelectorAll("[data-t-platz]")) e.placeholder = t(e.dataset.tPlatz);
+    document.documentElement.lang = sprache;
+    document.title = TITEL[sprache][0];
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = TITEL[sprache][1];
+  }
+
+  /* Sprache umstellen; liefert false, wenn sie schon gilt */
+  function setze(neu) {
+    if (neu === sprache) return false;
+    const P = window.FISKAL;
+    if (!stellen) vorbereiten(P);
+    sprache = neu;
+    for (const [o, k, de] of stellen) o[k] = neu === "de" ? de : (DATEN[de] || de);
+    for (const ds of P.datensaetze) ds._v = null; // abgeleitete Bäume tragen Namen
+    seite();
+    return true;
+  }
+
+  FF.t = t;
+  FF.sprache = {
+    setze, fehlend, EN,
+    aktuell: () => sprache || "en",
+    /** deutscher Originalname eines Datenobjekts, nur wenn eine andere Sprache gilt und er abweicht */
+    deutsch: (o) => { const d = sprache !== "de" && o ? deutschVon.get(o) : null; return d && d !== o.name ? d : null; },
+    /** Eurostat-Adressen in der Sprache der Oberfläche */
+    url: (u) => (sprache === "en" ? u.replace(/([?&]lang=)de\b/, "$1en") : u),
+  };
+})(window.FF = window.FF || {});

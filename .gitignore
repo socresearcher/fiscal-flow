@@ -1,0 +1,41 @@
+# Local path to the source files (see DATA.md)
+daten/quellen.pfad
+
+# Files of the German Federal Ministry of Labour (BMAS): no open licence stated,
+# therefore not redistributed here. Download instructions: DATA.md
+daten/quellen/Original/DE/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node, Cloudflare
+node_modules/
+.wrangler/
+dist/
+
+# Secrets and local configuration - never commit
+.env
+.env.*
+.dev.vars
+secrets*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tools and assistants
+.claude/
+.vscode/
+.idea/
+
+# Operating system, office lock files, logs, backups
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.log
+*.tmp
+*.bak

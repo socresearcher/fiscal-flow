@@ -1,0 +1,43 @@
+# Data: sources, licences, rebuild
+
+The MIT licence covers the program code and the project's own texts. **The data are not covered by it**; they remain
+subject to the terms of the offices below. The offices are not involved in this project and do not endorse it.
+
+## Sources
+
+| Office | Data | Licence and attribution | Raw files in this repository |
+|---|---|---|---|
+| Eurostat | `gov_10a_main`, `gov_10a_taxag`, `gov_10a_exp`, `nama_10_gdp`, `nama_10_a10`, `nasa_10_nf_tr`; retrieved 13 and 18 December 2026 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [reuse policy](https://ec.europa.eu/eurostat/web/main/help/copyright-notice). Source: Eurostat | yes: API responses (JSON-stat) for AT and DE, selected items |
+| Statistik Austria | Government expenditure by function, structure of revenue and expenditure, main tax categories; ESSPROS tables on social protection; retrieved 13 December 2026 | Reproduction and distribution allowed with the source named and changes indicated. Source: STATISTIK AUSTRIA | yes, edited: see below |
+| Statistisches Bundesamt (Destatis) | GENESIS table [81000-0413](https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413); retrieved 13 December 2026 | [Data licence Germany – attribution – version 2.0](https://www.govdata.de/dl-de/by-2-0). Data source: Statistisches Bundesamt (Destatis), Genesis-Online; own calculations and presentation | yes: transcription of the table view, values unchanged |
+| Bundesministerium für Arbeit und Soziales (BMAS) | [Sozialbudget 2025](https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html), tables I-1, I-2, III-1 to III-5; retrieved 13 December 2026 | © BMAS, no open licence stated. Source: BMAS, Sozialbudget 2025; own calculations and presentation | **no** |
+
+Title, link, data status and notes for every table are shown in the app under “Sources”.
+
+## Changes to the source files
+
+- **Statistik Austria, `daten/quellen/Zwischen/`**: tables converted from ODS to XLSX; author names and local file paths
+  removed from the document properties. Values unchanged.
+- **Statistik Austria, `daten/quellen/Ergebnisse/`**: extracts from the 30 scheme sheets of the ESSPROS tables, rearranged
+  as CSV. In the original sheet for scheme 09, the 2024 column is labelled “2023”; this label was corrected.
+- **All sources**: the app shows a selection, with sums and differences calculated from the original values.
+  Differences are labelled as such. English item names are translations.
+
+## Rebuild the data package
+
+Requires Python 3.11 or later and `openpyxl`.
+
+1. Download the CSV files of the tables listed above from the
+   [BMAS page](https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html)
+   and save them under their original names in `daten/quellen/Original/DE/`. The expected names are in
+   `daten/quelldateien.csv`; the build lists any file that is missing.
+2. Run `python daten/bauen.py`. Another folder can be given with `--quellen <folder>`.
+
+The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
+English version. Version 1.0.0: 491 cross-checks, 0 deviations.
+
+## Known gaps
+
+- Austria, social protection: receipts for 2025 were not published at the time of retrieval.
+- Germany, social protection: for 2023 only totals by source, type and function; cross tables cover 2024 and 2025.
+- Provisional and estimated values are marked in the app. They can change with later revisions.

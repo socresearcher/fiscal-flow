@@ -1,0 +1,86 @@
+# Statistisches Bundesamt (Destatis), GENESIS-Online, Tabelle 81000-0413
+# VGR des Bundes - Ausgaben des Staates: Deutschland, Jahre, Aufgabenbereiche des Staates (COFOG)
+# Einheit: Mrd. EUR; p = vorläufig. Abgerufen am 13.12.2026 (Tabellenansicht, Stand-Angabe der Seite: 20.11.2026)
+# https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413
+# Übertragung der Tabellenansicht (Werte unverändert, Dezimalkomma; der GAST-Zugang der GENESIS-Schnittstelle erlaubt keinen Dateiabruf).
+Code;Aufgabenbereich;2021;2022;2023;2024;2025
+COFOG-01;Allgemeine öffentliche Verwaltung;220,915;234,253;256,508p;281,945p;287,131p
+COFOG-011;Exekutive u.Legislative,Finanzen,Steuern,ausw.Ang.;82,508;80,203;80,755p;89,560p;86,140p
+COFOG-012;Wirtschaftshilfe für das Ausland;23,998;25,325;24,521p;21,823p;20,286p
+COFOG-013;Allgemeine Dienste;47,619;51,901;60,595p;67,728p;71,660p
+COFOG-014;Grundlagenforschung;37,670;40,745;43,395p;45,290p;48,903p
+COFOG-015;Forschung und Entwicklung (allg. öff. Verwaltung);0,487;0,556;0,616p;0,692p;0,784p
+COFOG-016;Allgemeine öffentliche Verwaltung, a.n.g.;5,118;5,523;6,127p;7,614p;7,719p
+COFOG-017;Staatsschuldentransaktionen;23,515;30,000;40,499p;49,238p;51,639p
+COFOG-018;Transfers allg. Art zw. versch. staatlichen Ebenen;0,000;0,000;0,000p;0,000p;0,000p
+COFOG-02;Verteidigung;41,261;45,315;51,672p;58,287p;68,469p
+COFOG-021;Militärische Verteidigung;36,612;37,526;40,444p;45,158p;51,212p
+COFOG-022;Zivile Verteidigung;0,248;0,280;0,256p;0,270p;0,303p
+COFOG-023;Militärhilfe für das Ausland;2,921;5,513;9,555p;11,569p;15,631p
+COFOG-024;Forschung und Entwicklung (Verteidigung);1,365;1,882;1,311p;1,200p;1,216p
+COFOG-025;Verteidigung, a.n.g.;0,115;0,114;0,106p;0,090p;0,107p
+COFOG-03;Öffentliche Ordnung und Sicherheit;60,570;62,757;67,499p;71,209p;75,319p
+COFOG-031;Polizei;28,967;29,964;31,733p;32,448p;34,566p
+COFOG-032;Feuerwehr;11,303;11,730;12,593p;14,375p;14,970p
+COFOG-033;Gerichte;13,607;14,022;15,478p;16,180p;17,112p
+COFOG-034;Justizvollzug;3,472;3,680;4,077p;4,282p;4,435p
+COFOG-035;Forschung u.Entwicklung (öff.Ordnung u.Sicherheit);0,032;0,045;0,048p;0,058p;0,073p
+COFOG-036;Öffentliche Ordnung und Sicherheit, a.n.g.;3,189;3,316;3,570p;3,866p;4,163p
+COFOG-04;Wirtschaftliche Angelegenheiten;240,652;220,450;239,603p;235,521p;251,567p
+COFOG-041;Allg. Angelegenh. d. Wirtschaft u.d. Arbeitsmarkts;83,737;42,118;31,795p;37,320p;36,489p
+COFOG-042;Land- und Forstwirtschaft, Fischerei und Jagd;6,221;6,493;7,395p;8,949p;9,091p
+COFOG-043;Brennstoffe und Energie;25,965;37,712;53,619p;30,017p;31,328p
+COFOG-044;Bergbau, Herstellung von Waren und Bauwesen;8,043;9,312;9,629p;7,534p;7,383p
+COFOG-045;Verkehr;90,259;94,872;104,915p;116,752p;132,151p
+COFOG-046;Nachrichtenübermittlung;1,621;2,067;2,120p;2,190p;2,040p
+COFOG-047;Andere Wirtschaftsbereiche;7,133;8,191;8,688p;9,055p;8,827p
+COFOG-048;Forschung u.Entwicklung (wirtschaftl. Angelegenh.);10,484;11,266;11,494p;13,371p;13,945p
+COFOG-049;Wirtschaftliche Angelegenheiten, a.n.g.;7,189;8,419;9,948p;10,333p;10,313p
+COFOG-05;Umweltschutz;20,011;20,595;23,006p;24,842p;24,970p
+COFOG-051;Abfallwirtschaft;6,174;6,274;6,790p;7,410p;7,616p
+COFOG-052;Abwasserwirtschaft;4,764;4,667;4,944p;5,284p;5,469p
+COFOG-053;Vermeidung u.Beseitigung v.Umweltverunreinigungen;4,138;4,428;5,494p;5,535p;5,036p
+COFOG-054;Arten- und Landschaftsschutz;1,822;1,940;2,267p;2,589p;2,689p
+COFOG-055;Forschung und Entwicklung (Umweltschutz);1,548;1,627;1,636p;1,912p;2,021p
+COFOG-056;Umweltschutz, a.n.g.;1,565;1,659;1,875p;2,112p;2,139p
+COFOG-06;Wohnungswesen und kommunale Einrichtungen;15,364;18,877;18,418p;20,680p;20,501p
+COFOG-061;Wohnungswesen;3,877;6,327;4,752p;6,041p;5,469p
+COFOG-062;Raumplanung;7,312;7,907;8,720p;9,252p;9,536p
+COFOG-063;Wasserversorgung;1,279;1,322;1,598p;1,732p;1,745p
+COFOG-064;Straßenbeleuchtung;0,363;0,378;0,439p;0,436p;0,447p
+COFOG-065;Forschung, Entwickl.(Wohnungswesen,komm.Einricht.);0,174;0,185;0,198p;0,249p;0,270p
+COFOG-066;Wohnungswesen und kommunale Einrichtungen, a.n.g.;2,359;2,758;2,711p;2,970p;3,034p
+COFOG-07;Gesundheitswesen;313,578;329,567;315,518p;330,004p;354,208p
+COFOG-071;Medizinische Erzeugnisse, Geräte und Ausrüstungen;64,742;67,582;70,237p;76,450p;80,882p
+COFOG-072;Ambulante Behandlung;84,556;87,961;91,899p;98,326p;105,741p
+COFOG-073;Stationäre Behandlung;104,931;109,604;117,203p;124,122p;135,498p
+COFOG-074;Öffentlicher Gesundheitsdienst;28,516;30,590;6,294p;3,635p;3,630p
+COFOG-075;Forschung und Entwicklung (Gesundheitswesen);2,902;3,140;3,594p;4,111p;4,314p
+COFOG-076;Gesundheitswesen, a.n.g.;27,931;30,690;26,291p;23,360p;24,143p
+COFOG-08;Freizeitgestaltung, Sport, Kultur und Religion;37,433;40,479;42,023p;45,644p;46,137p
+COFOG-081;Freizeitgestaltung und Sport;9,363;10,399;11,461p;12,261p;12,688p
+COFOG-082;Kultur;13,713;15,190;16,027p;17,937p;18,248p
+COFOG-083;Rundfunk- und Verlagswesen;10,777;11,252;10,630p;11,098p;10,641p
+COFOG-084;Religiöse und andere Gemeinschaftsangelegenheiten;0,829;0,771;0,875p;0,954p;0,969p
+COFOG-085;Forsch.u.Entwickl.(Freizeit,Sport,Kultur,Religion);1,950;2,057;2,088p;2,347p;2,534p
+COFOG-086;Freizeitgestaltung,Sport,Kultur u.Religion, a.n.g.;0,801;0,810;0,942p;1,047p;1,057p
+COFOG-09;Bildungswesen;163,692;174,163;190,073p;194,733p;207,826p
+COFOG-091;Elementar- und Primärbereich;54,444;57,508;62,380p;64,639p;69,378p
+COFOG-092;Sekundarbereich;59,960;62,733;66,869p;67,509p;71,881p
+COFOG-093;Post-sekundarer, nicht-tertiärer Bereich;2,597;2,735;2,918p;2,958p;3,068p
+COFOG-094;Tertiärbereich;28,191;30,803;35,294p;34,650p;35,862p
+COFOG-095;Nicht zuordenbares Bildungswesen;2,765;3,152;3,478p;3,731p;3,953p
+COFOG-096;Hilfsdienstleistungen für das Bildungswesen;13,467;14,598;16,226p;17,994p;20,087p
+COFOG-097;Forschung und Entwicklung (Bildungswesen);0,323;0,599;0,540p;0,645p;0,741p
+COFOG-098;Bildungswesen, a.n.g.;1,945;2,035;2,368p;2,607p;2,856p
+COFOG-10;Soziale Sicherung;753,332;791,967;825,573p;884,621p;933,916p
+COFOG-101;Krankheit und Erwerbsunfähigkeit;119,592;123,685;134,173p;145,495p;155,178p
+COFOG-102;Alter;360,163;383,927;396,595p;422,000p;449,249p
+COFOG-103;Hinterbliebene;70,221;72,739;76,572p;80,948p;85,488p
+COFOG-104;Familien und Kinder;69,809;71,068;79,043p;85,336p;86,853p
+COFOG-105;Arbeitslosigkeit;70,720;58,866;64,794p;72,136p;77,029p
+COFOG-106;Wohnraum;15,960;16,896;21,687p;22,759p;24,164p
+COFOG-107;Soziale Hilfe, a.n.g.;20,768;37,898;24,097p;26,181p;24,285p
+COFOG-108;Forschung und Entwicklung (soziale Sicherung);0,137;0,161;0,173p;0,220p;0,250p
+COFOG-109;Soziale Sicherung, a.n.g.;25,962;26,727;28,439p;29,546p;31,420p
+Insgesamt;Insgesamt;1.866,808;1.938,423;2.029,893p;2.147,486p;2.270,044p

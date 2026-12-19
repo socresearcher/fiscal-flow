@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.xlsx binary
+# Source files stay byte-identical
+daten/quellen/** -text
+# Generated files: collapsed in diffs
+app/daten/* linguist-generated=true
+daten/pruefprotokoll.csv linguist-generated=true
+daten/quelldateien.csv linguist-generated=true

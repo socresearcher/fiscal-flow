@@ -1,0 +1,1321 @@
+/* Anwendung: Zustand (URL und localStorage), Steuerleiste, Zusammenspiel der Module.
+   Oberflächentexte stehen deutsch im Code und laufen durch FF.t (sprache.js). */
+(function (FF) {
+  "use strict";
+  FF.daten = window.FISKAL;
+  const P = FF.daten;
+  const J = P.jahre;
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, cls, text, eltern) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (eltern) eltern.appendChild(e);
+    return e;
+  };
+  const t = FF.t;
+  const SPEICHER = "fiscalflow.state.v1", SPEICHER_ALT = "fiskalfluss.zustand.v1";
+  // [Kennung, voller Name, kurzer Name, Symbol]; die Namen übersetzt erst die Steuerleiste
+  const LAENDER = [["AT", "Österreich", "AT"], ["DE", "Deutschland", "DE"], ["AT-DE", "Österreich und Deutschland nebeneinander", "AT | DE"]];
+  const BEREICHE = [["wirtschaft", "Wirtschaftsleistung (BIP) und Abgaben", "Wirtschaft", "fabrik"], ["staat", "Gesamtstaat", "Staat", "landmark"],
+    ["sozial", "Sozialschutz", null, "umbrella"]];
+  const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
+    ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
+  const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
+  const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
+
+  /* ───────── Zustand ───────── */
+  const STANDARD = () => ({
+    land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
+    einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
+    gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
+    thema: null, sprache: "en", sicht: {}, details: true, legende: true,
+  });
+  let Z = STANDARD();
+
+  function lade() {
+    let roh = null;
+    try {
+      if (location.hash.length > 3) roh = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    } catch (e) { roh = null; }
+    if (!roh) {
+      try { roh = JSON.parse(localStorage.getItem(SPEICHER) || localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { roh = null; }
+    }
+    Z = pruefeZustand(roh);
+  }
+  /* Gespeicherten Zustand mit Standardwerten zusammenführen und gegen die Daten prüfen */
+  function pruefeZustand(roh) {
+    const s = STANDARD();
+    if (!roh || typeof roh !== "object") return s;
+    const z = Object.assign(s, roh);
+    z.kette = Object.assign(STANDARD().kette, roh.kette || {});
+    if (!LAENDER.some((l) => l[0] === z.land)) z.land = "AT";
+    if (!BEREICHE.some((b) => b[0] === z.bereich)) z.bereich = "staat";
+    if (!ANSICHTEN.some((a) => a[0] === z.ansicht)) z.ansicht = "fluss";
+    if (!["de", "en"].includes(z.sprache)) z.sprache = "en";
+    if (!["hell", "dunkel"].includes(z.thema)) z.thema = null;
+    if (!J.includes(z.jahr)) z.jahr = "2024";
+    if (z.vgl != null && !J.includes(z.vgl)) z.vgl = null;
+    if (!J.includes(z.von)) z.von = J[0];
+    if (!J.includes(z.bis)) z.bis = J[J.length - 1];
+    if (!["mrd", "anteil", "bip"].includes(z.einheit)) z.einheit = "mrd";
+    if (!["richtung", "kategorie", "veraenderung"].includes(z.faerbung)) z.faerbung = "richtung";
+    z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
+    z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
+    for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
+    if (typeof z.zeitDim !== "object" || !z.zeitDim) z.zeitDim = {};
+    if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
+    for (const id of Object.keys(z.sicht)) if (!P.datensaetze.some((d) => d.id === id)) delete z.sicht[id];
+    for (const ds of P.datensaetze) if (z.sicht[ds.id]) z.sicht[ds.id] = pruefeSicht(ds, z.sicht[ds.id]);
+    return z;
+  }
+  function standardSicht(ds) {
+    const offen = {};
+    for (const [d, v] of Object.entries(ds.dims)) offen[d] = (v.offen || []).slice();
+    return { offen, versteckt: {}, gruppen: {}, aus: [], fokus: null };
+  }
+  function pruefeSicht(ds, s) {
+    const n = standardSicht(ds);
+    if (!s || typeof s !== "object") return n;
+    const V = FF.modell.vorbereiten(ds);
+    const ids = (d, liste) => (Array.isArray(liste) ? liste.filter((x) => V.dims[d] && V.dims[d].map.has(x)) : []);
+    for (const d of Object.keys(ds.dims)) {
+      if (s.offen && Array.isArray(s.offen[d])) n.offen[d] = ids(d, s.offen[d]);
+      if (s.gruppen && Array.isArray(s.gruppen[d])) {
+        n.gruppen[d] = s.gruppen[d].filter((g) => g && typeof g.id === "string" && Array.isArray(g.m))
+          .map((g) => ({ id: g.id, name: String(g.name || t("Gruppe")), m: ids(d, g.m) })).filter((g) => g.m.length >= 2);
+      }
+      if (s.versteckt && Array.isArray(s.versteckt[d])) {
+        const gIds = (n.gruppen[d] || []).map((g) => g.id);
+        n.versteckt[d] = s.versteckt[d].filter((x) => V.dims[d].map.has(x) || gIds.includes(x));
+      }
+    }
+    n.aus = Array.isArray(s.aus) ? s.aus.filter((d) => ds.dims[d]) : [];
+    if (s.fokus && ds.dims[s.fokus.dim]) n.fokus = { dim: s.fokus.dim, id: String(s.fokus.id) };
+    return n;
+  }
+  /* Vergleichbare Form einer Sicht: Reihenfolge egal, leere Listen weggelassen */
+  function normalSicht(ds, s) {
+    const karte = (m, f) => Object.keys(ds.dims).filter((d) => m[d] && m[d].length).map((d) => [d, f(m[d])]);
+    return [karte(s.offen, (x) => [...x].sort()), karte(s.versteckt, (x) => [...x].sort()), karte(s.gruppen, (x) => x.map((g) => g.id)), [...s.aus].sort(), s.fokus];
+  }
+  function sicht(ds) {
+    if (!Z.sicht[ds.id]) Z.sicht[ds.id] = standardSicht(ds);
+    return Z.sicht[ds.id];
+  }
+  let speicherTimer = null;
+  function speichere() {
+    clearTimeout(speicherTimer);
+    speicherTimer = setTimeout(() => {
+      const text = JSON.stringify(Z);
+      try { localStorage.setItem(SPEICHER, text); } catch (e) { /* privat oder voll */ }
+      try { history.replaceState(null, "", "#" + encodeURIComponent(text)); } catch (e) { /* file:// in manchen Browsern */ }
+    }, 150);
+  }
+
+  /* ───────── Datensätze und Ketten ───────── */
+  const dsVon = (land, bereich) => P.datensaetze.find((d) => d.land === land && d.bereich === bereich);
+  function aktiveDs() {
+    return Z.land === "AT-DE" ? [dsVon("AT", Z.bereich), dsVon("DE", Z.bereich)] : [dsVon(Z.land, Z.bereich)];
+  }
+  function kettenListe() {
+    const ds = aktiveDs();
+    return ds[0].ketten.filter((k) => ds.every((d) => d.ketten.some((x) => x.id === k.id)));
+  }
+  function ketteId() {
+    const liste = kettenListe();
+    let id = Z.kette[Z.bereich];
+    if (!liste.some((k) => k.id === id)) id = liste[0].id;
+    return id;
+  }
+  function modellZustand(ds) {
+    const s = sicht(ds);
+    return { offen: s.offen, versteckt: s.versteckt, gruppen: s.gruppen, aus: s.aus, fokus: s.fokus, zwischen: Z.zwischen, intern: Z.intern, schwelle: Z.schwelle };
+  }
+
+  /* ───────── Steuerleiste ───────── */
+  /* Segmentschalter: wird nur neu aufgebaut, wenn sich die Optionen ändern – sonst bleibt der Fokus erhalten */
+  function segment(ziel, optionen, wert, beiWahl, kurz) {
+    const sig = optionen.map((o) => o.join("~")).join("|");
+    ziel._wahl = beiWahl;
+    if (ziel.dataset.sig !== sig) {
+      ziel.dataset.sig = sig;
+      ziel.replaceChildren();
+      for (const [v, titel, text, ic] of optionen) {
+        const b = h("button", "seg-b", null, ziel);
+        b.type = "button";
+        b.dataset.v = v;
+        b.setAttribute("role", "radio");
+        if (ic) b.appendChild(FF.icon(ic));
+        h("span", "seg-t", text || titel, b);
+        if (text && text !== titel) { b.title = titel; b.setAttribute("aria-label", titel); }
+        b.addEventListener("click", () => ziel._wahl(v));
+        b.addEventListener("keydown", (ev) => {
+          const i = optionen.findIndex((o) => o[0] === v);
+          let n = null;
+          if (ev.key === "ArrowRight" || ev.key === "ArrowDown") n = optionen[(i + 1) % optionen.length];
+          if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") n = optionen[(i - 1 + optionen.length) % optionen.length];
+          if (ev.key === "Home") n = optionen[0];
+          if (ev.key === "End") n = optionen[optionen.length - 1];
+          if (n) { ev.preventDefault(); ziel._wahl(n[0]); const x = ziel.querySelector(`[data-v="${n[0]}"]`); if (x) x.focus(); }
+        });
+      }
+    }
+    for (const b of ziel.children) {
+      const an = b.dataset.v === wert;
+      b.setAttribute("aria-checked", String(an));
+      b.tabIndex = an ? 0 : -1;
+    }
+    if (kurz) ziel.classList.add("kurz");
+  }
+  function optionen(sel, liste, wert) {
+    sel.replaceChildren();
+    for (const [v, t] of liste) {
+      const o = h("option", null, t, sel);
+      o.value = v;
+      if (v === wert) o.selected = true;
+    }
+  }
+  function steuerleiste() {
+    segment($("s-land"), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
+    segment($("s-bereich"), uebersetzt(BEREICHE), Z.bereich, (v) => { Z.bereich = v; auswahl.clear(); detail = null; alles(); });
+    segment($("s-ansicht"), uebersetzt(ANSICHTEN), Z.ansicht, (v) => { Z.ansicht = v; alles(); });
+    segment($("s-jahr"), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
+    segment($("s-jahr-vb"), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
+    optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
+    optionen($("w-vgl"), [["", t("keines")]].concat(J.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
+    // Überleitungen verbinden alle Bereiche: Bereich, Gliederung und „% der Summe“ haben dort keine Bedeutung
+    const ueb = Z.ansicht === "ueberleitung";
+    for (const b of $("s-bereich").children) b.disabled = ueb;
+    $("s-bereich").title = ueb ? t("Überleitungen verbinden alle drei Bereiche") : "";
+    $("f-kette").hidden = ueb;
+    $("z-einstellungen").hidden = Z.ansicht === "quellen";
+    $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
+    $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
+    $("w-faerbung").value = Z.faerbung;
+    $("f-faerbung").hidden = Z.ansicht !== "fluss";
+    $("b-tabelle").setAttribute("aria-pressed", String(Z.tabelle));
+    zoomAnzeige();
+    themaKnopf();
+    verlaufKnoepfe();
+    schalterKnoepfe();
+  }
+  /* Details und Legende: unabhängig voneinander ein- und ausblendbar */
+  function schalterKnoepfe() {
+    document.body.classList.toggle("ohne-details", !Z.details);
+    document.body.classList.toggle("ohne-legende", !Z.legende);
+    const d = $("b-details");
+    d.setAttribute("aria-pressed", String(Z.details));
+    d.title = Z.details ? t("Detailbereich ausblenden (D)") : t("Detailbereich einblenden (D)") + (detail ? " – " + t("eine Auswahl ist vorhanden") : "");
+    d.classList.toggle("hat-inhalt", !Z.details && !!detail);
+    const l = $("b-legende");
+    l.setAttribute("aria-pressed", String(Z.legende));
+    l.title = t(Z.legende ? "Legende ausblenden (L)" : "Legende einblenden (L)");
+  }
+  function umschaltenDetails(an) {
+    Z.details = an == null ? !Z.details : an;
+    schalterKnoepfe();
+    zeigeDetail(false);
+    if (vollbild) neuZeichnen();
+    speichere();
+  }
+  function umschaltenLegende() {
+    Z.legende = !Z.legende;
+    schalterKnoepfe();
+    if (vollbild) neuZeichnen();
+    speichere();
+  }
+  function neuZeichnen() {
+    if (Z.ansicht !== "fluss") return;
+    for (const hh of document.querySelectorAll("#diagramme .huelle")) hh._geom = null;
+    zeichneAlle(false);
+  }
+
+  /* ───────── Vollbild ───────── */
+  let vollbild = false;
+  function setzeVollbild(an) {
+    if (an === vollbild) return;
+    vollbild = an;
+    tooltip.weg();
+    document.body.classList.toggle("vollbild", an);
+    const b = $("b-vollbild");
+    b.setAttribute("aria-pressed", String(an));
+    b.replaceChildren(FF.icon(an ? "vollbild-aus" : "vollbild"), h("span", null, t(an ? "Beenden" : "Vollbild")));
+    b.title = t(an ? "Vollbild beenden (Esc oder F)" : "Diagramm im Vollbild zeigen (F)");
+    b.setAttribute("aria-label", t(an ? "Vollbild beenden" : "Vollbild"));
+    // Echtes Vollbild des Browsers, wo erlaubt. In eingebetteten Vorschauen ist es oft gesperrt –
+    // die Darstellung füllt dann trotzdem das ganze Fenster.
+    try {
+      const d = document;
+      if (an && !d.fullscreenElement && d.fullscreenEnabled && d.documentElement.requestFullscreen) {
+        const p = d.documentElement.requestFullscreen({ navigationUI: "hide" });
+        if (p && p.catch) p.catch(() => {});
+      }
+      if (!an && d.fullscreenElement && d.exitFullscreen) { const p = d.exitFullscreen(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) { /* nicht unterstützt */ }
+    if (an && Z.ansicht !== "fluss") { Z.ansicht = "fluss"; alles(false); }
+    requestAnimationFrame(() => { neuZeichnen(); zeigeDetail(false); b.focus({ preventScroll: true }); });
+  }
+  function istDunkel() {
+    return Z.thema ? Z.thema === "dunkel" : matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function themaKnopf() {
+    const b = $("b-thema");
+    const dunkel = istDunkel();
+    const text = t(dunkel ? "Helles Design einschalten" : "Dunkles Design einschalten");
+    b.replaceChildren(FF.icon(dunkel ? "sun" : "moon"));
+    b.title = text;
+    b.setAttribute("aria-label", text);
+    document.querySelector('meta[name="color-scheme"]').content = dunkel ? "dark" : "light";
+  }
+
+  /* ───────── Rückgängig / Wiederholen ───────── */
+  const verlauf = { liste: [], i: -1, still: false };
+  const kern = (z) => { const c = Object.assign({}, z); delete c.thema; delete c.sprache; delete c.zoom; delete c.details; delete c.legende; return JSON.stringify(c); };
+  function merke() {
+    if (verlauf.still) return;
+    const s = kern(Z);
+    if (verlauf.liste[verlauf.i] === s) return;
+    verlauf.liste = verlauf.liste.slice(0, verlauf.i + 1);
+    verlauf.liste.push(s);
+    if (verlauf.liste.length > 80) verlauf.liste.shift();
+    verlauf.i = verlauf.liste.length - 1;
+    verlaufKnoepfe();
+  }
+  function springe(d) {
+    const n = verlauf.i + d;
+    if (n < 0 || n >= verlauf.liste.length) return false;
+    verlauf.i = n;
+    const thema = Z.thema, sprache = Z.sprache, zoom = Z.zoom, details = Z.details, legende = Z.legende;
+    Z = pruefeZustand(JSON.parse(verlauf.liste[n]));
+    Z.thema = thema; Z.sprache = sprache; Z.zoom = zoom; Z.details = details; Z.legende = legende;
+    auswahl.clear();
+    detail = null;
+    verlauf.still = true;
+    alles(true);
+    verlauf.still = false;
+    return true;
+  }
+  function verlaufKnoepfe() {
+    $("b-zurueck").disabled = verlauf.i <= 0;
+    $("b-vor").disabled = verlauf.i >= verlauf.liste.length - 1;
+  }
+
+  /* ───────── Rückmeldungen ───────── */
+  let meldungTimer = null;
+  function melde(text, rueck, aktion) {
+    const m = $("meldung");
+    m.replaceChildren();
+    h("span", null, text, m);
+    if (aktion) {
+      const b = h("button", "btn klein-btn", null, m);
+      b.type = "button";
+      if (aktion.ic) b.appendChild(FF.icon(aktion.ic));
+      b.appendChild(document.createTextNode(aktion.text));
+      b.addEventListener("click", () => { aktion.fn(); m.classList.remove("an"); });
+    } else if (rueck) {
+      const b = h("button", "btn klein-btn", null, m);
+      b.type = "button";
+      b.append(FF.icon("undo"), document.createTextNode(t("Rückgängig")));
+      b.addEventListener("click", () => { springe(-1); m.classList.remove("an"); });
+    }
+    m.classList.add("an");
+    clearTimeout(meldungTimer);
+    meldungTimer = setTimeout(() => m.classList.remove("an"), rueck || aktion ? 5200 : 2400);
+  }
+
+  /* ───────── Ebenen und Filter ───────── */
+  function ebenenPanel() {
+    const ziel = $("ebenen");
+    ziel.replaceChildren();
+    const ds = aktiveDs()[0];
+    const kette = ds.ketten.find((k) => k.id === ketteId());
+    const V = FF.modell.vorbereiten(ds);
+    const s = sicht(ds);
+    const box = h("div", "ebenen-stufen", null, ziel);
+    h("div", "ebenen-titel", t("Gliederungstiefe je Stufe"), box);
+    const raster = h("div", "stufen-raster", null, box);
+    raster.setAttribute("role", "group");
+    raster.setAttribute("aria-label", t("Gliederungstiefe je Stufe"));
+    kette.dims.forEach((d, i) => {
+      const D = V.dims[d];
+      const kurz = ds.dims[d].kurz;
+      const aufklappbar = [...D.map.values()].filter((k) => D.kinder.has(k.id));
+      const max = Math.max(0, ...aufklappbar.map((k) => k.tiefe + 1));
+      const offen = new Set(s.offen[d]);
+      const tiefe = Math.max(0, ...s.offen[d].map((id) => D.map.get(id).tiefe + 1));
+      // voll = so viele Ebenen sind überall aufgeklappt; tiefe = tiefste Ebene, die irgendwo offen ist
+      let voll = 0;
+      while (voll < max && aufklappbar.filter((k) => k.tiefe === voll).every((k) => offen.has(k.id))) voll++;
+      const zeile = h("div", "stufe", null, raster);
+      h("span", "stufe-n", kurz, zeile).title = ds.dims[d].name;
+      const grp = h("span", "stufe-k", null, zeile);
+      if (max) {
+        const knopf = (ic, titel, aus, ziel2) => {
+          const b = h("button", "btn icon", null, grp);
+          b.type = "button";
+          b.appendChild(FF.icon(ic));
+          b.title = titel;
+          b.setAttribute("aria-label", titel);
+          b.disabled = aus;
+          b.addEventListener("click", () => setzeTiefe(d, ziel2));
+        };
+        knopf("minus", t("{stufe}: eine Ebene weniger", { stufe: kurz }), tiefe <= 0, tiefe > voll ? voll : voll - 1);
+        const w = h("span", "stufe-w", t("{a} von {n}", { a: tiefe > voll ? `${voll + 1}–${tiefe + 1}` : voll + 1, n: max + 1 }), grp);
+        w.title = tiefe > voll ? t("Teilweise aufgeklappt: Ebene {a} überall, einzelne Positionen bis Ebene {b}", { a: voll + 1, b: tiefe + 1 }) : t("Ebene {a} von {n}", { a: voll + 1, n: max + 1 });
+        knopf("plus", t("{stufe}: eine Ebene mehr", { stufe: kurz }), voll >= max, voll + 1);
+      } else h("span", "stufe-einzel", t("eine Ebene"), grp);
+      if (i > 0 && i < kette.dims.length - 1) {
+        const an = !s.aus.includes(d);
+        const rest = kette.dims.filter((x) => x === d || !s.aus.includes(x));
+        const ix = rest.indexOf(d);
+        const moeglich = aktiveDs().every((x) => FF.modell.hatPaar(x, rest[ix - 1], rest[ix + 1], Z.jahr));
+        const lab = h("label", "schalter", null, zeile);
+        const cb = h("input", null, null, lab);
+        cb.type = "checkbox";
+        cb.checked = an;
+        cb.disabled = an && !moeglich;
+        cb.addEventListener("change", () => {
+          for (const x of aktiveDs()) {
+            const sx = sicht(x);
+            sx.aus = cb.checked ? sx.aus.filter((y) => y !== d) : sx.aus.concat([d]);
+          }
+          alles();
+        });
+        h("span", null, t("anzeigen"), lab);
+        cb.setAttribute("aria-label", t("Stufe „{stufe}“ anzeigen", { stufe: kurz }));
+        lab.title = cb.disabled ? t("Nicht ausblendbar: Für die angrenzenden Stufen gibt es keine gemeinsame Tabelle.") : t("Stufe „{stufe}“ ein- oder ausblenden", { stufe: ds.dims[d].name });
+        lab.classList.toggle("aus", cb.disabled);
+      }
+    });
+    const opt = h("div", "ebenen-optionen", null, ziel);
+    const schalter = (key, text, titel) => {
+      const lab = h("label", "schalter", null, opt);
+      const cb = h("input", null, null, lab);
+      cb.type = "checkbox";
+      cb.checked = Z[key];
+      cb.addEventListener("change", () => { Z[key] = cb.checked; alles(); });
+      h("span", null, t(text), lab);
+      if (titel) lab.title = t(titel);
+    };
+    schalter("zwischen", "Zwischenebenen zeigen", "Aufgeklappte Knoten bleiben als Sammelknoten stehen");
+    schalter("intern", "Interne Zahlungen zeigen", "Zahlungen zwischen Systemen (nicht additiv)");
+    schalter("festerMassstab", "Fester Maßstab über die Jahre", "Balkenhöhen bleiben zwischen den Jahren vergleichbar");
+    if (Z.land === "AT-DE") {
+      schalter("gleicherMassstab", "Gleicher Maßstab für beide Länder", "In % des BIP: gleiche Höhe heißt gleicher BIP-Anteil");
+      schalter("synchron", "Aufklappen in beiden Ländern", "Aufklappen, Fokus und Ausblenden gelten für beide Länder, wo die Position existiert");
+    }
+    const lab = h("label", "feld", null, opt);
+    h("span", null, t("Kleine Positionen bündeln"), lab);
+    const sel = h("select", null, null, lab);
+    optionen(sel, [["0", t("nein")]].concat([["0.005", FF.fmt.prozent(0.5)], ["0.01", FF.fmt.prozentGanz(1)], ["0.02", FF.fmt.prozentGanz(2)], ["0.05", FF.fmt.prozentGanz(5)]].map(([v, p]) => [v, t("unter {p}", { p })])), String(Z.schwelle));
+    sel.addEventListener("change", () => { Z.schwelle = +sel.value; alles(); });
+  }
+  function setzeTiefe(d, t) {
+    for (const ds of aktiveDs()) {
+      const D = FF.modell.vorbereiten(ds).dims[d];
+      if (!D) continue;
+      sicht(ds).offen[d] = [...D.map.values()].filter((k) => D.kinder.has(k.id) && k.tiefe < t).map((k) => k.id);
+    }
+    alles();
+  }
+
+  /* ───────── Zustandschips (Fokus, ausgeblendet, Gruppen) ───────── */
+  function zustandChips() {
+    const ziel = $("zustand");
+    ziel.replaceChildren();
+    for (const ds of aktiveDs()) {
+      const s = sicht(ds);
+      const V = FF.modell.vorbereiten(ds);
+      const pre = Z.land === "AT-DE" ? ds.land + ": " : "";
+      const chip = (text, titel, aktion, cls) => {
+        const b = h("button", "chip" + (cls ? " " + cls : ""), null, ziel);
+        b.type = "button";
+        b.title = titel;
+        b.setAttribute("aria-label", titel);
+        h("span", null, text, b);
+        b.appendChild(FF.icon("x", "x"));
+        b.addEventListener("click", aktion);
+      };
+      const name = (d, id) => {
+        const k = V.dims[d] && V.dims[d].map.get(id);
+        if (k) return k.name;
+        const g = (s.gruppen[d] || []).find((x) => x.id === id);
+        return g ? g.name : id;
+      };
+      if (s.fokus) chip(pre + t("Fokus: {name}", { name: name(s.fokus.dim, s.fokus.id) }), t("Fokus aufheben"), () => { for (const x of betroffene(ds)) sicht(x).fokus = null; alles(); }, "an");
+      for (const [d, ids] of Object.entries(s.versteckt)) for (const id of ids) {
+        chip(pre + t("ausgeblendet: {name}", { name: name(d, id) }), t("Wieder einblenden"), () => { for (const x of betroffene(ds)) { const sx = sicht(x); if (sx.versteckt[d]) sx.versteckt[d] = sx.versteckt[d].filter((y) => y !== id); } alles(); });
+      }
+      for (const [d, gs] of Object.entries(s.gruppen)) for (const g of gs) {
+        chip(pre + t("Gruppe: {name}", { name: g.name }), t("Gruppe auftrennen"), () => { auftrennen(ds, d, g.id); });
+      }
+    }
+    ziel.hidden = !ziel.children.length;
+  }
+  function betroffene(ds) {
+    if (Z.land !== "AT-DE" || !Z.synchron) return [ds];
+    return aktiveDs();
+  }
+
+  /* ───────── Auswahl und Zusammenführen ───────── */
+  const auswahl = new Map(); // key "dsid|knotenKey" → {ds, k}
+  function auswahlLeiste() {
+    const ziel = $("auswahl");
+    ziel.replaceChildren();
+    if (!auswahl.size) { ziel.hidden = true; return; }
+    ziel.hidden = false;
+    const liste = [...auswahl.values()];
+    const dims = new Set(liste.map((x) => x.ds.id + "|" + x.k.dim));
+    h("span", null, t("{n} vorgemerkt: {namen}", { n: liste.length, namen: liste.map((x) => x.k.name).join(", ") }), ziel);
+    const ok = dims.size === 1 && liste.length >= 2;
+    const b = h("button", "btn primaer", t("Zusammenführen"), ziel);
+    b.type = "button";
+    b.disabled = !ok;
+    b.title = t(ok ? "Vorgemerkte Knoten zu einer Gruppe zusammenführen" : "Mindestens zwei Knoten derselben Stufe und desselben Landes vormerken");
+    b.setAttribute("aria-label", b.title);
+    b.addEventListener("click", zusammenfuehren);
+    b.prepend(FF.icon("merge"));
+    const c = h("button", "btn", t("Auswahl leeren"), ziel);
+    c.prepend(FF.icon("x"));
+    c.type = "button";
+    c.addEventListener("click", () => { auswahl.clear(); alles(); });
+  }
+  function zusammenfuehren() {
+    const liste = [...auswahl.values()];
+    const ds = liste[0].ds, d = liste[0].k.dim;
+    const s = sicht(ds);
+    const gruppen = s.gruppen[d] || (s.gruppen[d] = []);
+    const m = [];
+    for (const { k } of liste) {
+      if (k.art === "gruppe") {
+        const g = gruppen.find((x) => x.id === k.id);
+        if (g) { m.push(...g.m); gruppen.splice(gruppen.indexOf(g), 1); }
+      } else if (k.art === "auto") m.push(...k.mitglieder);
+      else m.push(k.id);
+    }
+    // Mitglieder aus anderen Gruppen lösen
+    for (const g of gruppen) g.m = g.m.filter((x) => !m.includes(x));
+    s.gruppen[d] = gruppen.filter((g) => g.m.length >= 2);
+    const namen = liste.map((x) => x.k.name.replace(/\s*\([^)]*\)\s*$/, ""));
+    const name = namen.length <= 2 ? namen.join(" + ") : t("{name} + {n} weitere", { name: namen[0], n: namen.length - 1 });
+    const id = "g" + Date.now().toString(36);
+    s.gruppen[d].push({ id, name, m: [...new Set(m)] });
+    auswahl.clear();
+    detail = null;
+    alles();
+    melde(t("Zusammengeführt: {name}", { name }), true);
+  }
+  function auftrennen(ds, d, gid) {
+    const s = sicht(ds);
+    s.gruppen[d] = (s.gruppen[d] || []).filter((g) => g.id !== gid);
+    if (s.versteckt[d]) s.versteckt[d] = s.versteckt[d].filter((x) => x !== gid);
+    if (s.fokus && s.fokus.id === gid) s.fokus = null;
+    detail = null;
+    alles();
+  }
+
+  /* ───────── Aktionen auf Knoten ───────── */
+  function umschalten(ds, k) {
+    if (k.art === "gruppe") { auftrennen(ds, k.dim, k.id); return; }
+    if (k.art === "saldo" || k.art === "auto") return;
+    for (const x of betroffene(ds)) {
+      const D = FF.modell.vorbereiten(x).dims[k.dim];
+      if (!D || !D.map.has(k.id)) continue;
+      const s = sicht(x);
+      const offen = new Set(s.offen[k.dim] || []);
+      if (offen.has(k.id)) {
+        // zuklappen samt Nachfahren
+        for (const id of [...offen]) if (D.pfad(id).includes(k.id)) offen.delete(id);
+      } else if (D.kinder.has(k.id)) offen.add(k.id);
+      s.offen[k.dim] = [...offen];
+    }
+    alles();
+  }
+  function setzeFokus(ds, k) {
+    for (const x of betroffene(ds)) {
+      const D = FF.modell.vorbereiten(x).dims[k ? k.dim : "x"];
+      if (k && x !== ds && (!D || !D.map.has(k.id))) continue;
+      sicht(x).fokus = k ? { dim: k.dim, id: k.id } : null;
+    }
+    alles();
+  }
+  function ausblenden(ds, k) {
+    for (const x of betroffene(ds)) {
+      const D = FF.modell.vorbereiten(x).dims[k.dim];
+      if (x !== ds && (!D || !D.map.has(k.id))) continue;
+      const s = sicht(x);
+      s.versteckt[k.dim] = (s.versteckt[k.dim] || []).concat([k.id]);
+    }
+    detail = null;
+    alles();
+    melde(t("Ausgeblendet: {name}", { name: k.name }), true);
+  }
+  function auswahlUmschalten(ds, k) {
+    const key = ds.id + "|" + k.key;
+    if (auswahl.has(key)) auswahl.delete(key);
+    else if (k.art !== "saldo" && k.art !== "zwischen") auswahl.set(key, { ds, k });
+    auswahlLeiste();
+    zeichneAlle(false);
+    if (detail && detail.k) zeigeDetail();
+  }
+
+  /* ───────── Darstellung ───────── */
+  let graphen = [];
+  let detail = null; // {dsId, typ:"knoten"|"fluss", key}
+  const tooltip = FF.panel.tooltip();
+
+  function baueGraphen() {
+    const kid = ketteId();
+    graphen = aktiveDs().map((ds) => FF.modell.baue(ds, kid, Z.jahr, modellZustand(ds)));
+  }
+
+  function hoeheFuer(gs) {
+    let n = 4;
+    for (const g of gs) {
+      if (!g || g.fehler) continue;
+      const proSpalte = new Map();
+      for (const k of g.knoten) proSpalte.set(k.col, (proSpalte.get(k.col) || 0) + 1);
+      n = Math.max(n, ...proSpalte.values());
+    }
+    const klein = window.innerWidth < 700;
+    const bedarf = 80 + n * (klein ? 22 : 26);
+    if (vollbild) {
+      // Im Vollbild die verfügbare Höhe ausfüllen; mehr Positionen als Platz → senkrecht rollen
+      const flaeche = $("diagramme");
+      const reihen = gs.length > 1 && window.innerWidth < 1100 ? gs.length : 1;
+      const frei = Math.floor((flaeche.clientHeight - 8 - reihen * 30 - (reihen - 1) * 16) / reihen) - 6;
+      return Math.round(Math.min(3200, Math.max(bedarf, frei, klein ? 280 : 360)));
+    }
+    return Math.round(Math.min(3200, Math.max(klein ? 400 : 540, bedarf)));
+  }
+
+  function zeichneAlle(animiert) {
+    const ziel = $("diagramme");
+    const gs = graphen;
+    ziel._breite = ziel.clientWidth;
+    ziel.classList.toggle("zwei", gs.length > 1);
+    const vorhanden = [...ziel.children];
+    const H = hoeheFuer(gs);
+    const ji = J.indexOf(Z.jahr);
+    const vgl = Z.vgl ? J.indexOf(Z.vgl) : null;
+    const massstabJahre = Z.festerMassstab ? J.map((_, i) => i) : null;
+    // Gemeinsamer Maßstab im Ländervergleich, passend zur gewählten Einheit: gleiche Höhe heißt
+    // gleicher Betrag (Mrd. €), gleicher BIP-Anteil (% des BIP) bzw. gleicher Anteil an der Summe (% der Summe).
+    let kyListe = gs.map(() => null);
+    if (gs.length > 1 && Z.gleicherMassstab && gs.every((g) => !g.fehler)) {
+      const breite = Math.max(320, (ziel.clientWidth || 800) / (window.innerWidth < 1100 ? 1 : 2) - 20);
+      const bezug = gs.map((g) => vergleichsBezug(g));
+      const k = Math.min(...gs.map((g, i) => FF.layout.berechne(g, { breite, hoehe: H, ji, massstabJahre, knotenBreite: 12 }).ky * bezug[i]));
+      kyListe = bezug.map((b) => k / b);
+    }
+    gs.forEach((g, i) => {
+      let karte = vorhanden[i];
+      if (!karte || karte.dataset.ds !== g.ds.id) {
+        karte = h("section", "diagramm-karte");
+        karte.dataset.ds = g.ds.id;
+        if (vorhanden[i]) ziel.replaceChild(karte, vorhanden[i]); else ziel.appendChild(karte);
+        h("h2", "diagramm-titel", null, karte);
+        const huelle = h("div", "huelle", null, karte);
+        huelle.tabIndex = -1;
+        h("div", "zf", null, huelle);
+        panning(huelle);
+      }
+      karte.querySelector(".diagramm-titel").textContent = `${landName(g.ds.land)} · ${g.ds.titel} · ${Z.jahr}` + (g.ds.jahrStatus[Z.jahr] ? ` (${g.ds.jahrStatus[Z.jahr]})` : "");
+      const huelle = karte.querySelector(".huelle");
+      if (g.fehler) {
+        huelle._geom = null;
+        fehlerAnzeige(huelle.querySelector(".zf"), g);
+        return;
+      }
+      if (Z.tabelle) {
+        huelle._geom = null;
+        flussTabelle(huelle.querySelector(".zf"), g);
+        return;
+      }
+      const auswahlKeys = new Set([...auswahl.values()].filter((x) => x.ds === g.ds).map((x) => x.k.key));
+      FF.sankey.zeichne(huelle, g, {
+        ji, vgl, faerbung: Z.faerbung, einheit: Z.einheit, hoehe: H, zoom: Z.zoom, ky: kyListe[i], massstabJahre,
+        minSpalte: gs.length > 1 && window.innerWidth >= 1100 ? 140 : null,
+        animiert, auswahl: auswahlKeys, tooltip,
+        aktiv: detail && detail.dsId === g.ds.id ? detail.key : null,
+        beiAuf: (k) => umschalten(g.ds, k),
+        basis: (k) => (Z.einheit === "bip" ? g.ds.bip.werte[Z.jahr] : Z.einheit === "anteil" ? spaltenSumme(g, k) : null),
+        beiKlick: (k, ev) => {
+          if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { auswahlUmschalten(g.ds, k); return; }
+          detail = { dsId: g.ds.id, typ: "knoten", key: k.key };
+          zeigeDetail(true);
+          if (!Z.details) melde(t("Ausgewählt: {name}. Der Detailbereich ist ausgeblendet.", { name: k.name }), false, { text: t("Einblenden"), ic: "seitenleiste", fn: () => umschaltenDetails(true) });
+        },
+        beiDoppel: (k) => umschalten(g.ds, k),
+        beiLinkKlick: (l) => {
+          detail = { dsId: g.ds.id, typ: "fluss", key: l.key };
+          zeigeDetail(true);
+          if (!Z.details) melde(t("Fluss ausgewählt. Der Detailbereich ist ausgeblendet."), false, { text: t("Einblenden"), ic: "seitenleiste", fn: () => umschaltenDetails(true) });
+        },
+      });
+    });
+    while (ziel.children.length > gs.length) ziel.lastChild.remove();
+    FF.sankey.legende($("legende"), gs.find((g) => !g.fehler), { faerbung: Z.faerbung, ji, vgl });
+  }
+  function vergleichsBezug(g) {
+    if (Z.einheit === "bip") return g.ds.bip.werte[Z.jahr] || 1;
+    if (Z.einheit === "anteil") return g.knoten.filter((x) => x.stufe === g.hub && x.art !== "saldo" && x.art !== "zwischen" && !x.intern).reduce((s, x) => s + (x.werte[g.ji] || 0), 0) || 1;
+    return 1;
+  }
+  function spaltenSumme(g, k) {
+    if (k.art === "saldo") return g.knoten.filter((x) => x.stufe === g.hub && x.art !== "saldo" && x.art !== "zwischen").reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
+    return g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo" && x.art !== "zwischen" && !x.intern).reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
+  }
+
+  function fehlerAnzeige(ziel, g) {
+    ziel.replaceChildren();
+    const box = h("div", "leer-box", null, ziel);
+    h("p", null, g.fehler, box);
+    for (const x of g.hinweise || []) h("p", "klein", x, box);
+    const moegliche = kettenListe().filter((k) => aktiveDs().every((d) => !FF.modell.baue(d, k.id, Z.jahr, modellZustand(d)).fehler));
+    if (moegliche.length) {
+      h("p", null, t("Für {jahr} verfügbar:", { jahr: Z.jahr }), box);
+      const leiste = h("div", "aktionen", null, box);
+      for (const k of moegliche) {
+        const b = h("button", "btn", k.name, leiste);
+        b.type = "button";
+        b.addEventListener("click", () => { Z.kette[Z.bereich] = k.id; alles(); });
+      }
+    }
+  }
+
+  function flussTabelle(ziel, g) {
+    const tab = h("table", "daten");
+    const cap = h("caption", null, t("Flüsse {land} {jahr}: {name}", { land: g.ds.land, jahr: Z.jahr, name: g.kette.name }), tab);
+    cap.className = "unsichtbar";
+    const tr0 = h("tr", null, null, h("thead", null, null, tab));
+    for (const s of ["Von", "Nach", ...J, "Art"]) h("th", J.includes(s) ? "zahl" : null, J.includes(s) ? s : t(s), tr0).scope = "col";
+    const tb = h("tbody", null, null, tab);
+    const V = FF.modell.vorbereiten(g.ds);
+    const eintrag = (k) => V.dims[k.dim] && V.dims[k.dim].map.get(k.id);
+    // Erklärung des Codes als Kurzhinweis an der Zelle; vollständig in der Begriffsliste unter der Tabelle
+    const erklaere = (zelle, k) => {
+      const x = eintrag(k), b = x && x.begriff ? FF.panel.begriff(x.begriff) : null;
+      if (b) zelle.title = FF.panel.begriffTitel(b) + ": " + b.text;
+    };
+    const nachKey = new Map(g.knoten.map((k) => [k.key, k]));
+    const links = g.links.map((l) => Object.assign(l, { qk: nachKey.get(l.q), zk: nachKey.get(l.z) })).filter((l) => l.qk && l.zk)
+      .sort((a, b) => a.qk.col - b.qk.col || a.qk.ord - b.qk.ord || a.zk.ord - b.zk.ord);
+    for (const l of links) {
+      const tr = h("tr", l.art === "fluss" ? null : "nebensache", null, tb);
+      const von = h("th", null, l.qk.name, tr);
+      von.scope = "row";
+      erklaere(von, l.qk);
+      erklaere(h("td", null, l.zk.name, tr), l.zk);
+      J.forEach((j, ji) => h("td", "zahl" + (ji === g.ji ? " aktuell" : ""), FF.fmt.wert(l.werte[ji], Z.einheit, Z.einheit === "bip" ? g.ds.bip.werte[j] : Z.einheit === "anteil" ? l.qk.werte[ji] : null), tr));
+      h("td", "klein", t({ fluss: "Zahlungsstrom", ebene: "Zusammenfassung", saldo: "Saldo", kontext: "Kontext" }[l.art]), tr);
+    }
+    const huelle = h("div", "tabelle-huelle");
+    huelle.tabIndex = 0;
+    huelle.setAttribute("role", "region");
+    huelle.setAttribute("aria-label", t("Flüsse als Tabelle"));
+    huelle.appendChild(tab);
+    ziel.replaceChildren(huelle);
+    FF.panel.begriffListe(ziel, g.knoten.map(eintrag).filter(Boolean), [g.ds]);
+  }
+
+  /* Detailansicht: am Desktop Seitenleiste, schmal und im Ländervergleich ein Blatt von unten */
+  const istBlatt = () => window.innerWidth <= 1100 || graphen.length > 1 || vollbild;
+  function panelLeer(panel) {
+    FF.panel.start(panel, graphen);
+    panel.classList.add("leer");
+    document.body.classList.remove("blatt-offen");
+    schalterKnoepfe();
+  }
+  function schliesseDetail() {
+    const war = detail;
+    detail = null;
+    zeigeDetail();
+    hervorheben(null);
+    if (war) { const k = document.querySelector(`#diagramme .kn[data-key="${CSS.escape(war.key)}"]`); if (k && istBlatt()) k.focus({ preventScroll: true }); }
+  }
+  function hervorheben(d) {
+    for (const karte of document.querySelectorAll("#diagramme .diagramm-karte")) {
+      const svg = karte.querySelector("svg.sankey");
+      if (svg && svg._ruhe) svg._ruhe(d && d.dsId === karte.dataset.ds ? d.key : null);
+    }
+  }
+  function zeigeDetail(fokusPanel) {
+    const panel = $("panel");
+    if (!detail) { panelLeer(panel); return; }
+    const g = graphen.find((x) => x && !x.fehler && x.ds.id === detail.dsId);
+    if (!g) { detail = null; panelLeer(panel); return; }
+    const schliessen = schliesseDetail;
+    if (detail.typ === "knoten") {
+      const k = g.knoten.find((x) => x.key === detail.key);
+      if (!k) { detail = null; panelLeer(panel); return; }
+      const ds = g.ds;
+      FF.panel.knoten(panel, {
+        ds, graph: g, k, einheit: Z.einheit, intern: Z.intern, istGruppe: k.art === "gruppe", schliessen,
+        inAuswahl: auswahl.has(ds.id + "|" + k.key),
+        versteckbar: k.art !== "saldo" && k.art !== "auto" && g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo").length > 1,
+        aktionen: {
+          umschalten: (x) => umschalten(ds, x),
+          fokus: (x) => setzeFokus(ds, x),
+          ausblenden: (x) => ausblenden(ds, x),
+          auswahl: (x) => auswahlUmschalten(ds, x),
+          auftrennen: (x) => auftrennen(ds, x.dim, x.id),
+          ueberleitung: oeffneUeberleitung,
+        },
+      });
+    } else {
+      const l = g.links.find((x) => x.key === detail.key);
+      if (!l || !l.qk) { detail = null; panelLeer(panel); return; }
+      FF.panel.fluss(panel, { ds: g.ds, graph: g, l, einheit: Z.einheit, schliessen });
+    }
+    panel.classList.remove("leer");
+    document.body.classList.toggle("blatt-offen", istBlatt() && Z.details);
+    schalterKnoepfe();
+    hervorheben(detail);
+    if (fokusPanel) {
+      panel.scrollTop = 0;
+      if (istBlatt() && Z.details) { panel.focus({ preventScroll: true }); requestAnimationFrame(() => sichtbarUeberBlatt(detail)); }
+    }
+  }
+  /* Die gewählte Position in den freien Bereich über dem Blatt rollen */
+  function sichtbarUeberBlatt(d) {
+    if (!d || (window.innerWidth > 1100 && !(vollbild && graphen.length > 1))) return;
+    const karte = document.querySelector(`#diagramme .diagramm-karte[data-ds="${CSS.escape(d.dsId)}"]`);
+    const el = karte && karte.querySelector(`[data-key="${CSS.escape(d.key)}"]`);
+    if (!el) return;
+    const huelle = karte.querySelector(".huelle");
+    const r = el.getBoundingClientRect(), rh = huelle.getBoundingClientRect();
+    if (r.left < rh.left || r.right + 110 > rh.right) huelle.scrollBy({ left: r.left + 60 - (rh.left + rh.right) / 2, behavior: weniger() ? "auto" : "smooth" });
+    // Im Vollbild rollt die Diagrammfläche selbst, sonst die Seite
+    const roller = vollbild ? $("diagramme") : window;
+    const oben = vollbild ? $("diagramme").getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kopf-h")) || 56;
+    const unten = window.innerHeight - $("panel").offsetHeight - 16;
+    const mitte = Math.min(r.top + 40, (r.top + r.bottom) / 2);
+    if (r.top < oben + 8 || r.top + 40 > unten) roller.scrollBy({ top: mitte - (oben + unten) / 2, behavior: weniger() ? "auto" : "smooth" });
+  }
+
+  function hinweiseAnzeigen() {
+    const ziel = $("hinweise");
+    ziel.replaceChildren();
+    const texte = new Set();
+    for (const g of graphen) for (const x of (g && g.hinweise) || []) texte.add((graphen.length > 1 ? g.ds.land + ": " : "") + x);
+    for (const ds of aktiveDs()) {
+      // Hinweis nur bei vorläufigen oder geschätzten Werten (ds.jahrFest: sprachunabhängig, siehe sprache.js)
+      if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr]) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
+    }
+    if (Z.land === "AT-DE" && Z.ansicht === "fluss") {
+      if (!Z.gleicherMassstab) texte.add(t("Jedes Land hat einen eigenen Maßstab: gleiche Höhe heißt nicht gleicher Wert. Für den Vergleich unter „Ebenen“ den gleichen Maßstab einschalten."));
+      else if (Z.einheit === "mrd") texte.add(t("Gleicher Maßstab in Mrd. €: Österreichs Beträge sind rund ein Achtel der deutschen und erscheinen entsprechend schmal. Für einen Strukturvergleich „% des BIP“ wählen."));
+    }
+    for (const x of texte) h("p", null, x, ziel);
+    ziel.hidden = !texte.size;
+  }
+
+  /* ───────── Zeitansicht ───────── */
+  function zeitansicht() {
+    const dsListe = aktiveDs();
+    const kid = ketteId();
+    const kette = dsListe[0].ketten.find((k) => k.id === kid);
+    const dims = kette.dims.filter((d) => dsListe[0].dims[d].knoten.length > 1);
+    let dim = Z.zeitDim[Z.bereich];
+    if (!dims.includes(dim)) dim = dims[dims.length - 1];
+    optionen($("w-zeitdim"), dims.map((d) => [d, dsListe[0].dims[d].name]), dim);
+    optionen($("w-von"), J.map((j) => [j, j]), Z.von);
+    optionen($("w-bis"), J.map((j) => [j, j]), Z.bis);
+    const bloecke = dsListe.map((ds) => ({ ds, land: ds.land, daten: FF.vergleich.reihen(ds, kid, dim, modellZustand(ds)) }));
+    const info = [];
+    for (const b of bloecke) b.daten.herkunft.forEach((hk, ji) => { if (hk) info.push(t("{land} {jahr}: Werte aus „{name}“", { land: b.land, jahr: J[ji], name: hk })); });
+    for (const b of bloecke) b.daten.summe.forEach((s, ji) => { if (s == null) info.push(t("{land} {jahr}: keine Daten", { land: b.land, jahr: J[ji] })); });
+    $("zeit-info").textContent = info.join(" · ");
+    const opt = { tooltip, einheit: Z.einheit, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
+    FF.vergleich.struktur($("z-struktur"), bloecke, opt);
+    // Legende für Strukturbalken
+    const leg = $("z-legende");
+    leg.replaceChildren();
+    const C = FF.sankey.farben();
+    const slots = FF.sankey._katSlots(Z.bereich, dim);
+    const D = FF.modell.vorbereiten(dsListe[0]).dims[dim];
+    const vorhanden = new Set(bloecke.flatMap((b) => b.daten.zeilen.filter((r) => D.map.has(r.id)).map((r) => D.pfad(r.id)[0])));
+    for (const [id, sl] of slots) if (vorhanden.has(id)) {
+      const s = h("span", "leg", null, leg);
+      const m = h("i", "leg-m", null, s);
+      m.style.background = C.kat[sl];
+      s.appendChild(document.createTextNode(D.map.get(id).name));
+    }
+    if ([...vorhanden].some((id) => !slots.has(id))) {
+      const s = h("span", "leg", null, leg);
+      const m = h("i", "leg-m", null, s);
+      m.style.background = C.intern;
+      s.appendChild(document.createTextNode(t("übrige") + ": " + [...vorhanden].filter((id) => !slots.has(id)).map((id) => D.map.get(id).name).join(", ")));
+    }
+    const ja = J.indexOf(Z.von), jb = J.indexOf(Z.bis);
+    $("z-vtitel").textContent = t("Veränderung {a} → {b}", { a: Z.von, b: Z.bis });
+    if (ja >= jb) {
+      const z = $("z-veraenderung");
+      z.replaceChildren();
+      h("p", "klein", t("Bitte ein späteres „bis“-Jahr wählen."), z);
+    } else FF.vergleich.veraenderung($("z-veraenderung"), bloecke, ja, jb, opt);
+    FF.vergleich.tabelle($("z-tabelle"), bloecke, opt);
+  }
+
+  /* ───────── Überleitungen ───────── */
+  const uebEinheit = () => (Z.einheit === "anteil" ? "mrd" : Z.einheit);
+  function ueberleitungen() {
+    FF.ueberleitung.zeichne($("ansicht-ueberleitung"), {
+      laender: Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land], landName, ji: J.indexOf(Z.jahr), vgl: Z.vgl ? J.indexOf(Z.vgl) : null,
+      einheit: uebEinheit(), beiVerweis: oeffneVerweis,
+    });
+  }
+  /* Von der Überleitung ins Diagramm: Bereich und Gliederung wählen, Position zeigen */
+  function oeffneVerweis(v) {
+    const ds = P.datensaetze.find((d) => d.id === v.ds);
+    if (Z.land !== "AT-DE") Z.land = ds.land;
+    Z.bereich = ds.bereich;
+    if (v.kette) Z.kette[ds.bereich] = v.kette;
+    Z.ansicht = "fluss";
+    auswahl.clear();
+    detail = null;
+    if (v.knoten) zeigePosition(v.dim, v.knoten);
+    else { alles(); window.scrollTo({ top: 0, behavior: weniger() ? "auto" : "smooth" }); }
+  }
+  /* Aus den Details zur passenden Überleitung */
+  function oeffneUeberleitung(id) {
+    if (vollbild) setzeVollbild(false);
+    Z.ansicht = "ueberleitung";
+    detail = null;
+    document.body.classList.remove("blatt-offen");
+    alles();
+    const karte = document.getElementById("ueb-" + id);
+    if (karte) { karte.scrollIntoView({ block: "start", behavior: weniger() ? "auto" : "smooth" }); karte.focus({ preventScroll: true }); }
+  }
+
+  /* ───────── Sprache ───────── */
+  function wechsleSprache() {
+    Z.sprache = Z.sprache === "en" ? "de" : "en";
+    alles(false);
+    hilfeInhalt();
+    if ($("ebenen").hidden === false) ebenenPanel();
+  }
+  function spracheAnwenden() {
+    if (!FF.sprache.setze(Z.sprache)) return;
+    const b = $("b-sprache");
+    const en = Z.sprache === "en";
+    b.querySelector(".lang-t").textContent = en ? "Deutsch" : "English";
+    b.querySelector(".kurz-t").textContent = en ? "DE" : "EN";
+    b.title = en ? "Auf Deutsch anzeigen" : "Show in English";
+    b.setAttribute("aria-label", b.title);
+    b.lang = en ? "de" : "en";
+  }
+
+  /* ───────── Hilfe: Anleitung, Begriffe, Über ───────── */
+  let hilfeTeil = "anleitung";
+  function hilfeInhalt() {
+    segment($("s-hilfe"), [["anleitung", t("Anleitung")], ["begriffe", t("Begriffe")], ["ueber", t("Daten und Lizenz")]], hilfeTeil, (v) => { hilfeTeil = v; hilfeInhalt(); $("hilfe").scrollTop = 0; });
+    for (const x of ["anleitung", "begriffe", "ueber"]) $("hilfe-" + x).hidden = x !== hilfeTeil;
+    $("hilfe-version").textContent = t("Version {version}, Daten vom {datum}", { version: P.version, datum: P.erstellt });
+    begriffeZeigen();
+  }
+  function begriffeZeigen() {
+    const ziel = $("begriffe-liste");
+    const teile = norm($("w-begriff").value.trim()).split(/\s+/).filter(Boolean);
+    const liste = P.begriffe.filter((b) => { const n = norm(`${b.kennung} ${b.name} ${b.text}`); return teile.every((x) => n.includes(x)); });
+    ziel.replaceChildren();
+    if (liste.length) FF.panel.begriffDl(ziel, liste);
+    else h("p", "klein", t("Kein Begriff gefunden"), ziel);
+  }
+
+  /* ───────── Gesamtablauf ───────── */
+  function alles(animiert) {
+    spracheAnwenden();
+    if (Z.thema) document.documentElement.dataset.thema = Z.thema; else delete document.documentElement.dataset.thema;
+    steuerleiste();
+    $("ansicht-fluss").hidden = Z.ansicht !== "fluss";
+    $("ansicht-zeit").hidden = Z.ansicht !== "zeit";
+    $("ansicht-ueberleitung").hidden = Z.ansicht !== "ueberleitung";
+    $("ansicht-quellen").hidden = Z.ansicht !== "quellen";
+    FF.vergleich.kennzahlen($("kennzahlen"), aktiveDs(), Z.jahr, Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit);
+    $("kennzahlen").hidden = Z.ansicht === "quellen" || Z.ansicht === "ueberleitung";
+    baueGraphen();
+    hinweiseAnzeigen();
+    // „Zurücksetzen“ nur anbieten, wenn die Ansicht vom Standard abweicht
+    $("b-zuruecksetzen").disabled = aktiveDs().every((ds) => JSON.stringify(normalSicht(ds, sicht(ds))) === JSON.stringify(normalSicht(ds, standardSicht(ds))));
+    if (Z.ansicht === "fluss") {
+      ebenenPanel();
+      zustandChips();
+      auswahlLeiste();
+      zeichneAlle(animiert !== false);
+      zeigeDetail(false);
+    } else if (Z.ansicht === "zeit") {
+      zeitansicht();
+    } else if (Z.ansicht === "ueberleitung") {
+      ueberleitungen();
+    } else {
+      FF.panel.quellenSeite($("ansicht-quellen"), aktiveDs());
+    }
+    speichere();
+    merke();
+  }
+
+  /* ───────── Positionssuche ───────── */
+  const norm = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function suchKandidaten() {
+    const ds = aktiveDs()[0];
+    const kette = ds.ketten.find((k) => k.id === ketteId());
+    const V = FF.modell.vorbereiten(ds);
+    const liste = [];
+    for (const d of kette.dims) {
+      const D = V.dims[d];
+      for (const k of D.map.values()) {
+        const pf = D.pfad(k.id);
+        liste.push({ d, id: k.id, name: k.name, stufe: ds.dims[d].kurz, pfad: pf.slice(0, -1).map((x) => D.map.get(x).name).join(" › "), n: norm(k.name + " " + (k.code || "") + " " + (FF.sprache.deutsch(ds.dims[d].knoten[k.ord]) || "")) });
+      }
+    }
+    return liste;
+  }
+  function suchfeld() {
+    const inp = $("w-suche"), box = $("suche-liste");
+    let treffer = [], aktiv = -1;
+    const zu = () => { box.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); aktiv = -1; };
+    const markiere = (i) => {
+      aktiv = i;
+      [...box.children].forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
+      if (i >= 0 && box.children[i]) { inp.setAttribute("aria-activedescendant", box.children[i].id); box.children[i].scrollIntoView({ block: "nearest" }); }
+    };
+    const zeige = () => {
+      const q = norm(inp.value.trim());
+      box.replaceChildren();
+      if (q.length < 2) { zu(); return; }
+      const teile = q.split(/\s+/);
+      treffer = suchKandidaten().filter((x) => teile.every((w) => x.n.includes(w)))
+        .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.length - b.name.length).slice(0, 12);
+      if (!treffer.length) { const li = h("li", "suche-leer", t("Keine Position gefunden"), box); li.setAttribute("role", "option"); li.setAttribute("aria-disabled", "true"); }
+      treffer.forEach((x, i) => {
+        const li = h("li", null, null, box);
+        li.id = "su-" + i;
+        li.setAttribute("role", "option");
+        h("span", "su-n", x.name, li);
+        h("span", "su-p", x.stufe + (x.pfad ? " · " + x.pfad : ""), li);
+        li.addEventListener("pointerdown", (ev) => ev.preventDefault());
+        li.addEventListener("click", () => waehle(x));
+      });
+      box.hidden = false;
+      inp.setAttribute("aria-expanded", "true");
+      markiere(treffer.length ? 0 : -1);
+    };
+    const waehle = (x) => {
+      zu();
+      inp.value = "";
+      inp.blur();
+      zeigePosition(x.d, x.id);
+    };
+    inp.addEventListener("input", zeige);
+    inp.addEventListener("focus", () => { if (inp.value.trim().length >= 2) zeige(); });
+    inp.addEventListener("blur", () => setTimeout(zu, 120));
+    // auch schließen, wenn außerhalb getippt wird (ohne Blur, etwa nach einem Fensterwechsel)
+    document.addEventListener("pointerdown", (ev) => { if (!box.hidden && !ev.target.closest(".suche")) zu(); });
+    inp.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown" && treffer.length) { ev.preventDefault(); markiere((aktiv + 1) % treffer.length); }
+      else if (ev.key === "ArrowUp" && treffer.length) { ev.preventDefault(); markiere((aktiv - 1 + treffer.length) % treffer.length); }
+      else if (ev.key === "Enter" && aktiv >= 0 && treffer[aktiv]) { ev.preventDefault(); waehle(treffer[aktiv]); }
+      else if (ev.key === "Escape") { ev.stopPropagation(); if (!box.hidden) zu(); else { inp.value = ""; inp.blur(); } }
+    });
+  }
+  /* Position sichtbar machen: Elternebenen aufklappen, Stufe und Position einblenden, Details öffnen */
+  function zeigePosition(d, id) {
+    for (const ds of aktiveDs()) {
+      const D = FF.modell.vorbereiten(ds).dims[d];
+      if (!D || !D.map.has(id)) continue;
+      const s = sicht(ds);
+      const pf = D.pfad(id);
+      s.offen[d] = [...new Set((s.offen[d] || []).concat(pf.slice(0, -1)))];
+      if (s.versteckt[d]) s.versteckt[d] = s.versteckt[d].filter((x) => !pf.includes(x));
+      s.aus = s.aus.filter((x) => x !== d);
+      if (s.fokus) s.fokus = null;
+    }
+    if (Z.ansicht !== "fluss") Z.ansicht = "fluss";
+    if (Z.tabelle) Z.tabelle = false;
+    alles(true);
+    const g = graphen.find((x) => x && !x.fehler);
+    if (!g) return;
+    const D = FF.modell.vorbereiten(g.ds).dims[d];
+    const pf = D ? D.pfad(id) : [id];
+    let k = null;
+    for (let i = pf.length - 1; i >= 0 && !k; i--) k = g.knoten.find((x) => x.dim === d && x.id === pf[i]);
+    if (!k) { melde(t("Diese Position ist in der gewählten Gliederung und im Jahr {jahr} nicht enthalten.", { jahr: Z.jahr })); return; }
+    if (k.id !== id) melde(t("„{name}“ ist hier nur als Teil von „{teil}“ ausgewiesen.", { name: D.map.get(id).name, teil: k.name }));
+    detail = { dsId: g.ds.id, typ: "knoten", key: k.key };
+    zeigeDetail(true);
+    const el = document.querySelector(`#diagramme .kn[data-key="${CSS.escape(k.key)}"]`);
+    if (el) {
+      const huelle = el.closest(".huelle");
+      const r = el.getBoundingClientRect(), rh = huelle.getBoundingClientRect();
+      huelle.scrollTo({ left: huelle.scrollLeft + r.left - rh.left - rh.width / 2, behavior: weniger() ? "auto" : "smooth" });
+      if (r.top < 80 || r.bottom > window.innerHeight * (istBlatt() ? 0.4 : 0.9)) window.scrollBy({ top: r.top - 140, behavior: weniger() ? "auto" : "smooth" });
+      el.classList.add("puls");
+      setTimeout(() => el.classList.remove("puls"), 1400);
+    }
+  }
+  const weniger = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ───────── Zoom und Verschieben ───────── */
+  function zoomAnzeige() {
+    const b = $("b-zoom-fit");
+    const wert = FF.fmt.prozentGanz(Z.zoom * 100);
+    b.textContent = wert;
+    const lab = t("Zoom {wert} – auf 100 % zurücksetzen", { wert });
+    b.title = lab;
+    b.setAttribute("aria-label", lab);
+    b.disabled = Math.abs(Z.zoom - 1) < 0.01;
+    $("b-zoom-aus").disabled = Z.zoom <= 0.26;
+    $("b-zoom-ein").disabled = Z.zoom >= 3.99;
+  }
+  function setzeZoom(z, huelle, mx, my) {
+    const alt = Z.zoom;
+    Z.zoom = Math.min(4, Math.max(0.25, z));
+    if (Math.abs(alt - Z.zoom) < 1e-3) return;
+    const ziele = [...document.querySelectorAll("#diagramme .huelle")];
+    const merk = ziele.map((hh) => ({ hh, sx: hh.scrollLeft, sy: hh.scrollTop }));
+    for (const svg of document.querySelectorAll("#diagramme svg.sankey")) {
+      const vb = svg.viewBox.baseVal;
+      svg.setAttribute("width", Math.round(vb.width * Z.zoom));
+      svg.setAttribute("height", Math.round(vb.height * Z.zoom));
+    }
+    const f = Z.zoom / alt;
+    for (const m of merk) {
+      const px = m.hh === huelle && mx != null ? mx : m.hh.clientWidth / 2;
+      const py = m.hh === huelle && my != null ? my : m.hh.clientHeight / 2;
+      m.hh.scrollLeft = (m.sx + px) * f - px;
+      m.hh.scrollTop = (m.sy + py) * f - py;
+    }
+    zoomAnzeige();
+    speichere();
+  }
+  function einpassen() {
+    const huelle = document.querySelector("#diagramme .huelle");
+    const svg = huelle && huelle.querySelector("svg.sankey");
+    if (!svg) { setzeZoom(1); return; }
+    const vb = svg.viewBox.baseVal;
+    setzeZoom(Math.min(1, (huelle.clientWidth - 2) / vb.width));
+  }
+  function panning(huelle) {
+    let start = null;
+    // Zwei-Finger-Zoom (Pinch) auf Touch-Geräten; ein Finger rollt nativ
+    const finger = new Map();
+    let pinch = null;
+    huelle.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType !== "touch") return;
+      finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (finger.size === 2) {
+        const [a, b] = [...finger.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: Z.zoom };
+        tooltip.weg();
+      }
+    });
+    huelle.addEventListener("pointermove", (ev) => {
+      if (!finger.has(ev.pointerId)) return;
+      finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinch && finger.size === 2) {
+        const [a, b] = [...finger.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        const r = huelle.getBoundingClientRect();
+        setzeZoom(pinch.z * d / pinch.d, huelle, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      }
+    });
+    const fingerWeg = (ev) => { finger.delete(ev.pointerId); if (finger.size < 2) pinch = null; };
+    huelle.addEventListener("pointerup", fingerWeg);
+    huelle.addEventListener("pointercancel", fingerWeg);
+    huelle.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      if (ev.target.closest(".kn, .fl")) return;
+      start = { x: ev.clientX, y: ev.clientY, sl: huelle.scrollLeft, st: huelle.scrollTop, id: ev.pointerId };
+      huelle.classList.add("zieht");
+    });
+    huelle.addEventListener("pointermove", (ev) => {
+      if (!start) return;
+      huelle.scrollLeft = start.sl - (ev.clientX - start.x);
+      huelle.scrollTop = start.st - (ev.clientY - start.y);
+    });
+    const ende = () => { start = null; huelle.classList.remove("zieht"); };
+    huelle.addEventListener("pointerup", ende);
+    huelle.addEventListener("pointerleave", ende);
+    huelle.addEventListener("wheel", (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
+      ev.preventDefault();
+      const r = huelle.getBoundingClientRect();
+      setzeZoom(Z.zoom * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), huelle, ev.clientX - r.left, ev.clientY - r.top);
+    }, { passive: false });
+  }
+
+  /* ───────── Ereignisse ───────── */
+  function verdrahten() {
+    $("w-kette").addEventListener("change", (ev) => { Z.kette[Z.bereich] = ev.target.value; detail = null; auswahl.clear(); alles(); });
+    $("w-vgl").addEventListener("change", (ev) => { Z.vgl = ev.target.value || null; alles(false); });
+    $("w-einheit").addEventListener("change", (ev) => { Z.einheit = ev.target.value; alles(false); });
+    $("w-faerbung").addEventListener("change", (ev) => { Z.faerbung = ev.target.value; alles(false); });
+    $("w-zeitdim").addEventListener("change", (ev) => { Z.zeitDim[Z.bereich] = ev.target.value; alles(); });
+    $("w-von").addEventListener("change", (ev) => { Z.von = ev.target.value; alles(); });
+    $("w-bis").addEventListener("change", (ev) => { Z.bis = ev.target.value; alles(); });
+    $("b-zoom-ein").addEventListener("click", () => setzeZoom(Z.zoom * 1.25));
+    $("b-zoom-aus").addEventListener("click", () => setzeZoom(Z.zoom / 1.25));
+    $("b-zoom-fit").addEventListener("click", () => setzeZoom(1));
+    $("b-einpassen").addEventListener("click", einpassen);
+    $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
+    $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
+    $("b-details").addEventListener("click", () => umschaltenDetails());
+    $("b-legende").addEventListener("click", umschaltenLegende);
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && vollbild) setzeVollbild(false); });
+    $("b-zurueck").addEventListener("click", () => springe(-1));
+    $("b-vor").addEventListener("click", () => springe(1));
+    $("b-sprache").addEventListener("click", wechsleSprache);
+    $("w-begriff").addEventListener("input", begriffeZeigen);
+    $("b-hilfe").addEventListener("click", () => { hilfeInhalt(); const d = $("hilfe"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); });
+    $("b-hilfe-zu").addEventListener("click", () => $("hilfe").close());
+    $("hilfe").addEventListener("click", (ev) => { if (ev.target === $("hilfe")) $("hilfe").close(); });
+    suchfeld();
+    $("b-optionen").addEventListener("click", () => {
+      const nav = document.querySelector(".steuerung");
+      const offen = !nav.classList.contains("optionen-offen");
+      nav.classList.toggle("optionen-offen", offen);
+      $("b-optionen").setAttribute("aria-expanded", String(offen));
+    });
+    $("b-ebenen").addEventListener("click", () => {
+      const e = $("ebenen");
+      e.hidden = !e.hidden;
+      $("b-ebenen").setAttribute("aria-expanded", String(!e.hidden));
+      $("b-ebenen").classList.toggle("an", !e.hidden);
+    });
+    $("b-zuruecksetzen").addEventListener("click", () => {
+      for (const ds of aktiveDs()) Z.sicht[ds.id] = standardSicht(ds);
+      auswahl.clear();
+      detail = null;
+      alles();
+      melde(t("Ansicht zurückgesetzt"), true);
+    });
+    $("b-thema").addEventListener("click", () => {
+      Z.thema = istDunkel() ? "hell" : "dunkel";
+      document.documentElement.classList.add("thema-wechsel");
+      alles(false);
+      setTimeout(() => document.documentElement.classList.remove("thema-wechsel"), 400);
+    });
+    $("b-teilen").addEventListener("click", async () => {
+      speichere();
+      const url = location.href.split("#")[0] + "#" + encodeURIComponent(JSON.stringify(Z));
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
+      const b = $("b-teilen");
+      b.replaceChildren(FF.icon(ok ? "check" : "link"));
+      melde(t(ok ? "Link zu dieser Ansicht kopiert" : "Kopieren nicht möglich – bitte die Adresse aus der Adresszeile verwenden"));
+      setTimeout(() => b.replaceChildren(FF.icon("link")), 1600);
+    });
+    let spielt = null;
+    const spielKnopf = (an) => {
+      const b = $("b-abspielen");
+      const text = t(an ? "Abspielen anhalten" : "Jahre nacheinander abspielen");
+      b.replaceChildren(FF.icon(an ? "pause" : "play"));
+      b.title = text;
+      b.setAttribute("aria-label", text);
+      b.setAttribute("aria-pressed", String(an));
+    };
+    const halt = () => { clearInterval(spielt); spielt = null; spielKnopf(false); };
+    $("b-abspielen").addEventListener("click", () => {
+      if (spielt) { halt(); return; }
+      let i = 0;
+      spielKnopf(true);
+      Z.jahr = J[0];
+      alles(true);
+      spielt = setInterval(() => {
+        i++;
+        if (i >= J.length) { halt(); return; }
+        Z.jahr = J[i];
+        alles(true);
+      }, 1600);
+    });
+    $("s-jahr").addEventListener("click", () => { if (spielt) halt(); }, true);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!Z.thema) alles(false); });
+    let rt = null, breite = window.innerWidth, hoehe = window.innerHeight;
+    window.addEventListener("resize", () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        const hoeheAnders = vollbild && Math.abs(window.innerHeight - hoehe) >= 8;
+        hoehe = window.innerHeight;
+        if (Math.abs(window.innerWidth - breite) < 8 && !hoeheAnders) return;
+        breite = window.innerWidth;
+        if (Z.ansicht === "fluss") { for (const hh of document.querySelectorAll("#diagramme .huelle")) hh._geom = null; zeichneAlle(false); zeigeDetail(false); }
+        else if (Z.ansicht === "zeit") zeitansicht();
+        else if (Z.ansicht === "ueberleitung") ueberleitungen();
+      }, 160);
+    });
+    // Breite der Diagrammfläche beobachten (z. B. wenn die Bildlaufleiste der Seite erscheint)
+    if (window.ResizeObserver) {
+      let raf = 0;
+      const ro = new ResizeObserver((eintraege) => {
+        const b = Math.round(eintraege[0].contentRect.width);
+        const alt = $("diagramme")._breite || 0;
+        if (!b || Math.abs(b - alt) < 3 || Z.ansicht !== "fluss" || Z.tabelle) return;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => { for (const hh of document.querySelectorAll("#diagramme .huelle")) hh._geom = null; zeichneAlle(false); });
+      });
+      ro.observe($("diagramme"));
+    }
+    window.addEventListener("hashchange", () => {
+      let roh = null;
+      try { roh = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; /* ungültiger Hash */ }
+      if (JSON.stringify(roh) === JSON.stringify(Z)) return;
+      Z = pruefeZustand(roh);
+      auswahl.clear();
+      detail = null;
+      alles(false);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        if ($("hilfe").open) return;
+        if (auswahl.size) { auswahl.clear(); alles(false); }
+        else if (detail) schliesseDetail();
+        else if (vollbild) setzeVollbild(false);
+        return;
+      }
+      const ziel = ev.target;
+      if (ziel && (ziel.tagName === "INPUT" || ziel.tagName === "SELECT" || ziel.tagName === "TEXTAREA")) return;
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey) {
+        const k = ev.key.toLowerCase();
+        if (k === "z" && !ev.shiftKey) { if (springe(-1)) ev.preventDefault(); }
+        else if (k === "y" || (k === "z" && ev.shiftKey)) { if (springe(1)) ev.preventDefault(); }
+      } else if (ev.key === "/" && Z.ansicht === "fluss" && !$("hilfe").open) { ev.preventDefault(); $("w-suche").focus(); }
+      else if (ev.key === "?") { ev.preventDefault(); $("b-hilfe").click(); }
+      else if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && Z.ansicht === "fluss" && !$("hilfe").open) {
+        const k = ev.key.toLowerCase();
+        if (k === "f") { ev.preventDefault(); setzeVollbild(!vollbild); }
+        else if (k === "d") { ev.preventDefault(); umschaltenDetails(); }
+        else if (k === "l" && vollbild) { ev.preventDefault(); umschaltenLegende(); }
+      }
+    });
+  }
+
+  FF.icons.einsetzen();
+  // Höhe der festen Kopfbereiche für Sticky-Abstände messen
+  (function messen() {
+    const kopf = document.querySelector(".kopfzeile"), nav = document.querySelector(".steuerung");
+    const setze = () => {
+      // Bruchteile behalten: gerundete Höhen ließen einen Spalt, durch den der Inhalt beim Rollen schien
+      const kh = kopf.getBoundingClientRect().height;
+      document.documentElement.style.setProperty("--kopf-h", kh.toFixed(2) + "px");
+      const navFest = getComputedStyle(nav).position === "sticky";
+      document.documentElement.style.setProperty("--oben", (kh + (navFest ? nav.getBoundingClientRect().height - 1 : 0)).toFixed(2) + "px");
+    };
+    setze();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(nav); }
+  })();
+  lade();
+  verdrahten();
+  alles(false);
+  // Vorschau als Claude-Artefakt: Zustand über ein Neuladen der Seite hinweg behalten (anderswo ohne Wirkung)
+  try {
+    const hot = window.claude && window.claude.hot;
+    if (hot) {
+      if (hot.snapshot) hot.snapshot(() => JSON.parse(JSON.stringify(Z)));
+      if (hot.ready) hot.ready((d) => { if (d && typeof d === "object" && d.land) { Z = pruefeZustand(d); alles(false); } });
+    }
+  } catch (e) { /* ohne Vorschau-Umgebung */ }
+  FF.app = { zustand: () => Z, graphen: () => graphen, springe, zeigePosition };
+})(window.FF = window.FF || {});

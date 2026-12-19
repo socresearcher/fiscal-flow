@@ -1,0 +1,10 @@
+// Static delivery of ./app via Cloudflare Workers Static Assets; no worker code needed.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fiscal-flow",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./app",
+    "not_found_handling": "404-page"
+  }
+}

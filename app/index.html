@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
+  <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css?v=1.0.0c">
+</head>
+<body>
+  <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
+  <a class="sprung" href="#inhalt" data-t="Zum Inhalt springen">Skip to content</a>
+  <header class="kopfzeile">
+    <div class="marke">
+      <img class="logo" src="icon.svg" alt="" width="28" height="28">
+      <div class="marke-t">
+        <h1>Fiscal Flow</h1>
+        <p class="unterzeile" data-t="Wirtschaft, Staat und Sozialschutz · Österreich und Deutschland · 2023–2025">Economy, government and social protection · Austria and Germany · 2023–2025</p>
+      </div>
+    </div>
+    <div class="kopf-rechts" role="group" aria-label="General functions" data-t-label="Allgemeine Funktionen">
+      <button type="button" class="btn icon" id="b-zurueck" title="Undo (Ctrl + Z)" aria-label="Undo" data-t-title="Rückgängig (Strg + Z)" data-t-label="Rückgängig" disabled><span data-ic="undo"></span></button>
+      <button type="button" class="btn icon" id="b-vor" title="Redo (Ctrl + Y)" aria-label="Redo" data-t-title="Wiederholen (Strg + Y)" data-t-label="Wiederholen" disabled><span data-ic="redo"></span></button>
+      <span class="trenner" aria-hidden="true"></span>
+      <button type="button" class="btn icon" id="b-teilen" title="Copy link to this view" aria-label="Copy link to this view" data-t-title="Link zu dieser Ansicht kopieren" data-t-label="Link zu dieser Ansicht kopieren"><span data-ic="link"></span></button>
+      <button type="button" class="btn icon" id="b-hilfe" title="Guide, glossary and data (?)" aria-label="Guide, glossary and data" data-t-title="Anleitung, Begriffe und Daten (?)" data-t-label="Anleitung, Begriffe und Daten" aria-haspopup="dialog"><span data-ic="help"></span></button>
+      <button type="button" class="btn icon" id="b-thema" title="Switch to dark theme" aria-label="Switch to dark theme" data-t-title="Dunkles Design einschalten" data-t-label="Dunkles Design einschalten"><span data-ic="moon"></span></button>
+      <button type="button" class="btn" id="b-sprache" title="Auf Deutsch anzeigen" aria-label="Auf Deutsch anzeigen" lang="de"><span data-ic="globus"></span><span class="lang-t">Deutsch</span><span class="kurz-t">DE</span></button>
+    </div>
+  </header>
+
+  <nav class="steuerung" aria-label="Choose view" data-t-label="Ansicht wählen">
+    <div class="zeile">
+      <div class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land"></div>
+      <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
+      <div class="seg" role="radiogroup" aria-label="View" data-t-label="Ansicht" id="s-ansicht"></div>
+    </div>
+    <div class="zeile" id="z-einstellungen">
+      <label class="feld breit" id="f-kette"><span class="feld-l" data-t="Gliederung">Breakdown</span><select id="w-kette"></select></label>
+      <div class="feld feld-jahr" id="f-jahr"><span id="l-jahr" data-t="Jahr">Year</span>
+        <span class="jahr-reihe">
+          <span class="seg" role="radiogroup" aria-labelledby="l-jahr" id="s-jahr"></span>
+          <button type="button" class="btn icon" id="b-abspielen" title="Play the years in sequence" aria-label="Play the years in sequence" data-t-title="Jahre nacheinander abspielen" data-t-label="Jahre nacheinander abspielen" aria-pressed="false"><span data-ic="play"></span></button>
+          <button type="button" class="btn icon" id="b-optionen" title="More settings: comparison year, unit, colouring" aria-label="More settings" data-t-title="Weitere Einstellungen: Vergleichsjahr, Einheit, Färbung" data-t-label="Weitere Einstellungen" aria-expanded="false"><span data-ic="regler"></span></button>
+        </span>
+      </div>
+      <label class="feld option" id="f-vgl"><span data-t="Vergleichsjahr">Compare with</span><select id="w-vgl"></select></label>
+      <label class="feld option" id="f-einheit"><span data-t="Einheit">Unit</span><select id="w-einheit">
+        <option value="mrd" data-t="Mrd. €">€ bn</option>
+        <option value="anteil" data-t="% der Summe">% of total</option>
+        <option value="bip" data-t="% des BIP">% of GDP</option>
+      </select></label>
+      <label class="feld option" id="f-faerbung"><span data-t="Färbung">Colour by</span><select id="w-faerbung">
+        <option value="kategorie" data-t="Herkunft und Zweck (Kategorien)">Origin and purpose (categories)</option>
+        <option value="richtung" data-t="Richtung (Einnahmen/Ausgaben)">Direction (revenue/expenditure)</option>
+        <option value="veraenderung" data-t="Veränderung">Change</option>
+      </select></label>
+    </div>
+  </nav>
+
+  <main id="inhalt" tabindex="-1">
+    <section class="kennzahlen" id="kennzahlen" aria-label="Official totals" data-t-label="Amtliche Summen"></section>
+    <div class="hinweise" id="hinweise" aria-live="polite"></div>
+
+    <div class="arbeitsflaeche" id="ansicht-fluss">
+      <div class="diagramm-spalte">
+        <div class="werkzeug" role="group" aria-label="Diagram tools" data-t-label="Diagrammwerkzeuge">
+          <div class="suche" role="search">
+            <span data-ic="search" data-ic-klasse="suche-ic"></span>
+            <input type="search" id="w-suche" placeholder="Search items …" data-t-platz="Position suchen …" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suche-liste" aria-label="Search for an item in the diagram (key /)" data-t-label="Position im Diagramm suchen (Taste /)">
+            <ul class="suche-liste" id="suche-liste" role="listbox" aria-label="Results" data-t-label="Treffer" hidden></ul>
+          </div>
+          <button type="button" class="btn" id="b-ebenen" aria-label="Levels and filters" title="Levels and filters" data-t-title="Ebenen und Filter" data-t-label="Ebenen und Filter" aria-expanded="false" aria-controls="ebenen"><span data-ic="layers"></span><span data-t="Ebenen">Levels</span></button>
+          <button type="button" class="btn" id="b-tabelle" aria-pressed="false" aria-label="Table instead of diagram" title="Show the flows as a table instead of a diagram" data-t-title="Flüsse als Tabelle statt als Diagramm" data-t-label="Tabelle statt Diagramm"><span data-ic="table"></span><span data-t="Tabelle">Table</span></button>
+          <div class="gruppe-knoepfe zoom" role="group" aria-label="Zoom" data-t-label="Zoom">
+            <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
+            <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
+            <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
+            <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
+          </div>
+          <span class="werkzeug-rechts">
+            <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
+            <span class="trenner" aria-hidden="true"></span>
+            <span class="seg nur-vollbild" role="radiogroup" aria-label="Year" data-t-label="Jahr" id="s-jahr-vb"></span>
+            <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
+            <button type="button" class="btn nur-vollbild" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
+            <button type="button" class="btn" id="b-vollbild" aria-label="Full screen" aria-pressed="false" title="Show the diagram in full screen (F)" data-t-title="Diagramm im Vollbild zeigen (F)" data-t-label="Vollbild"><span data-ic="vollbild"></span><span data-t="Vollbild">Full screen</span></button>
+          </span>
+        </div>
+        <div class="ebenen" id="ebenen" hidden></div>
+        <div class="zustand" id="zustand"></div>
+        <div class="auswahl-leiste" id="auswahl" hidden></div>
+        <div class="diagramme" id="diagramme"></div>
+        <div class="legende" id="legende" role="group" aria-label="Legend" data-t-label="Legende"></div>
+      </div>
+      <aside class="panel leer" id="panel" aria-label="Details" data-t-label="Details" tabindex="-1"></aside>
+    </div>
+
+    <div class="zeitansicht" id="ansicht-zeit" hidden>
+      <div class="werkzeug">
+        <label class="feld"><span data-t="Stufe">Stage</span><select id="w-zeitdim"></select></label>
+        <p class="klein" id="zeit-info"></p>
+      </div>
+      <section class="karte">
+        <h2 data-t="Struktur je Jahr">Structure by year</h2>
+        <p class="klein" data-t="Anteile der sichtbaren Positionen an der Summe (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.">Shares of the visible items in the total (without internal payments). Items expanded or merged in the flow view are treated the same way here.</p>
+        <div id="z-struktur" class="chart"></div>
+        <div class="legende" id="z-legende"></div>
+      </section>
+      <section class="karte">
+        <h2 id="z-vtitel">Change</h2>
+        <div class="feldzeile">
+          <label class="feld"><span data-t="von">from</span><select id="w-von"></select></label>
+          <label class="feld"><span data-t="bis">to</span><select id="w-bis"></select></label>
+        </div>
+        <div id="z-veraenderung" class="chart"></div>
+      </section>
+      <section class="karte">
+        <h2 data-t="Werte">Values</h2>
+        <div id="z-tabelle"></div>
+      </section>
+    </div>
+
+    <div class="ueberleitungen" id="ansicht-ueberleitung" hidden></div>
+    <div class="quellenansicht" id="ansicht-quellen" hidden></div>
+  </main>
+
+  <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
+
+  <dialog class="hilfe" id="hilfe" aria-labelledby="hilfe-titel">
+    <div class="hilfe-kopf">
+      <h2 id="hilfe-titel" data-t="So funktioniert Fiscal Flow">How Fiscal Flow works</h2>
+      <button type="button" class="btn icon" id="b-hilfe-zu" title="Close" aria-label="Close help" data-t-title="Schließen" data-t-label="Hilfe schließen"><span data-ic="x"></span></button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Help" data-t-label="Hilfe" id="s-hilfe"></div>
+
+    <!-- Längere Texte stehen zweisprachig im Markup; das Stylesheet zeigt nur die gewählte Sprache. -->
+    <div id="hilfe-anleitung">
+      <div class="sprachteil" lang="en">
+        <p>The flow diagram shows where the money comes from (left) and what it is spent on (right). The width of a band matches the amount. On the left, colours show the type of revenue, on the right the purpose of the expenditure. Grey items such as sectors or schemes are neutral. The balance (deficit or surplus) is hatched and set apart at the bottom because it is not a payment.</p>
+        <p><strong>Three areas, three definitions.</strong> <em>Economy</em> shows how GDP is produced and distributed to incomes, and who pays taxes and social contributions. <em>Government</em> shows revenue and expenditure of all levels of government, consolidated. <em>Social protection</em> follows separate statistics that also include schemes outside government. That is why the same term can have different values. <em>Bridges</em> shows how they fit together.</p>
+        <h3>Explore</h3>
+        <ul class="tipps-ic">
+          <li><span data-ic="plus-circle"></span><span>Circle next to an item: expand its sub-items; minus collapses them again.</span></li>
+          <li><span data-ic="info"></span><span>Click or tap an item or a flow: meaning, values of all years, components and sources.</span></li>
+          <li><span data-ic="fokus"></span><span>Focus: only the flows that pass through one item.</span></li>
+          <li><span data-ic="eye-off"></span><span>Hide: remove an item and its flows; the chips above the diagram bring it back.</span></li>
+          <li><span data-ic="merge"></span><span>Merge: mark items of the same stage (Ctrl-click or Shift-click) and combine them into a group; Split undoes this.</span></li>
+          <li><span data-ic="layers"></span><span>Levels: level of detail per stage, intermediate levels, bundling of small items.</span></li>
+          <li><span data-ic="search"></span><span>Search: find any item; the app expands the path to it.</span></li>
+          <li><span data-ic="link"></span><span>The address contains the whole view. Copy the link to share or save it.</span></li>
+        </ul>
+        <h3>Zoom and move</h3>
+        <ul class="tipps-ic">
+          <li><span data-ic="zoom-in"></span><span>Zoom buttons, Ctrl + mouse wheel or pinch with two fingers.</span></li>
+          <li><span data-ic="hand"></span><span>Drag with the mouse or swipe with one finger to move the section shown.</span></li>
+          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; “Exit” or Esc returns.</span></li>
+        </ul>
+        <h3>Keyboard</h3>
+        <table class="daten kompakt tasten">
+          <tbody>
+            <tr><th scope="row"><kbd>Tab</kbd></th><td>move to items and buttons</td></tr>
+            <tr><th scope="row"><kbd>Enter</kbd></th><td>details of the item</td></tr>
+            <tr><th scope="row"><kbd>+</kbd> / <kbd>−</kbd></th><td>expand or collapse</td></tr>
+            <tr><th scope="row"><kbd>/</kbd></th><td>search</td></tr>
+            <tr><th scope="row"><kbd>F</kbd></th><td>full screen on / off</td></tr>
+            <tr><th scope="row"><kbd>D</kbd> / <kbd>L</kbd></th><td>show or hide details / legend</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></th><td>undo / redo</td></tr>
+            <tr><th scope="row"><kbd>Esc</kbd></th><td>close details or clear marks</td></tr>
+            <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>change the option in switches (country, year …)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sprachteil" lang="de">
+        <p>Das Flussdiagramm zeigt, woher das Geld kommt (links) und wofür es ausgegeben wird (rechts). Die Breite eines Bandes entspricht dem Betrag. Die Farben zeigen links die Art der Einnahme, rechts den Zweck der Ausgabe. Graue Positionen wie Sektoren oder Systeme sind neutral. Der Saldo (Defizit oder Überschuss) ist schraffiert und unten abgesetzt, weil er kein Zahlungsstrom ist.</p>
+        <p><strong>Drei Bereiche, drei Abgrenzungen.</strong> <em>Wirtschaft</em> zeigt, wie das BIP entsteht und auf Einkommen verteilt wird, und wer Steuern und Sozialbeiträge zahlt. <em>Staat</em> zeigt Einnahmen und Ausgaben aller staatlichen Ebenen, konsolidiert. <em>Sozialschutz</em> folgt einer eigenen Statistik, die auch Systeme außerhalb des Staates umfasst. Deshalb kann derselbe Begriff verschiedene Werte haben. <em>Überleitungen</em> zeigt, wie sie zusammenhängen.</p>
+        <h3>Erkunden</h3>
+        <ul class="tipps-ic">
+          <li><span data-ic="plus-circle"></span><span>Kreis neben einer Position: Unterpositionen aufklappen; Minus klappt wieder zu.</span></li>
+          <li><span data-ic="info"></span><span>Position oder Fluss anklicken bzw. antippen: Bedeutung, Werte aller Jahre, Bestandteile und Quellen.</span></li>
+          <li><span data-ic="fokus"></span><span>Fokus: nur die Flüsse durch eine Position.</span></li>
+          <li><span data-ic="eye-off"></span><span>Ausblenden: Position samt Flüssen entfernen; Chips über dem Diagramm blenden sie wieder ein.</span></li>
+          <li><span data-ic="merge"></span><span>Zusammenführen: Positionen derselben Stufe vormerken (Strg- oder Umschalt-Klick) und zu einer Gruppe verbinden; Auftrennen macht das rückgängig.</span></li>
+          <li><span data-ic="layers"></span><span>Ebenen: Gliederungstiefe je Stufe, Zwischenebenen, kleine Positionen bündeln.</span></li>
+          <li><span data-ic="search"></span><span>Suche: jede Position finden; die App klappt den Weg dorthin auf.</span></li>
+          <li><span data-ic="link"></span><span>Die Adresse enthält die ganze Ansicht. Den Link kopieren, um sie zu teilen oder zu speichern.</span></li>
+        </ul>
+        <h3>Zoomen und Verschieben</h3>
+        <ul class="tipps-ic">
+          <li><span data-ic="zoom-in"></span><span>Lupen-Knöpfe, Strg + Mausrad oder zwei Finger spreizen.</span></li>
+          <li><span data-ic="hand"></span><span>Mit der Maus ziehen oder mit einem Finger wischen, um den Ausschnitt zu verschieben.</span></li>
+          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; „Beenden“ oder Esc kehrt zurück.</span></li>
+        </ul>
+        <h3>Tastatur</h3>
+        <table class="daten kompakt tasten">
+          <tbody>
+            <tr><th scope="row"><kbd>Tab</kbd></th><td>zu Positionen und Knöpfen springen</td></tr>
+            <tr><th scope="row"><kbd>Enter</kbd></th><td>Details der Position</td></tr>
+            <tr><th scope="row"><kbd>+</kbd> / <kbd>−</kbd></th><td>auf- oder zuklappen</td></tr>
+            <tr><th scope="row"><kbd>/</kbd></th><td>Suche</td></tr>
+            <tr><th scope="row"><kbd>F</kbd></th><td>Vollbild ein / aus</td></tr>
+            <tr><th scope="row"><kbd>D</kbd> / <kbd>L</kbd></th><td>Details / Legende ein- oder ausblenden</td></tr>
+            <tr><th scope="row"><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></th><td>rückgängig / wiederholen</td></tr>
+            <tr><th scope="row"><kbd>Esc</kbd></th><td>Details schließen oder Auswahl leeren</td></tr>
+            <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>in Umschaltern (Land, Jahr …) wechseln</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="hilfe-begriffe" hidden>
+      <div class="suche suche-breit">
+        <span data-ic="search" data-ic-klasse="suche-ic"></span>
+        <input type="search" id="w-begriff" placeholder="Search the glossary …" data-t-platz="Begriff suchen …" aria-label="Search the glossary" data-t-label="Begriff suchen" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="begriffe-liste" aria-live="polite"></div>
+    </div>
+
+    <div id="hilfe-ueber" hidden>
+      <p class="klein" id="hilfe-version"></p>
+      <div class="sprachteil" lang="en">
+        <h3>Data</h3>
+        <p>Every figure is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The tables, links and cross-checks are listed under “Sources”.</p>
+        <ul class="einfach">
+          <li>Source: Eurostat. Content licensed under CC BY 4.0; own selection and calculations.</li>
+          <li>Source: STATISTIK AUSTRIA. The data were edited: own selection and calculations.</li>
+          <li>Data source: Statistisches Bundesamt (Destatis), Genesis-Online; data licence dl-de/by-2-0; own calculations and presentation.</li>
+          <li>Source: Bundesministerium für Arbeit und Soziales (BMAS), Sozialbudget; own calculations and presentation.</li>
+        </ul>
+        <p>The offices are not involved in this project and do not endorse it.</p>
+        <h3>Translation</h3>
+        <p>English names follow the official wording of ESA 2010, COFOG and NACE where it exists. Names of national schemes and benefits are our own translations; the details show the German original.</p>
+        <h3>Privacy</h3>
+        <p>The app sets no cookies, loads nothing from other sites and sends no data. It stores the current view only in your browser and in the address of the page.</p>
+        <h3>Licence</h3>
+        <p>The program code is available under the MIT licence. The data remain subject to the terms of the offices named above.</p>
+      </div>
+      <div class="sprachteil" lang="de">
+        <h3>Daten</h3>
+        <p>Jede Zahl ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
+        <ul class="einfach">
+          <li>Quelle: Eurostat. Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
+          <li>Quelle: STATISTIK AUSTRIA. Die Daten wurden bearbeitet: eigene Auswahl und Berechnung.</li>
+          <li>Datenquelle: Statistisches Bundesamt (Destatis), Genesis-Online; Datenlizenz dl-de/by-2-0; eigene Berechnung und Darstellung.</li>
+          <li>Quelle: Bundesministerium für Arbeit und Soziales (BMAS), Sozialbudget; eigene Berechnung und Darstellung.</li>
+        </ul>
+        <p>Die Ämter sind an diesem Projekt nicht beteiligt und unterstützen es nicht.</p>
+        <h3>Übersetzung</h3>
+        <p>Die englischen Bezeichnungen folgen dem amtlichen Wortlaut von ESVG 2010, COFOG und NACE, wo es ihn gibt. Namen nationaler Systeme und Leistungen sind eigene Übersetzungen; die Details zeigen das deutsche Original.</p>
+        <h3>Datenschutz</h3>
+        <p>Die App setzt keine Cookies, lädt nichts von anderen Seiten und sendet keine Daten. Die aktuelle Ansicht speichert sie nur in Ihrem Browser und in der Adresse der Seite.</p>
+        <h3>Lizenz</h3>
+        <p>Der Programmcode steht unter der MIT-Lizenz. Für die Daten gelten die Bedingungen der genannten Ämter.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="fuss">
+    <p data-t="Daten: Eurostat, Statistik Austria, Statistisches Bundesamt (Destatis), Bundesministerium für Arbeit und Soziales; eigene Berechnung und Darstellung. Alle Werte in Euro zu jeweiligen Preisen. Einzelheiten unter „Quellen“.">Data: Eurostat, Statistics Austria, Federal Statistical Office of Germany (Destatis), Federal Ministry of Labour and Social Affairs (BMAS); own calculations and presentation. All values in euros at current prices. Details under “Sources”.</p>
+  </footer>
+
+  <script src="daten/fiskaldaten.js?v=1.0.0c"></script>
+  <script src="daten/texte-en.js?v=1.0.0c"></script>
+  <script src="js/icons.js?v=1.0.0c"></script>
+  <script src="js/sprache.js?v=1.0.0c"></script>
+  <script src="js/format.js?v=1.0.0c"></script>
+  <script src="js/modell.js?v=1.0.0c"></script>
+  <script src="js/layout.js?v=1.0.0c"></script>
+  <script src="js/sankey.js?v=1.0.0c"></script>
+  <script src="js/vergleich.js?v=1.0.0c"></script>
+  <script src="js/panel.js?v=1.0.0c"></script>
+  <script src="js/ueberleitung.js?v=1.0.0c"></script>
+  <script src="js/app.js?v=1.0.0c"></script>
+</body>
+</html>
