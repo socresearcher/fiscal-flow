@@ -38,6 +38,8 @@
     "Richtung (Einnahmen/Ausgaben)": "Direction (revenue/expenditure)", "Veränderung": "Change",
     "Amtliche Summen": "Official totals",
 
+    "Quellcode auf GitHub": "Source code on GitHub",
+
     // Werkzeuge
     "Diagrammwerkzeuge": "Diagram tools", "Position suchen …": "Search items …", "Position im Diagramm suchen (Taste /)": "Search for an item in the diagram (key /)", "Treffer": "Results",
     "Ebenen und Filter": "Levels and filters", "Ebenen": "Levels",
@@ -182,7 +184,7 @@
   /* ───── Texte des Datenpakets ───── */
   const TEXTFELDER = new Set(["name", "kurz", "hinweis", "system", "pruefung", "titel", "stand", "einheit", "text", "kennung"]);
   const LISTENFELDER = new Set(["hinweise", "grundsaetze", "gruende"]);
-  const KARTENFELDER = new Set(["jahrStatus", "summenNamen", "bilanzNamen", "legende"]);
+  const KARTENFELDER = new Set(["jahrStatus", "jahrHinweis", "summenNamen", "bilanzNamen", "legende"]);
   let stellen = null; // [Objekt, Schlüssel, deutscher Text]
   const deutschVon = new Map();
   function merke(o, k) { if (typeof o[k] === "string" && o[k]) stellen.push([o, k, o[k]]); }

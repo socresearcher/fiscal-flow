@@ -71,7 +71,7 @@
   }
 
   /* Kopfzeile mit Schließen-Knopf */
-  function kopfZeile(ziel, ctx, landText, titel) {
+  function kopfZeile(ziel, ctx, landText, titel, symbol) {
     const kopf = h("div", "panel-kopf", null, ziel);
     const zeile = h("div", "panel-kopfzeile", null, kopf);
     h("div", "panel-land", landText, zeile);
@@ -83,7 +83,9 @@
       b.appendChild(FF.icon("x"));
       b.addEventListener("click", ctx.schliessen);
     }
-    h("h2", "panel-titel", titel, kopf);
+    const h2 = h("h2", "panel-titel", null, kopf);
+    if (symbol) h2.appendChild(FF.icon(symbol));
+    h2.appendChild(document.createTextNode(titel));
     return kopf;
   }
 
@@ -131,7 +133,7 @@
     const { ds, graph, k, einheit, aktionen, istGruppe, versteckbar } = ctx;
     const J = FF.daten.jahre;
     ziel.replaceChildren();
-    const kopf = kopfZeile(ziel, ctx, `${ds.land} · ${ds.titel} · ${ds.dims[k.dim] ? ds.dims[k.dim].name : ""}`, k.name);
+    const kopf = kopfZeile(ziel, ctx, `${ds.land} · ${ds.titel} · ${ds.dims[k.dim] ? ds.dims[k.dim].name : ""}`, k.name, FF.symbol(ds, k.dim, k.mitglieder ? null : k.id));
     const V = FF.modell.vorbereiten(ds);
     const D = V.dims[k.dim];
     if (D && D.map.has(k.id)) {

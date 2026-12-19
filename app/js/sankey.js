@@ -20,6 +20,7 @@
       return b;
     };
   }
+  const SYMBOL = 14; // Kantenlänge der Symbole vor den Beschriftungen
   const weniger = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let musterZaehler = 0;
 
@@ -229,6 +230,10 @@
     // beginnen alle Beschriftungen dieser Spalte auf derselben Höhe dahinter.
     const istKlappbar = (k) => !!opt.beiAuf && k.art !== "saldo" && k.art !== "auto" && (k.kannAuf || k.offen || k.art === "zwischen" || k.art === "gruppe");
     const knopfSpalten = new Set(L.knoten.filter((k) => istKlappbar(k) && modus.get(k.key)).map((k) => k.col));
+    // Symbole vor den Namen: je Spalte einheitlich, nur wo neben dem Namen genug Platz bleibt
+    const symbolVon = (k) => (k.art === "saldo" || k.art === "auto" || k.art === "gruppe" ? null : FF.symbol(graph.ds, k.dim, k.id));
+    const platzIn = (col) => (col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - (knopfSpalten.has(col) ? 28 : 7);
+    const symbolSpalten = new Set(L.knoten.filter((k) => platzIn(k.col) >= 108 && modus.get(k.key) && symbolVon(k)).map((k) => k.col));
     for (const k of L.knoten) {
       const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : ""),
         tabindex: "0", role: "button", "data-key": k.key,
@@ -247,7 +252,15 @@
       const ty = (k.y0 + k.y1) / 2;
       // Sichtbarer Knopf zum Auf- und Zuklappen (statt nur Doppelklick); nur wo die Beschriftung Platz hat
       const mitKnopf = istKlappbar(k) && md > 0;
-      const einzug = knopfSpalten.has(k.col) ? 28 : 7;
+      const links = knopfSpalten.has(k.col) ? 28 : 7;
+      const einzug = links + (symbolSpalten.has(k.col) ? SYMBOL + 5 : 0);
+      const symbol = symbolSpalten.has(k.col) ? symbolVon(k) : null;
+      if (symbol) {
+        const s = el("g", { class: "lab-sym" + (md ? "" : " lab-aus"), "data-key": k.key,
+          transform: `translate(${k.x1 + links} ${(md === 2 ? ty - 6.5 : ty) - SYMBOL / 2}) scale(${SYMBOL / 24})` }, gT);
+        for (const d of FF.icons.pfade(symbol)) { el("path", { d, class: "hof" }, s); }
+        for (const d of FF.icons.pfade(symbol)) el("path", { d }, s);
+      }
       if (mitKnopf) {
         const zu = !k.kannAuf;
         const titel = k.name + ": " + FF.t(k.art === "gruppe" ? "Gruppe auftrennen" : zu ? "zuklappen" : "Unterpositionen aufklappen");
@@ -482,13 +495,15 @@
   function legende(ziel, graph, opt) {
     const C = farben();
     ziel.replaceChildren();
-    const eintrag = (farbe, text, form) => {
+    const eintrag = (farbe, text, form, symbol) => {
       const s = document.createElement("span");
       s.className = "leg";
       const m = document.createElement("i");
       m.className = "leg-m" + (form ? " leg-" + form : "");
       if (farbe !== "transparent") m.style.background = farbe;
-      s.append(m, document.createTextNode(text));
+      s.append(m);
+      if (symbol) s.append(FF.icon(symbol));
+      s.append(document.createTextNode(text));
       ziel.appendChild(s);
     };
     if (!graph || graph.fehler) return;
@@ -522,7 +537,7 @@
         const im = FF.sprache.aktuell() === "en" ? name[0].toLowerCase() + name.slice(1) : name;
         kopf.textContent = kopfText ? `${kopfText}:` : `${vorsatz} ${im}:`;
         ziel.appendChild(kopf);
-        for (const [id, sl] of slots) if (vorhanden.has(id)) eintrag(C.kat[sl], D.map.get(id).name);
+        for (const [id, sl] of slots) if (vorhanden.has(id)) eintrag(C.kat[sl], D.map.get(id).name, null, FF.symbol(graph.ds, dim, id));
         if ([...vorhanden].some((id) => !slots.has(id))) eintrag(C.intern, FF.t("übrige"));
       };
       gruppe(fs.ein, FF.t("Einnahmen nach"), lg.ein);

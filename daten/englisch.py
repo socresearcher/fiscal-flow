@@ -66,11 +66,15 @@ TEXTE = {
     "Datenstand Mai 2026; 2024 vorläufig, 2025 geschätzt": "data as of May 2026; 2024 provisional, 2025 estimated",
     "Datengrundlage u. a. des Statistischen Bundesamts; Kreuztabellen nur für 2024 und 2025.":
         "Based partly on data from the Federal Statistical Office; cross-tables only for 2024 and 2025.",
-    "BMAS: Sozialbudget 2025, Tabelle III-4 Leistungen nach Arten und Funktionen (nur 2025)":
-        "BMAS: Social budget 2025, table III-4 benefits by type and function (2025 only)",
+    "BMAS: Sozialbudget 2025, Tabelle III-4 Leistungen nach Arten und Funktionen (2024 und 2025)":
+        "BMAS: Social budget 2025, table III-4 benefits by type and function (2024 and 2025)",
+    "Datenstand Mai 2026; 2024 vorläufig, 2025 geschätzt": "Data as of May 2026; 2024 provisional, 2025 estimated",
+    "BMAS: Sozialbudget 2024, Tabellen III-1 bis III-5 (2023)": "BMAS: Social budget 2024, tables III-1 to III-5 (2023)",
+    "Datenstand Mai 2025; 2023 vorläufig, abgerufen 19.12.2026": "Data as of May 2025; 2023 provisional, retrieved 19 December 2026",
+    "Ältere Fassung als die Summen für 2023 im Sozialbudget 2025 (Tabelle I-2).": "Older version than the 2023 totals in the social budget 2025 (table I-2).",
     "Datenstand Mai 2026; 2025 geschätzt": "data as of May 2026; 2025 estimated",
     "BMAS: Sozialbudget 2025, Tabelle I-2 Leistungen und Finanzierung 1992–2025": "BMAS: Social budget 2025, table I-2 benefits and financing 1992–2025",
-    "Randsummen nach Arten, Quellen und Funktionen; einzige Quelle mit 2023 (ohne Kreuztabellen).":
+    "Randsummen nach Arten, Quellen und Funktionen; maßgeblich für die Summen aller Jahre.":
         "Marginal totals by type, source and function; the only source covering 2023 (no cross-tables).",
     "Eurostat: GDP and main components (nama_10_gdp), laufende Preise, Mio. €": "Eurostat: GDP and main components (nama_10_gdp), current prices, € m",
     "Aktualisierung 18.12.2026, abgerufen 18.12.2026": "updated 18 Dec 2026, retrieved 18 Dec 2026",
@@ -453,10 +457,12 @@ MUSTER = [
      lambda m: "III-2 social insurance (group 1) = sum of branches excluding internal payments (III-1)"),
     (r"^III-3 Gruppe (\d) = III-1 ohne interne Zahlungen$", lambda m: f"III-3 group {m[1]} = III-1 excluding internal payments"),
     (r"^III-3 Summe der Gruppen = Finanzierung insgesamt$", lambda m: "III-3 sum of groups = total financing"),
-    (r"^III-4 Summe = I-2 Leistungen$", lambda m: "III-4 total = I-2 benefits"),
+    (r"^III-4 Summe = (I-2|III-1) Leistungen$", lambda m: f"III-4 total = {m[1]} benefits"),
     (r"^III-4 Zellen = Leistungen insgesamt$", lambda m: "III-4 cells = total benefits"),
     (r"^III-5 (.+): Summe der Arten = Insgesamt$", lambda m: f"III-5 {WOERTER[m[1]]}: sum of types = total"),
-    (r"^III-5 Summe = I-2 Finanzierung$", lambda m: "III-5 total = I-2 financing"),
+    (r"^III-5 Summe = (I-2|III-1) Finanzierung$", lambda m: f"III-5 total = {m[1]} financing"),
+    (r"^(Finanzierung|Leistungen) insgesamt: Kreuztabellen \(Stand Mai 2025\) gegenüber I-2 \(Stand Mai 2026\)$",
+     lambda m: f"Total {'financing' if m[1] == 'Finanzierung' else 'benefits'}: cross tables (as of May 2025) versus I-2 (as of May 2026)"),
     (r"^Statistik Austria Summe Ausgaben = Eurostat TE$", lambda m: "Statistics Austria total expenditure = Eurostat TE"),
     (r"^Statistik Austria Summe Einnahmen = Eurostat TR$", lambda m: "Statistics Austria total revenue = Eurostat TR"),
     (r"^Summe der Ausgabenarten \(ESVG\) = Gesamtausgaben TE$", lambda m: "Sum of types of expenditure (ESA) = total expenditure TE"),

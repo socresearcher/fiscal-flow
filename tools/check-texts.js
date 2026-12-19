@@ -3,6 +3,7 @@
    2. the English text written in index.html equals the dictionary
    3. every display text of the data package has an English version
    4. placeholders such as {jahr} match in both languages
+   5. every item symbol exists and belongs to an existing item; every short address is served by app/_redirects
    Exit code 1 if anything is missing. */
 "use strict";
 const fs = require("fs");
@@ -72,6 +73,25 @@ for (const x of new Set(germanLeft)) if (!englishValues.has(x)) errors.push(`dat
 // 4. Placeholders
 const slots = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 for (const [de, en] of Object.entries(EN)) if (slots(de) !== slots(en)) errors.push(`placeholders differ: ${de}`);
+
+// 5. Symbols and addresses
+global.location = { protocol: "file:", hash: "", href: "" };
+for (const f of ["js/modell.js", "js/icons.js", "js/symbole.js", "js/adresse.js"]) require(path.join(APP, f));
+const icons = new Set(window.FF.icons.namen);
+for (const [area, dims] of Object.entries(window.FF.symbol.zuordnung)) for (const [dim, items] of Object.entries(dims)) {
+  const ids = new Set(window.FISKAL.datensaetze.filter((d) => d.bereich === area && d.dims[dim]).flatMap((d) => d.dims[dim].knoten.map((k) => k.id)));
+  for (const [id, name] of Object.entries(items)) {
+    if (!icons.has(name)) errors.push(`unknown symbol: ${name}`);
+    if (!ids.has(id)) errors.push(`symbol for an unknown item: ${area}/${dim}/${id}`);
+  }
+}
+for (const ds of window.FISKAL.datensaetze) for (const [dim, d] of Object.entries(ds.dims)) for (const k of d.knoten) {
+  if (!window.FF.symbol(ds, dim, k.id)) errors.push(`no symbol: ${ds.id}/${dim}/${k.id}`);
+}
+const routes = new Set(read("_redirects").split(/\r?\n/).map((l) => l.split(/\s+/)[0]));
+for (const [lang, words] of Object.entries(window.FF.adresse.WORTE)) for (const w of ["", ...Object.values(words).map((x) => "/" + x)]) {
+  if (!routes.has("/" + lang + w)) errors.push(`app/_redirects: missing /${lang}${w}`);
+}
 
 const unused = Object.keys(EN).filter((k) => !used.has(k) && !html.includes(`"${k.replace(/&/g, "&amp;")}"`) && !allSources().includes(`"${k}"`));
 function allSources() {

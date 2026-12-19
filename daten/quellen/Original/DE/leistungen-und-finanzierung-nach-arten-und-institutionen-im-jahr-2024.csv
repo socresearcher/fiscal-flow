@@ -1,0 +1,56 @@
+Bundesministerium für Arbeit und Soziales;;;;;;;;;;;;;;;;
+Sozialbudget 2025;;;;;;;;;;;;;;;;
+Tabelle III-1;Leistungen und Finanzierung nach Arten und Institutionen;;;;;;;;;;;;;;;
+;2024p;;;;;;;;;;;;;;;
+;Millionen Euro;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;
+;;Leistungen;;;;;;;Finanzierung;;;;;;;
+;;Insgesamt;Sozialschutzleistungen;Sozialschutzleistungen;Sozialschutzleistungen;Verwaltungsausgaben;"Sonstige 
+Ausgaben";Verrechnungen;Insgesamt;Sozialbeiträge der Versicherten;Sozialbeiträge der Arbeitgeber;Sozialbeiträge der Arbeitgeber;Sozialbeiträge des Staates;Zuschüsse des Staates;Sonstige Einnahmen;Verrechnungen
+;;;Einkommensleistungen;Sachleistungen;Beiträge des Staates;;;;;;tatsächlich;unterstellt;;;;
+0;Sozialbudget insgesamt;1354137;789971;509338;-;48546;6282;-;1401491;426882;359079;120332;-;468482;26715;-
+;;;;;;;;;;;;;;;;
+1;Sozialversicherungssysteme;810577;434135;341561;-;26513;4754;3614;801689;348366;302121;-;8737;135489;6040;935
+11;Rentenversicherung;409398;367130;6495;29184;5240;141;1208;409090;137126;136558;-;14546;118358;2374;129
+12;Krankenversicherung;327121;17633;290311;3641;11606;2849;1080;316429;150985;108162;-;39037;16185;1270;791
+13;Pflegeversicherung;65677;21559;37466;4124;2413;93;22;66539;39999;22383;-;2942;-;1214;-
+14;Unfallversicherung;16466;7394;4693;388;2053;1670;268;18180;1241;15374;-;104;909;537;15
+15;Arbeitslosenversicherung;40258;20419;2596;11006;5201;-;1036;39793;19015;19644;-;451;37;645;-
+;;;;;;;;;;;;;;;;
+2;Sondersysteme;50456;15977;27159;134;5895;1252;38;81768;60227;5056;-;-;4921;11564;-
+21;Alterssicherung der Landwirte;2900;2786;20;4;48;3;38;2897;533;-;-;-;2364;1;-
+22;Versorgungswerke;9922;8838;-;-;1082;3;-;24787;11920;1216;-;-;88;11563;-
+23;Private Altersvorsorge;2700;2700;-;-;-;-;-;15402;12932;-;-;-;2469;-;-
+24;Private Krankenversicherung;31803;738;25493;-;4457;1114;-;32575;29753;2822;-;-;-;-;-
+25;Private Pflegeversicherung;3131;915;1645;129;309;132;-;6107;5089;1018;-;-;-;-;-
+;;;;;;;;;;;;;;;;
+3;Systeme des öffentlichen Dienstes;104205;80673;22652;-;881;-;-;109196;3690;-;46024;-;54522;2288;2672
+31;Pensionen;76454;75847;-;-;607;-;-;81207;3690;-;27522;-;46674;1196;2125
+32;Familienzuschläge;4873;4825;-;-;47;-;-;4873;-;-;-;-;3841;940;92
+33;Beihilfen;22878;-;22652;-;227;-;-;23116;-;-;18502;-;4007;153;455
+;;;;;;;;;;;;;;;;
+4;Arbeitgebersysteme;127327;123106;1083;-;2863;275;-;147267;14599;51902;74308;-;384;6075;-
+41;Entgeltfortzahlung;72142;72142;-;-;-;-;-;72142;-;-;72142;-;-;-;-
+42;Betriebliche Altersversorgung;37321;36069;-;-;1002;250;-;46070;11065;35005;-;-;-;-;-
+43;Zusatzversorgung;15698;13812;-;-;1861;25;-;26889;3534;16897;-;-;384;6075;-
+44;Sonstige Arbeitgeberleistungen;2167;1083;1083;-;-;-;-;2167;-;-;2167;-;-;-;-
+;;;;;;;;;;;;;;;;
+5;Entschädigungssysteme;3017;2525;238;-;146;0;107;3017;-;-;-;-;3017;0;-
+51;Soziale Entschädigung;640;436;68;-;29;0;107;640;-;-;-;-;640;-;-
+52;Lastenausgleich;3;3;-;-;0;-;0;3;-;-;-;-;3;0;-
+53;Wiedergutmachung;1840;1736;1;-;103;-;-;1840;-;-;-;-;1840;-;-
+54;Sonstige Entschädigungen;532;350;169;-;14;-;-;532;-;-;-;-;532;-;-
+;;;;;;;;;;;;;;;;
+6;Förder- und Fürsorgesysteme;271052;133554;116645;8604;12248;1;-;271052;-;-;-;-;270150;748;154
+61;Familienleistungsausgleich;61076;60439;-;-;637;-;-;61076;-;-;-;-;61076;-;-
+62;Elterngeld;7949;7922;-;-;27;-;-;7949;-;-;-;-;7949;-;-
+63;Bürgergeld;58186;25745;17682;7083;7677;-;-;58186;-;-;-;-;58186;-;-
+64;Sonstige Arbeitsförderung;1395;2;1392;0;-;1;-;1395;-;-;-;-;493;748;154
+65;Ausbildungs- und Aufstiegsförderung;2926;2782;-;-;145;-;-;2926;-;-;-;-;2926;-;-
+66;Sozialhilfe und Einglieferungshilfe;60305;33972;21930;1521;2881;-;-;60305;-;-;-;-;60305;-;0
+67;Kinder- und Jugendhilfe;73987;2691;70803;-;493;-;-;73987;-;-;-;-;73987;-;-
+68;Wohngeld;5227;-;4838;-;389;-;-;5227;-;-;-;-;5227;-;-
+;;;;;;;;;;;;;;;;
+Summenbildung ohne Zahlungen der Institutionen untereinander (Verrechnungen und Beiträge des Staates);;;;;;;;;;;;;;;;
+Datenstand Mai 2026;;;;;;;;;;;;;;;;
+p: vorläufig;;;;;;;;;;;;;;;;

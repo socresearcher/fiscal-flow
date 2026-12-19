@@ -34,20 +34,27 @@
   let Z = STANDARD();
 
   function lade() {
-    let roh = null;
-    try {
-      if (location.hash.length > 3) roh = JSON.parse(decodeURIComponent(location.hash.slice(1)));
-    } catch (e) { roh = null; }
-    if (!roh) {
-      try { roh = JSON.parse(localStorage.getItem(SPEICHER) || localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { roh = null; }
-    }
-    Z = pruefeZustand(roh);
+    const alt = FF.adresse.alterLink();
+    if (alt) { Z = pruefeZustand(alt); return; }
+    let gemerkt = null;
+    try { gemerkt = JSON.parse(localStorage.getItem(SPEICHER) || localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { gemerkt = null; }
+    Z = ausAdresse(FF.adresse.lies(FF.adresse.aktuelle()), pruefeZustand(gemerkt));
+  }
+  const adresse = (z) => FF.adresse.aus(z, STANDARD(), (id) => standardSicht(P.datensaetze.find((d) => d.id === id)));
+  /* Ein Link zeigt überall dasselbe: Was er nicht nennt, hat den Standardwert. Nur persönliche Einstellungen (Design, Zoom,
+     Details, Legende) bleiben. Beim Neuladen der eigenen Ansicht gilt der gemerkte Zustand samt der anderen Bereiche. */
+  function ausAdresse(a, gemerkt) {
+    if (!a) return gemerkt;
+    if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache }); // nur „/de“ bzw. „/en“
+    const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
+    return adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
   }
   /* Gespeicherten Zustand mit Standardwerten zusammenführen und gegen die Daten prüfen */
   function pruefeZustand(roh) {
     const s = STANDARD();
     if (!roh || typeof roh !== "object") return s;
     const z = Object.assign(s, roh);
+    delete z.genau;
     z.kette = Object.assign(STANDARD().kette, roh.kette || {});
     if (!LAENDER.some((l) => l[0] === z.land)) z.land = "AT";
     if (!BEREICHE.some((b) => b[0] === z.bereich)) z.bereich = "staat";
@@ -109,7 +116,7 @@
     speicherTimer = setTimeout(() => {
       const text = JSON.stringify(Z);
       try { localStorage.setItem(SPEICHER, text); } catch (e) { /* privat oder voll */ }
-      try { history.replaceState(null, "", "#" + encodeURIComponent(text)); } catch (e) { /* file:// in manchen Browsern */ }
+      try { history.replaceState(null, "", FF.adresse.voll(adresse(Z))); } catch (e) { /* file:// in manchen Browsern */ }
     }, 150);
   }
 
@@ -800,9 +807,12 @@
     ziel.replaceChildren();
     const texte = new Set();
     for (const g of graphen) for (const x of (g && g.hinweise) || []) texte.add((graphen.length > 1 ? g.ds.land + ": " : "") + x);
+    // Tabellen mit abweichendem Datenstand: Hinweis, sobald das betroffene Jahr gezeigt oder verglichen wird
+    for (const g of graphen) for (const p of (g && g.paare) || []) for (const j of new Set([Z.jahr, Z.vgl])) if (p.jahrHinweis && p.jahrHinweis[j]) texte.add(`${g.ds.land} ${p.jahrHinweis[j]}`);
     for (const ds of aktiveDs()) {
       // Hinweis nur bei vorläufigen oder geschätzten Werten (ds.jahrFest: sprachunabhängig, siehe sprache.js)
-      if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr]) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
+      const genannt = graphen.some((g) => g && g.ds === ds && (g.paare || []).some((p) => p.jahrHinweis && p.jahrHinweis[Z.jahr]));
+      if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr] && !genannt) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
     }
     if (Z.land === "AT-DE" && Z.ansicht === "fluss") {
       if (!Z.gleicherMassstab) texte.add(t("Jedes Land hat einen eigenen Maßstab: gleiche Höhe heißt nicht gleicher Wert. Für den Vergleich unter „Ebenen“ den gleichen Maßstab einschalten."));
@@ -827,6 +837,7 @@
     const info = [];
     for (const b of bloecke) b.daten.herkunft.forEach((hk, ji) => { if (hk) info.push(t("{land} {jahr}: Werte aus „{name}“", { land: b.land, jahr: J[ji], name: hk })); });
     for (const b of bloecke) b.daten.summe.forEach((s, ji) => { if (s == null) info.push(t("{land} {jahr}: keine Daten", { land: b.land, jahr: J[ji] })); });
+    for (const b of bloecke) for (const x of b.daten.vermerke) info.push(`${b.land} ${x}`);
     $("zeit-info").textContent = info.join(" · ");
     const opt = { tooltip, einheit: Z.einheit, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
     FF.vergleich.struktur($("z-struktur"), bloecke, opt);
@@ -986,7 +997,7 @@
       const q = norm(inp.value.trim());
       box.replaceChildren();
       if (q.length < 2) { zu(); return; }
-      const teile = q.split(/\s+/);
+      const teile = q.split(/\s+/), ds = aktiveDs()[0];
       treffer = suchKandidaten().filter((x) => teile.every((w) => x.n.includes(w)))
         .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.length - b.name.length).slice(0, 12);
       if (!treffer.length) { const li = h("li", "suche-leer", t("Keine Position gefunden"), box); li.setAttribute("role", "option"); li.setAttribute("aria-disabled", "true"); }
@@ -994,7 +1005,10 @@
         const li = h("li", null, null, box);
         li.id = "su-" + i;
         li.setAttribute("role", "option");
-        h("span", "su-n", x.name, li);
+        const n = h("span", "su-n", null, li);
+        const sy = FF.symbol(ds, x.d, x.id);
+        if (sy) n.appendChild(FF.icon(sy));
+        n.appendChild(document.createTextNode(x.name));
         h("span", "su-p", x.stufe + (x.pfad ? " · " + x.pfad : ""), li);
         li.addEventListener("pointerdown", (ev) => ev.preventDefault());
         li.addEventListener("click", () => waehle(x));
@@ -1200,7 +1214,7 @@
     });
     $("b-teilen").addEventListener("click", async () => {
       speichere();
-      const url = location.href.split("#")[0] + "#" + encodeURIComponent(JSON.stringify(Z));
+      const url = FF.adresse.voll(adresse(Z));
       let ok = false;
       try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
       const b = $("b-teilen");
@@ -1259,10 +1273,11 @@
       ro.observe($("diagramme"));
     }
     window.addEventListener("hashchange", () => {
-      let roh = null;
-      try { roh = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; /* ungültiger Hash */ }
-      if (JSON.stringify(roh) === JSON.stringify(Z)) return;
-      Z = pruefeZustand(roh);
+      const alt = FF.adresse.alterLink(), a = alt ? null : FF.adresse.lies(location.hash.slice(1));
+      if (!alt && !a) return; // anderer Anker
+      const neu = alt ? pruefeZustand(alt) : ausAdresse(a, Z);
+      if (adresse(neu) === adresse(Z)) return;
+      Z = neu;
       auswahl.clear();
       detail = null;
       alles(false);

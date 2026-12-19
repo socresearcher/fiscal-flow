@@ -29,10 +29,11 @@ import json
 import re
 import sys
 from collections import defaultdict
-from datetime import date
 from pathlib import Path
 
 import openpyxl
+
+DATENSTAND = "2026-12-19"   # letzter Abruf einer Quelldatei; bei neuen Quelldateien anpassen (kein Baudatum, damit das Ergebnis gleich bleiben)
 
 HIER = Path(__file__).resolve().parent
 PROJEKT = HIER.parent
@@ -125,14 +126,18 @@ QUELLEN = {
                      url="https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html",
                      stand="Datenstand Mai 2026; 2024 vorläufig, 2025 geschätzt", datei="Original/DE/*-im-jahr-2024.csv, *-im-jahr-2025.csv",
                      hinweis="Datengrundlage u. a. des Statistischen Bundesamts; Kreuztabellen nur für 2024 und 2025."),
-    "BMAS_III4": dict(titel="BMAS: Sozialbudget 2025, Tabelle III-4 Leistungen nach Arten und Funktionen (nur 2025)",
+    "BMAS_III_2023": dict(titel="BMAS: Sozialbudget 2024, Tabellen III-1 bis III-5 (2023)",
+                          url="https://www.govdata.de/suche/daten/sozialbudget-2024",
+                          stand="Datenstand Mai 2025; 2023 vorläufig, abgerufen 19.12.2026", datei="Original/DE/*-2023-stand-5-2025.csv, *-2023-stand-5-25.csv",
+                          hinweis="Ältere Fassung als die Summen für 2023 im Sozialbudget 2025 (Tabelle I-2)."),
+    "BMAS_III4": dict(titel="BMAS: Sozialbudget 2025, Tabelle III-4 Leistungen nach Arten und Funktionen (2024 und 2025)",
                       url="https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html",
-                      stand="Datenstand Mai 2026; 2025 geschätzt", datei="Original/DE/leistungen-nach-arten-und-funktionen-im-jahr-2025.csv"),
+                      stand="Datenstand Mai 2026; 2024 vorläufig, 2025 geschätzt", datei="Original/DE/leistungen-nach-arten-und-funktionen-im-jahr-2024.csv, …-2025.csv"),
     "BMAS_I2": dict(titel="BMAS: Sozialbudget 2025, Tabelle I-2 Leistungen und Finanzierung 1992–2025",
                     url="https://www.bmas.de/DE/Service/Publikationen/Broschueren/a230-26-sozialbudget-2025.html",
                     stand="Datenstand Mai 2026; 2024 vorläufig, 2025 geschätzt",
                     datei="Original/DE/sozialbudget-insgesamt-leistungen-finanzierung-1992-2025.csv",
-                    hinweis="Randsummen nach Arten, Quellen und Funktionen; einzige Quelle mit 2023 (ohne Kreuztabellen)."),
+                    hinweis="Randsummen nach Arten, Quellen und Funktionen; maßgeblich für die Summen aller Jahre."),
     "EU_NAMA": dict(titel="Eurostat: GDP and main components (nama_10_gdp), laufende Preise, Mio. €",
                     url="https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=de",
                     stand="Aktualisierung 18.12.2026, abgerufen 18.12.2026", datei="Original/Staat/EU/nama_10_gdp_komponenten_AT_DE.json",
@@ -191,12 +196,14 @@ class Baum:
         return out
 
 
-def fakt(id_, dims, quellen, zeilen, hinweis=None):
+def fakt(id_, dims, quellen, zeilen, hinweis=None, jahr_hinweis=None):
     z = [list(k) + [vek(w)] for k, w in zeilen.items() if any(w.get(j) for j in JAHRE)]
     jahre = [j for j in JAHRE if any(w.get(j) is not None for w in zeilen.values())]
     f = dict(id=id_, dims=dims, quellen=quellen, jahre=jahre, zeilen=z)
     if hinweis:
         f["hinweis"] = hinweis
+    if jahr_hinweis:
+        f["jahrHinweis"] = jahr_hinweis
     return f
 
 
@@ -792,6 +799,24 @@ DE_FUNK = {"Krankheit": "krankheit", "Invalidität": "invaliditaet", "Alter": "a
            "Verwaltungsausgaben": "verwaltung", "Sonstige Ausgaben": "sonstige"}
 
 
+# Kreuztabellen 2023: Dateinamen aus dem Sozialbudget 2024 (III-1 heißt dort irreführend „…arten-und-funktionen…“)
+DE_KREUZ = {
+    "III-1": ("leistungen-und-finanzierung-nach-arten-und-institutionen-im-jahr-{j}", "leistungen-und-finanzierung-nach-arten-und-funktionen-2023-stand-5-25"),
+    "III-2": ("leistungen-nach-funktionen-und-institutionen-im-jahr-{j}", "leistungen-nach-funktionen-und-institutionen-im-jahr-2023-stand-5-2025"),
+    "III-3": ("finanzierung-nach-quellen-und-institutionen-im-jahr-{j}", "finanzierung-nach-quellen-und-institutionen-im-jahr-2023-stand-5-2025"),
+    "III-4": ("leistungen-nach-arten-und-funktionen-im-jahr-{j}", "leistungen-nach-arten-und-funktionen-im-jahr-2023-stand-5-2025"),
+    "III-5": ("finanzierung-nach-arten-und-quellen-im-jahr-{j}", "finanzierung-nach-arten-und-quellen-im-jahr-2023-stand-5-2025"),
+}
+
+
+def de_kreuz(deg, tabelle, j):
+    """Kreuztabelle eines Jahres; prüft Tabellennummer und Jahr im Dateikopf."""
+    z = de_csv(deg, DE_KREUZ[tabelle][1] if j == "2023" else DE_KREUZ[tabelle][0].format(j=j))
+    if z[2][0].strip() != f"Tabelle {tabelle}" or z[3][1].strip().rstrip("ps") != j:
+        raise SystemExit(f"Falsche Datei für {tabelle} {j}: {z[2][0]} {z[3][1]}")
+    return z
+
+
 def sozial_de(deg):
     ds = "DE-sozial"
     tol = 3.5
@@ -828,7 +853,7 @@ def sozial_de(deg):
     g = Baum()
     g.add("SB", "Sozialbudget insgesamt")
 
-    F = {k: defaultdict(lambda: defaultdict(float)) for k in ("qa", "ai", "qi", "if", "il", "lf", "qg", "ag", "gf", "gl")}
+    F = {k: defaultdict(lambda: defaultdict(float)) for k in ("qa", "ai", "qi", "if", "il", "lf", "lg", "qg", "ag", "gf", "gl")}
     summen = {}
     # I-2: Randsummen 2023–2025
     i2 = de_csv(deg, "sozialbudget-insgesamt-leistungen-finanzierung-1992-2025")
@@ -875,9 +900,21 @@ def sozial_de(deg):
         pruefe(ds, f"{j}: I-2 Funktionen + Verwaltung + Sonstige = Leistungen insgesamt", lei, sum(F["gf"][k][j] for k in F["gf"]), tol)
         pruefe(ds, f"{j}: I-2 Leistungsarten = Leistungen insgesamt", lei, sum(F["gl"][k][j] for k in F["gl"]), tol)
         pruefe(ds, f"{j}: I-2 Finanzierungssaldo = Finanzierung − Leistungen", saldo, fin - lei, tol)
-    # Kreuztabellen 2024, 2025
-    for j in ("2024", "2025"):
-        r5 = de_csv(deg, f"finanzierung-nach-arten-und-quellen-im-jahr-{j}")
+    # Kreuztabellen. 2023 stammt aus dem Sozialbudget 2024 (Stand Mai 2025) und ist älter als Tabelle I-2: Geprüft wird es gegen
+    # die Summen derselben Fassung (III-1, Zeile 0); der Abstand zu I-2 steht als Hinweis im Prüfprotokoll. Beide Fassungen
+    # werden nie innerhalb einer Ansicht gemischt.
+    for j in JAHRE:
+        r1 = de_kreuz(deg, "III-1", j)
+        t1 = {row[0].strip(): [zahl(x) for x in row[2:17]] for row in r1 if row and row[0].strip().isdigit()}
+        bez = "III-1" if j == "2023" else "I-2"
+        ref = dict(einnahmen=t1["0"][7], ausgaben=t1["0"][0]) if j == "2023" else summen[j]
+        if j == "2023":
+            for k, nm in (("einnahmen", "Finanzierung"), ("ausgaben", "Leistungen")):
+                alt, neu = ref[k], summen[j][k]
+                if abs(alt / neu - 1) > 0.01:
+                    raise SystemExit(f"{nm} 2023: Fassungen weichen um mehr als 1 % ab")
+                PRUEF.append([ds, f"{j}: Hinweis – {nm} insgesamt: Kreuztabellen (Stand Mai 2025) gegenüber I-2 (Stand Mai 2026)", f"{neu:.3f}", f"{alt:.3f}", f"{alt - neu:.3f}", "Hinweis"])
+        r5 = de_kreuz(deg, "III-5", j)
         arten5 = ["versicherte|arbeitnehmer", "versicherte|selbstaendige", "versicherte|eigen", "versicherte|uebrige", "ag_tats", "ag_unterst", "steuer", "sonstige"]
         for row in r5:
             if row and row[0].strip() in DE_SEKTOR:
@@ -885,10 +922,8 @@ def sozial_de(deg):
                 pruefe(ds, f"{j}: III-5 {row[0].strip()}: Summe der Arten = Insgesamt", v[0], sum(v[1:]), tol)
                 for aid, x in zip(arten5, v[1:]):
                     F["qa"][(DE_SEKTOR[row[0].strip()], aid)][j] = x
-        pruefe(ds, f"{j}: III-5 Summe = I-2 Finanzierung", summen[j]["einnahmen"], sum(F["qa"][k][j] for k in F["qa"]), tol)
+        pruefe(ds, f"{j}: III-5 Summe = {bez} Finanzierung", ref["einnahmen"], sum(F["qa"][k][j] for k in F["qa"]), tol)
         # III-1
-        r1 = de_csv(deg, f"leistungen-und-finanzierung-nach-arten-und-institutionen-im-jahr-{j}")
-        t1 = {row[0].strip(): [zahl(x) for x in row[2:17]] for row in r1 if row and row[0].strip().isdigit()}
         # Spalten: 0 L insg, 1 Eink, 2 Sach, 3 Beitr. d. Staates (L), 4 Verw, 5 Sonst, 6 Verr (L), 7 F insg, 8 Versicherte, 9 AG tats,
         #          10 AG unterst, 11 Beitr. d. Staates (F), 12 Zuschüsse, 13 Sonstige, 14 Verr (F)
         inst = [n for n in t1 if len(n) == 2]
@@ -904,14 +939,15 @@ def sozial_de(deg):
         ext_l = sum(F["il"][k][j] for k in F["il"] if not k[1].startswith("intern"))
         pruefe(ds, f"{j}: III-1 Finanzierung ohne interne Zahlungen = Insgesamt", t1["0"][7], ext_f, tol)
         pruefe(ds, f"{j}: III-1 Leistungen ohne interne Zahlungen = Insgesamt", t1["0"][0], ext_l, tol)
-        pruefe(ds, f"{j}: III-1 Leistungen insgesamt = I-2", summen[j]["ausgaben"], t1["0"][0], tol)
+        if j != "2023":
+            pruefe(ds, f"{j}: III-1 Leistungen insgesamt = I-2", summen[j]["ausgaben"], t1["0"][0], tol)
         for aid in ("ag_tats", "ag_unterst", "steuer", "sonstige"):
             pruefe(ds, f"{j}: Art {aid}: III-1 (Institutionen) = III-5 (Quellen)", sum(F["qa"][k][j] for k in F["qa"] if k[1] == aid),
                    sum(F["ai"][k][j] for k in F["ai"] if k[0] == aid), tol)
         pruefe(ds, f"{j}: Beiträge der Versicherten: III-1 = III-5", sum(F["qa"][k][j] for k in F["qa"] if k[1].startswith("versicherte")),
                sum(F["ai"][k][j] for k in F["ai"] if k[0] == "versicherte"), tol)
         # III-3 auf Gruppenebene (konsolidiert)
-        r3t = de_csv(deg, f"finanzierung-nach-quellen-und-institutionen-im-jahr-{j}")
+        r3t = de_kreuz(deg, "III-3", j)
         kopf3 = next(r for r in r3t if len(r) > 3 and r[2].strip() == "Insgesamt")
         for row in r3t:
             if row and row[0].strip() in "123456" and len(row[0].strip()) == 1:
@@ -919,9 +955,9 @@ def sozial_de(deg):
                     F["qi"][(DE_SEKTOR[lab.strip()], "T" + row[0].strip())][j] = zahl(row[k])
                 ist = sum(t1[n][k] for n in inst if n[0] == row[0].strip() for k in (8, 9, 10, 12, 13))
                 pruefe(ds, f"{j}: III-3 Gruppe {row[0].strip()} = III-1 ohne interne Zahlungen", zahl(row[2]), ist, tol)
-        pruefe(ds, f"{j}: III-3 Summe der Gruppen = Finanzierung insgesamt", summen[j]["einnahmen"], sum(F["qi"][k][j] for k in F["qi"]), tol)
+        pruefe(ds, f"{j}: III-3 Summe der Gruppen = Finanzierung insgesamt", ref["einnahmen"], sum(F["qi"][k][j] for k in F["qi"]), tol)
         # III-2: Funktionen; Gruppe 1 und 2 auf Gruppenebene (konsolidiert), übrige Institutionen einzeln
-        r2 = de_csv(deg, f"leistungen-nach-funktionen-und-institutionen-im-jahr-{j}")
+        r2 = de_kreuz(deg, "III-2", j)
         k2 = r2[6]
         fn = [c.strip() for c in k2[2:]]
         idx = {f: i for i, f in enumerate(fn)}
@@ -948,26 +984,27 @@ def sozial_de(deg):
                sum(F["il"][k][j] for k in F["il"] if k[0][1] == "1" and not k[1].startswith("intern")), tol)
         for gg in "3456":
             pruefe(ds, f"{j}: III-2 Gruppe {gg} = Summe ihrer Institutionen", t2[gg][0], sum(t2[n][0] for n in inst if n[0] == gg), tol)
-    # III-4 (nur 2025)
-    r4 = de_csv(deg, "leistungen-nach-arten-und-funktionen-im-jahr-2025")
-    for row in r4:
-        lab = row[0].strip() if row else ""
-        if lab in DE_FUNK:
-            for lid, k in (("einkommen", 2), ("sach", 3), ("verwaltung", 4), ("sonstige", 5)):
-                F["lf"][(lid, DE_FUNK[lab])]["2025"] = zahl(row[k])
-        if lab == "insgesamt":
-            pruefe(ds, "2025: III-4 Summe = I-2 Leistungen", summen["2025"]["ausgaben"], zahl(row[1]), tol)
-    pruefe(ds, "2025: III-4 Zellen = Leistungen insgesamt", summen["2025"]["ausgaben"], sum(F["lf"][k]["2025"] for k in F["lf"]), tol)
+        # III-4; „lg“ sind die Zeilensummen derselben Tabelle (für 2023, damit die Ansicht nur eine Fassung enthält)
+        for row in de_kreuz(deg, "III-4", j):
+            lab = row[0].strip() if row else ""
+            if lab in DE_FUNK:
+                for lid, k in (("einkommen", 2), ("sach", 3), ("verwaltung", 4), ("sonstige", 5)):
+                    F["lf"][(lid, DE_FUNK[lab])][j] = zahl(row[k])
+                    F["lg"][("SB", lid)][j] += zahl(row[k])
+            if lab == "insgesamt":
+                pruefe(ds, f"{j}: III-4 Summe = {bez} Leistungen", ref["ausgaben"], zahl(row[1]), tol)
+        pruefe(ds, f"{j}: III-4 Zellen = Leistungen insgesamt", ref["ausgaben"], sum(F["lf"][k][j] for k in F["lf"]), tol)
     # BIP (I-1)
     bip = {}
     for row in de_csv(deg, "sozialleistungen-insgesamt-1960-2025"):
         j = row[0].strip().rstrip("ps").strip() if row else ""
         if j in JAHRE:
             bip[j] = zahl(row[4]) * 1000
-    T_ = lambda k: [k]  # noqa: E731
+    K = ["BMAS_III", "BMAS_III_2023"]
+    alt = {"2023": "2023: ältere Fassung der Kreuztabellen (Sozialbudget 2024, Stand Mai 2025). Die Leistungen liegen dort 0,3 % und die Finanzierung 0,4 % unter den aktuellen Summen; Veränderungen gegenüber 2023 enthalten diese Revision."}
     return dict(
         id=ds, land="DE", bereich="sozial", titel="Sozialbudget (BMAS)", einheit="Mio. €",
-        jahrStatus={"2023": "nur Randsummen", "2024": "vorläufig", "2025": "geschätzt"},
+        jahrStatus={"2023": "Kreuztabellen vorläufig, Stand Mai 2025", "2024": "vorläufig", "2025": "geschätzt"},
         dims={
             "sektor": dict(name="Quellen (wer zahlt)", kurz="Quelle", seite="links", knoten=sektor_baum("DE").knoten, offen=["oeffentlich", "privat"]),
             "art": dict(name="Finanzierungsarten", kurz="Art", seite="links", knoten=ba.knoten),
@@ -977,13 +1014,15 @@ def sozial_de(deg):
             "leistungsart": dict(name="Leistungsarten", kurz="Leistungsart", seite="rechts", knoten=bl.knoten),
         },
         fakten=[
-            fakt("qa", ["sektor", "art"], ["BMAS_III"], F["qa"], "Tabelle III-5"),
-            fakt("ai", ["art", "traeger"], ["BMAS_III"], F["ai"], "Tabelle III-1 (Finanzierungsseite); Beiträge der Versicherten dort nicht unterteilt."),
-            fakt("qi", ["sektor", "traeger"], ["BMAS_III"], F["qi"], "Tabelle III-3, nur Gruppenebene (auf Institutionsebene nicht konsolidiert)."),
-            fakt("if", ["traeger", "funktion"], ["BMAS_III"], F["if"],
-                 "Tabelle III-2. Sozialversicherung und Sondersysteme nur als Gruppe konsolidiert; Beiträge von Bürgergeld, Sozialhilfe und Sondersystemen an die Sozialversicherung herausgerechnet (Aufteilung von rund 0,1 Mrd. € zwischen Sondersystemen und Sozialhilfe ist eine von mehreren möglichen)."),
-            fakt("il", ["traeger", "leistungsart"], ["BMAS_III"], F["il"], "Tabelle III-1 (Leistungsseite)."),
-            fakt("lf", ["leistungsart", "funktion"], ["BMAS_III4"], F["lf"], "Tabelle III-4, nur 2025."),
+            fakt("qa", ["sektor", "art"], K, F["qa"], "Tabelle III-5", alt),
+            fakt("ai", ["art", "traeger"], K, F["ai"], "Tabelle III-1 (Finanzierungsseite); Beiträge der Versicherten dort nicht unterteilt.", alt),
+            fakt("qi", ["sektor", "traeger"], K, F["qi"], "Tabelle III-3, nur Gruppenebene (auf Institutionsebene nicht konsolidiert).", alt),
+            fakt("if", ["traeger", "funktion"], K, F["if"],
+                 "Tabelle III-2. Sozialversicherung und Sondersysteme nur als Gruppe konsolidiert; Beiträge von Bürgergeld, Sozialhilfe und Sondersystemen an die Sozialversicherung herausgerechnet (Aufteilung von rund 0,1 Mrd. € zwischen Sondersystemen und Sozialhilfe ist eine von mehreren möglichen).", alt),
+            fakt("il", ["traeger", "leistungsart"], K, F["il"], "Tabelle III-1 (Leistungsseite).", alt),
+            fakt("lf", ["leistungsart", "funktion"], ["BMAS_III4", "BMAS_III_2023"], F["lf"], "Tabelle III-4", alt),
+            # nur für die Kette „arten_funktionen“ im Jahr 2023 (siehe „vorrang“); sonst gilt Tabelle I-2
+            dict(fakt("lg", ["gesamt", "leistungsart"], ["BMAS_III_2023"], F["lg"], "Tabelle III-4, Summen je Leistungsart", alt), jahre=["2023"], nurVorrang=True),
             fakt("qg", ["sektor", "gesamt"], ["BMAS_I2"], F["qg"], "Tabelle I-2"),
             fakt("ag", ["art", "gesamt"], ["BMAS_I2"], F["ag"], "Tabelle I-2"),
             fakt("gf", ["gesamt", "funktion"], ["BMAS_I2"], F["gf"], "Tabelle I-2"),
@@ -996,16 +1035,16 @@ def sozial_de(deg):
             dict(id="leistungsarten", name="Finanzierungsarten → Sozialbudget → Leistungsarten", dims=["art", "gesamt", "leistungsart"], bilanz="gesamt"),
             dict(id="institutionen", name="Arten → Institutionen → Leistungsarten", dims=["art", "traeger", "leistungsart"], bilanz="traeger"),
             dict(id="quellen_institutionen", name="Quellen → Institutionen → Funktionen", dims=["sektor", "traeger", "funktion"], bilanz="traeger"),
-            dict(id="arten_funktionen", name="Sozialbudget → Leistungsarten → Funktionen (nur 2025)", dims=["gesamt", "leistungsart", "funktion"]),
+            dict(id="arten_funktionen", name="Sozialbudget → Leistungsarten → Funktionen", dims=["gesamt", "leistungsart", "funktion"], vorrang=["lg"]),
         ],
         bilanzNamen=dict(zu="Fehlbetrag (Leistungen über der Finanzierung)", ab="Überschuss (Finanzierung über den Leistungen)",
                          hinweis="Rechnerischer Saldo des gezeigten Knotens. Insgesamt entspricht er dem amtlichen Finanzierungssaldo (Tabelle I-2); Überschüsse entstehen vor allem bei kapitalgedeckten Systemen."),
         summen={j: {k: r3(v) for k, v in s.items()} for j, s in summen.items()},
         summenNamen=dict(einnahmen="Finanzierung insgesamt (I-2)", ausgaben="Leistungen insgesamt (I-2)", saldo="Finanzierungssaldo (I-2)"),
         bip=dict(werte={j: r3(bip[j]) for j in JAHRE}, quelle="BMAS_I1"),
-        quellenListe=["BMAS_III", "BMAS_III4", "BMAS_I2", "BMAS_I1"],
+        quellenListe=["BMAS_III", "BMAS_III4", "BMAS_III_2023", "BMAS_I2", "BMAS_I1"],
         hinweise=[
-            "2023 enthält das Sozialbudget 2025 nur Randsummen (Quellen, Arten, Funktionen, Leistungsarten). Ketten über Institutionen gibt es deshalb nur für 2024 und 2025.",
+            "Die Kreuztabellen für 2023 stammen aus dem Sozialbudget 2024 (Stand Mai 2025). Sie summieren sich auf 1.262,2 Mrd. € Leistungen und 1.317,4 Mrd. € Finanzierung; die aktuellen Summen (Sozialbudget 2025, Stand Mai 2026) sind 1.265,5 und 1.323,3 Mrd. €. Beide Fassungen werden innerhalb einer Ansicht nicht gemischt.",
             "2024 vorläufig, 2025 geschätzt (Datenstand Mai 2026).",
             "Die Funktionsaufteilung der Sozialversicherung und der Sondersysteme liegt nur je Gruppe konsolidiert vor; ihre Zweige lassen sich nur auf der Finanzierungs- und Leistungsartenseite aufklappen.",
             "Quellen: „Öffentliche Haushalte“ und „Private“ sind eine Gliederungsebene der App, keine amtliche Kategorie.",
@@ -1246,7 +1285,7 @@ def en(de, englisch):
 # Felder mit Anzeigetext – dieselbe Liste steht in app/js/sprache.js (FF.sprache.felder)
 TEXTFELDER = {"name", "kurz", "hinweis", "system", "pruefung", "titel", "stand", "einheit", "text", "kennung"}
 LISTENFELDER = {"hinweise", "grundsaetze", "gruende"}
-KARTENFELDER = {"jahrStatus", "summenNamen", "bilanzNamen", "legende"}
+KARTENFELDER = {"jahrStatus", "jahrHinweis", "summenNamen", "bilanzNamen", "legende"}
 
 
 def anzeigetexte(o, out):
@@ -1316,7 +1355,7 @@ def main():
         raise SystemExit(f"Ordner der Quelldateien nicht gefunden: {deg}")
     QWURZEL[0] = deg
     sys.stdout.reconfigure(encoding="utf-8")
-    # Vollständigkeit vorab prüfen: Die Dateien des BMAS liegen dem Repository nicht bei (siehe DATA.md)
+    # Vollständigkeit der Quelldateien vorab prüfen
     liste = HIER / "quelldateien.csv"
     if liste.exists():
         fehlt = [x for x in liste.read_text(encoding="utf-8").splitlines() if x and not x.startswith("#") and not (deg / x).exists()]
@@ -1369,7 +1408,7 @@ def main():
         raise SystemExit(1)
     quellen = {k: {a: b for a, b in q.items() if a != "datei"} for k, q in QUELLEN.items()}
     paket = dict(
-        version="1.0.0", erstellt=date.today().isoformat(), jahre=JAHRE, quellen=quellen, datensaetze=ds,
+        version="1.1.0", erstellt=DATENSTAND, jahre=JAHRE, quellen=quellen, datensaetze=ds,
         ueberleitungen=ueb, begriffe=begriffe,
         pruefungen=dict(anzahl=len(PRUEF), abweichungen=0, liste=PRUEF),
         grundsaetze=[

@@ -1,10 +1,6 @@
 # Local path to the source files (see DATA.md)
 daten/quellen.pfad
 
-# Files of the German Federal Ministry of Labour (BMAS): no open licence stated,
-# therefore not redistributed here. Download instructions: DATA.md
-daten/quellen/Original/DE/
-
 # Python
 __pycache__/
 *.py[cod]

@@ -203,6 +203,9 @@ body.ohne-details .panel { display: none; }
 .suche-liste li { display: flex; flex-direction: column; justify-content: center; min-height: 40px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
 .suche-liste li[aria-selected="true"], .suche-liste li:hover { background: var(--accent-ton); }
 .suche-liste .su-n { font-size: .85rem; }
+.su-n .ic { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; color: var(--text-2); }
+.leg .ic { width: 14px; height: 14px; color: var(--text-2); }
+.panel-titel .ic { width: 20px; height: 20px; margin-right: 7px; vertical-align: -3px; color: var(--text-2); }
 .suche-liste .su-p { font-size: .8rem; color: var(--text-2); }
 .suche-liste .suche-leer { color: var(--text-2); cursor: default; font-size: .85rem; }
 .ebenen { background: var(--surface-2); border-radius: var(--rund); padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px 32px; }
@@ -275,15 +278,19 @@ body.ohne-details .panel { display: none; }
 .aufknoepfe.verdeckt { opacity: 0; }
 .sankey .geist { fill: none; stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 2; opacity: .7; pointer-events: none; }
 .sankey .lab { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.sankey .lab-sym { pointer-events: none; }
+.sankey .lab-sym path { fill: none; stroke: var(--text-2); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.sankey .lab-sym .hof { stroke: var(--surface); stroke-width: 7; }
 .sankey .lab-eng { font-size: 10.5px; }
 .sankey .lab-n { font-weight: 500; }
 .sankey .lab-w { fill: var(--text); font-variant-numeric: tabular-nums; }
 .sankey .lab-d { fill: var(--text); font-size: 11px; }
 .sankey .lab-aus { display: none; }
 .sankey .lab-aus.an { display: inline; }
-.sankey.hat-hover .lab { opacity: .35; }
-.sankey.hat-hover .lab.an2 { opacity: .9; }
+.sankey.hat-hover .lab, .sankey.hat-hover .lab-sym { opacity: .35; }
+.sankey.hat-hover .lab.an2, .sankey.hat-hover .lab-sym.an2 { opacity: .9; }
 .sankey.hat-hover .lab.an { opacity: 1; font-weight: 600; }
+.sankey.hat-hover .lab-sym.an { opacity: 1; }
 .beschriftung.verdeckt { opacity: 0; }
 .beschriftung { transition: opacity .2s; }
 @media (prefers-reduced-motion: reduce) {
@@ -482,6 +489,8 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 .tt-z { color: var(--text-2); }
 .tt-h { color: var(--text-2); font-style: italic; margin-top: 2px; }
 
+.quellcode { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.quellcode .ic { width: 16px; height: 16px; }
 .fuss { max-width: 1680px; margin: 0 auto; padding: 8px 20px 24px; color: var(--text-2); font-size: .8rem; }
 
 /* ───── Responsiv ───── */

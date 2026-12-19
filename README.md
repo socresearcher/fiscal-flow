@@ -18,12 +18,14 @@ explains step by step how their totals relate to each other.
 
 ## Use
 
-Open `app/index.html` in a browser. No installation, no server, no internet connection needed.
+Online: <https://fiscal-flow.hobersdorfer.workers.dev>
+
+Offline: open `app/index.html` in a browser. No installation, no server, no internet connection needed.
 
 - Click an item for its meaning, values, calculation and sources.
 - Use the circle next to an item to expand or collapse it.
 - Compare both countries, two years, or values in billion euros, % of the total and % of GDP.
-- Copy a link to the current view, or switch to a table.
+- Copy a short link to the current view, such as `/en/economy?country=de`, or switch to a table.
 - The interface is available in English and German, with a light and a dark theme.
 
 ## Structure
@@ -31,14 +33,16 @@ Open `app/index.html` in a browser. No installation, no server, no internet conn
 ```
 app/                 the complete app: static files, no libraries, no build step
 daten/               build script, explanations, translations and cross-checks of the data package
-daten/quellen/       source files, as far as their licence allows redistribution
+daten/quellen/       source files of the statistical offices
 tools/               check of the two languages
 wrangler.jsonc       optional: hosting on Cloudflare Workers Static Assets
 ```
 
 File names, code comments and the source language of the texts are German.
 
-`app/` can be served by any static web server. The security headers are in `app/_headers` (Cloudflare format).
+`app/` can be served by any static web server. The security headers are in `app/_headers` and the
+short addresses in `app/_redirects` (both Cloudflare format). Without these rules, for example in a subfolder, the app
+keeps its address after `#`.
 
 ## Limits
 

@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-19
+
+### Added
+
+- Germany, social protection 2023: receipts and benefits by scheme and all cross tables, from the Sozialbudget 2024
+  (as of May 2025). The app states this older data status wherever it applies
+- Germany, social protection 2024: type of benefit by function
+- Symbols for the items in diagrams, legends, search and details
+- Links to the source code, the issue tracker and the author page
+- Source files of the BMAS (data licence dl-de/by-2-0); the data package can be rebuilt from the repository alone
+
+### Changed
+
+- Short addresses such as `/en/economy` or `/de/staat`; only settings that differ from the default are added. Older links still work
+- Attribution in the app completed with links to the datasets and the licence
+
 ## [1.0.0] - 2026-12-19
 
 First public version.

@@ -3,6 +3,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fiscal-flow",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false, // only the live version is reachable, no extra address per version
   "assets": {
     "directory": "./app",
     "not_found_handling": "404-page"

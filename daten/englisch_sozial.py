@@ -435,7 +435,7 @@ SOZIAL = {
         "Rerouted social contributions to scheme 08: statutory health insurance – social benefits of the states",
     # ── Deutschland: Sozialbudget
     "Sozialbudget (BMAS)": "Social budget (BMAS)",
-    "nur Randsummen": "marginal totals only",
+    "Kreuztabellen vorläufig, Stand Mai 2025": "cross tables provisional, as of May 2025",
     "Finanzierung insgesamt (I-2)": "Total financing (I-2)",
     "Leistungen insgesamt (I-2)": "Total benefits (I-2)",
     "Finanzierungssaldo (I-2)": "Financing balance (I-2)",
@@ -443,8 +443,10 @@ SOZIAL = {
     "Überschuss (Finanzierung über den Leistungen)": "Surplus (financing exceeds benefits)",
     "Rechnerischer Saldo des gezeigten Knotens. Insgesamt entspricht er dem amtlichen Finanzierungssaldo (Tabelle I-2); Überschüsse entstehen vor allem bei kapitalgedeckten Systemen.":
         "Calculated balance of the node shown. Overall it equals the official financing balance (table I-2); surpluses arise mainly in funded schemes.",
-    "2023 enthält das Sozialbudget 2025 nur Randsummen (Quellen, Arten, Funktionen, Leistungsarten). Ketten über Institutionen gibt es deshalb nur für 2024 und 2025.":
-        "For 2023 the social budget 2025 contains marginal totals only (sources, types, functions, types of benefit). Breakdowns via institutions are therefore available for 2024 and 2025 only.",
+    "Die Kreuztabellen für 2023 stammen aus dem Sozialbudget 2024 (Stand Mai 2025). Sie summieren sich auf 1.262,2 Mrd. € Leistungen und 1.317,4 Mrd. € Finanzierung; die aktuellen Summen (Sozialbudget 2025, Stand Mai 2026) sind 1.265,5 und 1.323,3 Mrd. €. Beide Fassungen werden innerhalb einer Ansicht nicht gemischt.":
+        "The cross tables for 2023 come from the social budget 2024 (as of May 2025). They add up to € 1,262.2 bn of benefits and € 1,317.4 bn of financing; the current totals (social budget 2025, as of May 2026) are € 1,265.5 bn and € 1,323.3 bn. The two versions are never mixed within one view.",
+    "2023: ältere Fassung der Kreuztabellen (Sozialbudget 2024, Stand Mai 2025). Die Leistungen liegen dort 0,3 % und die Finanzierung 0,4 % unter den aktuellen Summen; Veränderungen gegenüber 2023 enthalten diese Revision.":
+        "2023: older version of the cross tables (social budget 2024, as of May 2025). Benefits are 0.3% and financing 0.4% below the current totals; changes compared with 2023 include this revision.",
     "2024 vorläufig, 2025 geschätzt (Datenstand Mai 2026).": "2024 provisional, 2025 estimated (data as of May 2026).",
     "Die Funktionsaufteilung der Sozialversicherung und der Sondersysteme liegt nur je Gruppe konsolidiert vor; ihre Zweige lassen sich nur auf der Finanzierungs- und Leistungsartenseite aufklappen.":
         "The breakdown by function of social insurance and special schemes is available only per group, consolidated; their branches can be expanded only on the financing and type-of-benefit side.",
@@ -456,7 +458,8 @@ SOZIAL = {
     "Tabelle III-2. Sozialversicherung und Sondersysteme nur als Gruppe konsolidiert; Beiträge von Bürgergeld, Sozialhilfe und Sondersystemen an die Sozialversicherung herausgerechnet (Aufteilung von rund 0,1 Mrd. € zwischen Sondersystemen und Sozialhilfe ist eine von mehreren möglichen).":
         "Table III-2. Social insurance and special schemes consolidated as a group only; contributions of citizen's income, social assistance and special schemes to social insurance netted out (the split of about € 0.1 bn between special schemes and social assistance is one of several possible ones).",
     "Tabelle III-1 (Leistungsseite).": "Table III-1 (benefit side).",
-    "Tabelle III-4, nur 2025.": "Table III-4, 2025 only.",
+    "Tabelle III-4": "Table III-4",
+    "Tabelle III-4, Summen je Leistungsart": "Table III-4, totals by type of benefit",
     "Tabelle I-2": "Table I-2",
     "Quellen → Sozialbudget → Funktionen": "Sources → social budget → functions",
     "Finanzierungsarten → Sozialbudget → Funktionen": "Types of financing → social budget → functions",
@@ -464,7 +467,7 @@ SOZIAL = {
     "Finanzierungsarten → Sozialbudget → Leistungsarten": "Types of financing → social budget → types of benefit",
     "Arten → Institutionen → Leistungsarten": "Types → institutions → types of benefit",
     "Quellen → Institutionen → Funktionen": "Sources → institutions → functions",
-    "Sozialbudget → Leistungsarten → Funktionen (nur 2025)": "Social budget → types of benefit → functions (2025 only)",
+    "Sozialbudget → Leistungsarten → Funktionen": "Social budget → types of benefit → functions",
     "Quellen (wer zahlt)": "Sources (who pays)",
     "Quelle": "Source",
     "Länder": "States",

@@ -44,8 +44,12 @@
     return ds._v;
   }
 
-  function paarFakt(ds, a, b, jahr) {
-    for (const f of ds.fakten) {
+  /* Tabelle für zwei Stufen. Eine Kette kann Tabellen bevorzugen (kette.vorrang), z. B. damit eine Ansicht nicht zwei
+     Fassungen derselben Statistik mischt; Tabellen mit „nurVorrang“ gelten ausschließlich dort. */
+  function paarFakt(ds, a, b, jahr, kette) {
+    const vorrang = (kette && kette.vorrang) || [];
+    const liste = ds.fakten.filter((f) => vorrang.includes(f.id)).concat(ds.fakten.filter((f) => !f.nurVorrang && !vorrang.includes(f.id)));
+    for (const f of liste) {
       const ia = f.dims.indexOf(a), ib = f.dims.indexOf(b);
       if (ia < 0 || ib < 0) continue;
       if (!f.jahre.includes(jahr)) continue;
@@ -54,7 +58,7 @@
     return null;
   }
 
-  function hatPaar(ds, a, b, jahr) { return !!paarFakt(ds, a, b, jahr); }
+  function hatPaar(ds, a, b, jahr, kette) { return !!paarFakt(ds, a, b, jahr, kette); }
 
   /* Stufen der Kette für ein Jahr: ausgeblendete Stufen weglassen (wenn möglich), fehlende Ränder abschneiden */
   function stufen(ds, kette, jahr, aus) {
@@ -63,15 +67,15 @@
     for (const d of aus || []) {
       const i = st.indexOf(d);
       if (i <= 0 || i >= st.length - 1) continue;
-      if (hatPaar(ds, st[i - 1], st[i + 1], jahr)) st.splice(i, 1);
+      if (hatPaar(ds, st[i - 1], st[i + 1], jahr, kette)) st.splice(i, 1);
       else hinweise.push(FF.t("Stufe „{stufe}“ lässt sich nicht ausblenden: Für die angrenzenden Stufen gibt es keine gemeinsame Tabelle.", { stufe: ds.dims[d].kurz }));
     }
     const weg = [];
-    while (st.length >= 2 && !hatPaar(ds, st[0], st[1], jahr)) weg.push(st.shift());
-    while (st.length >= 2 && !hatPaar(ds, st[st.length - 2], st[st.length - 1], jahr)) weg.push(st.pop());
+    while (st.length >= 2 && !hatPaar(ds, st[0], st[1], jahr, kette)) weg.push(st.shift());
+    while (st.length >= 2 && !hatPaar(ds, st[st.length - 2], st[st.length - 1], jahr, kette)) weg.push(st.pop());
     if (weg.length) hinweise.push(FF.t("{jahr}: {stufen} – keine Daten für dieses Jahr.", { jahr, stufen: weg.map((d) => ds.dims[d].name).join(", ") }));
     for (let i = 0; i + 1 < st.length; i++) {
-      if (!hatPaar(ds, st[i], st[i + 1], jahr)) return { fehler: FF.t("Für {jahr} fehlt die Verbindung {von} → {nach}.", { jahr, von: ds.dims[st[i]].kurz, nach: ds.dims[st[i + 1]].kurz }), hinweise };
+      if (!hatPaar(ds, st[i], st[i + 1], jahr, kette)) return { fehler: FF.t("Für {jahr} fehlt die Verbindung {von} → {nach}.", { jahr, von: ds.dims[st[i]].kurz, nach: ds.dims[st[i + 1]].kurz }), hinweise };
     }
     if (st.length < 2) return { fehler: FF.t("Für {jahr} gibt es in dieser Ansicht keine Daten.", { jahr }), hinweise };
     return { stufen: st, hinweise };
@@ -88,7 +92,7 @@
     const hinweise = s.hinweise.slice();
     const paare = [];
     for (let i = 0; i + 1 < ST.length; i++) {
-      const p = paarFakt(ds, ST[i], ST[i + 1], jahr);
+      const p = paarFakt(ds, ST[i], ST[i + 1], jahr, kette);
       paare.push(Object.assign({ a: ST[i], b: ST[i + 1], i }, p));
     }
     let hub = ST.indexOf(kette.bilanz);
@@ -453,7 +457,7 @@
 
     return {
       ds, kette, jahr, ji, stufen: ST, hub, mitBilanz, spalten, knoten: [...knoten.values()], links: linkArr, hinweise, fokus,
-      paare: paare.map((p) => ({ a: p.a, b: p.b, fakt: p.f.id, quellen: p.f.quellen, hinweis: p.f.hinweis })),
+      paare: paare.map((p) => ({ a: p.a, b: p.b, fakt: p.f.id, quellen: p.f.quellen, hinweis: p.f.hinweis, jahrHinweis: p.f.jahrHinweis })),
     };
   }
 

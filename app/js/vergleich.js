@@ -26,6 +26,7 @@
     const z = Object.assign({}, zust, { schwelle: 0, fokus: zust.fokus && zust.fokus.dim === dim ? null : zust.fokus });
     const zeilen = new Map();
     const herkunft = J.map(() => null);
+    const vermerke = new Set(); // Tabellen mit abweichendem Datenstand
     const ketten = [ds.ketten.find((k) => k.id === ketteId)].concat(ds.ketten.filter((k) => k.id !== ketteId)).filter(Boolean);
     J.forEach((jahr, ji) => {
       for (const k of ketten) {
@@ -37,6 +38,7 @@
         if (!ks.length) continue;
         if (k.id !== ketteId && zeilen.size && !ks.some((n) => zeilen.has(n.id))) continue;
         herkunft[ji] = k.id === ketteId ? null : k.name;
+        for (const p of g.paare) if ((p.a === dim || p.b === dim) && p.jahrHinweis && p.jahrHinweis[jahr]) vermerke.add(p.jahrHinweis[jahr]);
         for (const n of ks) {
           if (!zeilen.has(n.id)) zeilen.set(n.id, { id: n.id, name: n.name, ord: n.ord, tiefe: n.tiefe, intern: n.intern, art: n.art, dim, werte: J.map(() => null) });
           zeilen.get(n.id).werte[ji] = n.werte[ji];
@@ -49,7 +51,7 @@
       const v = liste.filter((r) => !r.intern).map((r) => r.werte[ji]).filter((x) => x != null);
       return v.length ? v.reduce((a, b) => a + b, 0) : null;
     });
-    return { zeilen: liste, summe, herkunft };
+    return { zeilen: liste, summe, herkunft, vermerke: [...vermerke] };
   }
 
   function basisFuer(ds, einheit, summe, ji) {
