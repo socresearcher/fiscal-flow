@@ -173,7 +173,8 @@ select { width: auto; max-width: min(100%, 300px); text-overflow: ellipsis; }
 #b-optionen[aria-expanded="true"] { background: var(--accent-ton); color: var(--accent); border-color: transparent; }
 .steuerung .zeile + .zeile { margin-top: 8px; }
 
-main { margin: 0 auto; padding: 12px 20px 24px; outline: none; }
+html { scrollbar-gutter: stable; }
+main { margin: 0 auto; padding: 12px var(--rand) 24px; outline: none; }
 
 /* ───── Kennzahlen ───── */
 .kennzahlen { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; }
@@ -193,7 +194,7 @@ main { margin: 0 auto; padding: 12px 20px 24px; outline: none; }
 body.ohne-details .arbeitsflaeche { grid-template-columns: minmax(0, 1fr); }
 body.ohne-details .panel { display: none; }
 .werkzeug-rechts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
-.nur-vollbild { display: none !important; }
+body.ohne-legende #legende { display: none; }
 #b-details.hat-inhalt { position: relative; }
 #b-details.hat-inhalt::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
 .diagramm-spalte { min-width: 0; }
@@ -215,18 +216,19 @@ body.ohne-details .panel { display: none; }
 .legende .leg-teil { display: contents; }
 /* Die Zoomleiste schwebt nie über den Werkzeugen oder Sprungmarken */
 /* Werkzeugleiste samt amtlichen Summen bleibt beim Rollen oben stehen: Die Knöpfe wechseln nie ihren Platz */
-body:not(.vollbild) .diagramm-spalte > .werkzeug {
-  position: sticky; top: var(--oben, 0px); z-index: 6; background: var(--surface); padding: 4px 0; margin-bottom: 4px; border-bottom: 1px solid var(--linie);
-}
+#wz { position: sticky; top: var(--oben, 0px); z-index: 6; background: var(--surface); padding: 4px 0; margin-bottom: 8px; border-bottom: 1px solid var(--linie); }
+#wz .suche { flex: 0 1 220px; min-width: 110px; }
 .sprungleiste { position: relative; z-index: 4; }
-.werkzeug > #kennzahlen { flex: 1 1 100%; order: -1; margin: 0; }
+.werkzeug > #kennzahlen { flex: 1 1 100%; order: 9; margin: 0; } /* unter den Knöpfen: die stehen so in beiden Modi an derselben Stelle */
 body.vollbild .werkzeug > #kennzahlen { display: none; }
 .werkzeug > #kennzahlen[hidden] { display: none !important; }
 /* Mittlere Breiten: nur Symbole, damit die Leiste einzeilig bleibt und jeder Knopf seinen Platz behält */
-@media (min-width: 701px) and (max-width: 1100px) {
-  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
-  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
+@media (min-width: 701px) and (max-width: 1280px) {
+  #wz .btn:not(.zoomwert) .ic + span { display: none; }
+  #wz .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
 }
+/* „Vollbild“ und „Beenden“ sind gleich breit, damit beim Umschalten nichts rückt */
+@media (min-width: 1281px) { #b-vollbild { min-width: 7.75rem; justify-content: center; } }
 @media (min-width: 701px) and (min-height: 521px) {
   .werkzeug > .kennzahlen { gap: 4px 20px; }
   .werkzeug .kz { padding: 4px 10px; min-width: 140px; }
@@ -370,7 +372,7 @@ body.vollbild .werkzeug > #kennzahlen { display: none; }
 
 /* ───── Panel ───── */
 .panel {
-  position: sticky; top: calc(var(--oben, 150px) + 12px); max-height: calc(100vh - var(--oben, 150px) - 24px); overflow: auto;
+  position: sticky; top: calc(var(--oben, 150px) + var(--wz, 41px) + 8px); max-height: calc(100vh - var(--oben, 150px) - var(--wz, 41px) - 16px); overflow: auto;
   background: var(--surface-2); border-radius: var(--rund); padding: 14px 16px; font-size: .85rem; outline: none;
 }
 .panel-kopfzeile { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -561,7 +563,6 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .suche { flex: 1 1 100%; }
   .werkzeug > .btn .ic + span, .werkzeug-rechts > .btn .ic + span { display: none; }
   .werkzeug > .btn, .werkzeug-rechts > .btn { width: var(--hoehe); padding: 0; }
-  .werkzeug-rechts { margin-left: 0; }
   .steuerung .feld { flex: 1 1 calc(50% - 7px); flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
   .steuerung .feld.breit, .steuerung .feld-jahr { flex-basis: 100%; }
   .feld select, .feld.breit select { min-width: 0; width: 100%; }
@@ -633,19 +634,19 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kz-status { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 6px; background: none; padding: 0 2px; }
   .kz-status .kz-s { font-size: .72rem; padding-top: 0; }
   /* Werkzeuge in zwei Zeilen: Suche, Details, Vollbild – darunter Ebenen, Tabelle, Zoom, Zurücksetzen */
-  body:not(.vollbild) .werkzeug { gap: 6px; }
-  body:not(.vollbild) .werkzeug-rechts { display: contents; }
-  body:not(.vollbild) .werkzeug .suche { order: 0; flex: 1 1 calc(100% - 2 * var(--hoehe) - 12px); min-width: 0; }
-  body:not(.vollbild) #b-details { order: 1; }
-  body:not(.vollbild) #b-vollbild { order: 2; }
-  body:not(.vollbild) #b-ebenen, body:not(.vollbild) #b-tabelle { order: 3; }
-  body:not(.vollbild) #b-zuruecksetzen, body:not(.vollbild) #b-szenarien { order: 3; }
-  body:not(.vollbild) #zoomleiste { order: 4; margin-left: auto; }
+  .werkzeug { gap: 6px; }
+  .werkzeug-rechts { display: contents; }
+  #wz .suche { order: 0; min-width: 0; }
+  #b-legende, #b-details { order: 1; }
+  #b-vollbild { order: 2; }
+  #b-ebenen, #b-tabelle { order: 3; }
+  #b-zuruecksetzen, #b-szenarien { order: 3; }
+  #zoomleiste { order: 4; margin-left: auto; }
   /* Feststehende Leiste so flach wie möglich: Summen in einer Zeile, Datenstand steht im Diagrammtitel */
-  body:not(.vollbild) .werkzeug { gap: 4px; padding: 4px 0; }
-  body:not(.vollbild) .werkzeug .btn { width: var(--hoehe); padding: 0; }
-  body:not(.vollbild) .werkzeug .btn.zoomwert { width: 46px; min-width: 46px; font-size: .74rem; }
-  body:not(.vollbild) .werkzeug .suche { flex-basis: calc(100% - 2 * var(--hoehe) - 8px); }
+  .werkzeug { gap: 4px; padding: 4px 0; }
+  .werkzeug .btn { width: var(--hoehe); padding: 0; }
+  .werkzeug .btn.zoomwert { width: 46px; min-width: 46px; font-size: .74rem; }
+  #wz .suche { flex: 1 1 calc(100% - 3 * var(--hoehe) - 12px); }
   .werkzeug > .kennzahlen { gap: 3px; }
   .werkzeug .kz-gruppe { gap: 4px; }
   .werkzeug .kz-gruppe:has(.kz-land) { grid-template-columns: auto repeat(3, minmax(0, 1fr)); }
@@ -659,7 +660,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 @media (max-height: 520px) and (orientation: landscape) {
   .kopfzeile { padding-top: 4px; }
   .ansichten { padding-top: 2px; padding-bottom: 2px; }
-  body:not(.vollbild) .diagramm-spalte > .werkzeug { position: static; }
+  body:not(.vollbild) #wz { position: static; }
   .unterzeile { display: none; }
   .steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .steuerung .zeile { display: contents; }
@@ -683,11 +684,11 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kz { padding: 3px 8px; min-width: 0; flex: 1 1 0; }
   .kz-t, .kz-d, .kz-status .kz-s { font-size: .72rem; line-height: 1.3; padding-top: 0; }
   .kz-w { font-size: .95rem; }
-  body:not(.vollbild) .werkzeug { gap: 6px; margin-bottom: 6px; }
-  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
-  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
-  body:not(.vollbild) .werkzeug .trenner { display: none; }
-  body:not(.vollbild) .werkzeug .suche { flex: 1 1 140px; min-width: 0; }
+  .werkzeug { gap: 6px; margin-bottom: 6px; }
+  .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
+  .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
+  .werkzeug .trenner { display: none; }
+  #wz .suche { flex: 1 1 140px; min-width: 0; }
 }
 /* Sehr schmale Geräte: Kopf darf umbrechen, Kennzahlen zweispaltig */
 @media (max-width: 360px) {
@@ -784,35 +785,24 @@ body.vollbild.vb-fluss .kennzahlen, body.vollbild.vb-fluss .hinweise, body.vollb
 body.vollbild.vb-fluss main { max-width: none; padding: 0; }
 @media (max-width: 700px) { #b-auswahl .ic + span { display: none; } #b-auswahl { width: var(--hoehe); padding: 0; } }
 body.vollbild .arbeitsflaeche {
-  position: fixed; inset: var(--vb-nav, 41px) 0 0 0; z-index: 40; background: var(--surface);
+  position: fixed; inset: calc(var(--oben, 40px) + var(--wz, 41px)) 0 0 0; z-index: 40; background: var(--surface);
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-  gap: 0; align-items: stretch; padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  gap: 0; align-items: stretch; padding: 4px var(--rand) calc(4px + env(safe-area-inset-bottom));
 }
 /* Kopfzeilen (Zeile 1 bis 4) über die ganze Breite, darunter Diagramm und Legende, rechts daneben die Details */
 body.vollbild .diagramm-spalte { display: contents; }
-body.vollbild .werkzeug { grid-area: 1 / 1 / auto / -1; }
+body.vollbild #wz { position: fixed; left: 0; right: 0; top: var(--oben, 40px); z-index: 41; margin: 0; padding-left: var(--rand); padding-right: var(--rand); }
 body.vollbild .ebenen { grid-area: 2 / 1 / auto / -1; }
 body.vollbild .zustand { grid-area: 3 / 1 / auto / -1; }
 body.vollbild .auswahl-leiste { grid-area: 4 / 1 / auto / -1; }
 body.vollbild .diagramme { grid-area: 5 / 1; }
 body.vollbild .legende { grid-area: 6 / 1; }
-/* Werkzeuge nur als Symbole in einer Zeile; „Beenden“ steht vorne */
-body.vollbild .werkzeug-rechts { display: contents; }
-body.vollbild #b-vollbild { order: -1; }
-body.vollbild .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
-body.vollbild .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
-body.vollbild .werkzeug .trenner { display: none; }
-body.vollbild #b-details { margin-left: auto; }
-body.vollbild .suche { flex: 0 1 220px; min-width: 110px; }
-body.vollbild .werkzeug { flex: none; gap: 4px; padding-bottom: 4px; margin-bottom: 0; border-bottom: 1px solid var(--linie); }
 body.vollbild .ebenen, body.vollbild .zustand, body.vollbild .auswahl-leiste { flex: none; margin-top: 8px; margin-bottom: 0; }
 body.vollbild .diagramm-titel { font-size: .8rem; margin-bottom: 0; }
 body.vollbild .diagramme { flex: 1 1 auto; min-height: 0; overflow: auto; padding-top: 4px; align-content: start; overscroll-behavior: contain; }
 body.vollbild .legende { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 10px; min-width: 0; margin-top: 0; padding: 2px 2px 0; border-top: 1px solid var(--linie); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
 body.vollbild .legende > *, body.vollbild .legende .leg-teil > * { flex: none; }
 body.vollbild .legende .leg-kopf { flex: none; margin: 0; }
-body.vollbild.ohne-legende .legende { display: none; }
-body.vollbild .nur-vollbild { display: inline-flex !important; }
 #b-vollbild[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: transparent; font-weight: 600; }
 #b-vollbild[aria-pressed="true"]:hover { filter: brightness(1.08); }
 body.vollbild #ansicht-fluss > .panel {
@@ -831,8 +821,6 @@ body.vollbild .tooltip { z-index: 60; }
 }
 body.vollbild.blatt-offen main { padding-bottom: 0; }
 @media (max-width: 700px) {
-  body.vollbild .suche { flex: 1 1 calc(100% - 3 * var(--hoehe) - 12px); min-width: 0; }
-  body.vollbild #b-details { margin-left: 0; }
   body.vollbild #ansicht-fluss > .panel { position: fixed; z-index: 44; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: min(52vh, 520px); animation-name: von-unten; }
   @keyframes von-unten { from { transform: translateY(40px); opacity: 0; } }
   body.vollbild.blatt-offen .diagramme { padding-bottom: min(52vh, 520px); }
@@ -1023,7 +1011,7 @@ main:focus, main:focus-visible { outline: none; }
 /* Smartphone quer: zu niedrig für eine Leiste unten, daher neben dem Diagramm */
 @media (max-height: 520px) and (min-width: 600px) {
   body.mit-sz:not(.vollbild) .arbeitsflaeche, body.mit-sz:not(.vollbild) .arbeitsflaeche:has(.diagramme.zwei) { grid-template-columns: minmax(0, 1fr) 280px; }
-  body.mit-sz:not(.vollbild) .szpanel { top: calc(var(--oben, 0px) + 4px); bottom: auto; align-self: start; max-height: calc(100vh - var(--oben, 0px) - 8px); box-shadow: none; }
+  body.mit-sz:not(.vollbild) .szpanel { top: calc(var(--oben, 0px) + var(--wz, 41px) + 4px); bottom: auto; align-self: start; max-height: calc(100vh - var(--oben, 0px) - var(--wz, 41px) - 8px); box-shadow: none; }
   body.vollbild.mit-sz .arbeitsflaeche { grid-template-columns: minmax(0, 1fr) 280px; }
   body.vollbild .szpanel { grid-area: 5 / 2 / span 2; max-height: none; }
 }
@@ -1051,7 +1039,7 @@ main:focus, main:focus-visible { outline: none; }
 @media (min-width: 701px) { .kennzahlen .kz-sim-hinweis { white-space: nowrap; } }
 /* Smartphone im Vollbild: Zoomen geht mit zwei Fingern, der Datenstand steht im Titel – mehr Platz fürs Diagramm */
 @media (max-width: 700px) {
-  body.vollbild #zoomleiste, body.vollbild .werkzeug .kz-status { display: none; }
+  body.vollbild .werkzeug .kz-status { display: none; }
   body.vollbild #b-kombi-vb .ic { display: inline-block; }
 }
 

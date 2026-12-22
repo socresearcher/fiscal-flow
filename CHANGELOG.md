@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- World map: tariff rates (applied weighted and simple mean, most-favoured-nation) and import duties, central government
+  revenue, expense and debt for up to 160 countries (World Bank), the government debt ratio for 27 countries (Eurostat)
+  and life expectancy; the country card shows the applied tariff next to the trade partners
+
+### Changed
+
+- One toolbar above diagram and details: the buttons keep their order and place when full screen is switched on or off
+- The legend button is available outside full screen too
+
 ## [2.0.0] - 2026-12-22
 
 ### Added

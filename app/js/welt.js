@@ -5,8 +5,8 @@
   const t = (...a) => FF.t(...a);
   const NS = "http://www.w3.org/2000/svg";
   const MAX = 4;
-  const GRUPPEN = [["wirtschaft", "Wirtschaft"], ["sozial", "Sozialschutz"], ["staat", "Gesamtstaat"], ["umwelt", "Umwelt"], ["lage", "Gesundheit, Bildung, Arbeit"]];
-  const EINHEITEN = { mrd_usd: "Mrd. US-$", usd: "US-$", int_usd: "intern. $ (KKP)", kks: "KKS", mio: "Mio. Personen", mrd_eur: "Mrd. €", bip: "% des BIP", prozent: "%", index: "Index 0–100", mt: "Mio. t CO₂e", t_kopf: "t je Kopf" };
+  const GRUPPEN = [["wirtschaft", "Wirtschaft"], ["sozial", "Sozialschutz"], ["staat", "Gesamtstaat"], ["zoll", "Zölle"], ["zentral", "Zentralstaat (weltweit)"], ["umwelt", "Umwelt"], ["lage", "Gesundheit, Bildung, Arbeit"]];
+  const EINHEITEN = { mrd_usd: "Mrd. US-$", usd: "US-$", int_usd: "intern. $ (KKP)", kks: "KKS", mio: "Mio. Personen", mrd_eur: "Mrd. €", bip: "% des BIP", prozent: "%", index: "Index 0–100", mt: "Mio. t CO₂e", t_kopf: "t je Kopf", jahre: "Jahre" };
   const MARKEN = { p: "vorläufig", e: "geschätzt", b: "Reihenbruch", d: "abweichende Definition", u: "unsicher" };
 
   // Zoom und Drehung: nur für die Sitzung; der Globus startet über Österreich
@@ -568,6 +568,8 @@
         h("td", "zahl", geld(e, hd) + (sch ? " *" : ""), tr);
         h("td", "zahl", geld(i, hd) + (sch ? " *" : ""), tr);
       }
+      const satz = wert("zoll_gew", iso, "neu");
+      if (satz) h("p", null, t("Angewandter Zollsatz auf Einfuhren {jahr} (gewogenes Mittel, alle Partner): {wert} %.", { jahr: satz.jahr, wert: zahl(satz.v, D().kennzahlen.find((x) => x.id === "zoll_gew")) }), aside);
       if (hd.zoelle != null) h("p", null, t("Zölle und andere Einfuhrabgaben {jahr} (Staat und EU): {wert}.", { jahr: hd.jahr, wert: geld(hd.zoelle, { q: "EU" }) }), aside);
       if (geschaetzt) h("p", "klein", t("Summe oder * : vom IMF als Schätzung gekennzeichnet."), aside);
       const q = D().quellen[hd.q === "IMF" ? "IMF" : "EU"];

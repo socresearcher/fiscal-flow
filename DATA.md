@@ -14,6 +14,17 @@ subject to the terms of the offices below. The offices are not involved in this 
 
 Title, link, data status and notes for every table are shown in the app under “Sources”.
 
+## Tariffs and central government (world map)
+
+World Bank, World Development Indicators (CC BY 4.0), retrieved 22 December 2026: `TM.TAX.MRCH.WM.AR.ZS`,
+`TM.TAX.MRCH.SM.AR.ZS`, `TM.TAX.MRCH.WM.FN.ZS` (computed from UNCTAD TRAINS, latest year 2022), `GC.TAX.IMPT.ZS`,
+`GC.TAX.TOTL.GD.ZS`, `GC.XPN.TOTL.GD.ZS`, `GC.DOD.TOTL.GD.ZS`, `SP.DYN.LE00.IN`. Eurostat: `gov_10dd_edpt1` (debt),
+`gov_10a_taxag` D.212 (import duties in euros).
+
+The central government series exclude states, municipalities and mostly social security. They are not comparable with
+the general government (S.13) figures and are shown as a separate group. Tariffs are averages per importing country;
+rates per partner country are not included.
+
 ## Other countries (since 2.0.0)
 
 For the other 25 EU member states, Norway, Iceland and Switzerland every value comes from Eurostat (CC BY 4.0, retrieved

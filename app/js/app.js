@@ -421,7 +421,7 @@
   }
   /* Summen stehen nur auf großen Bildschirmen in der feststehenden Werkzeugleiste, sonst rollen sie mit dem Inhalt weg */
   function kennzahlenOrt() {
-    const kz = $("kennzahlen"), leiste = document.querySelector("#ansicht-fluss .werkzeug");
+    const kz = $("kennzahlen"), leiste = $("wz");
     const oben = Z.ansicht === "fluss" && window.matchMedia("(min-width: 1101px) and (min-height: 700px)").matches;
     if (oben) { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
     else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
@@ -1432,7 +1432,7 @@
     jahrPruefen();
     if (Z.thema) document.documentElement.dataset.thema = Z.thema; else delete document.documentElement.dataset.thema;
     steuerleiste();
-    $("ansicht-fluss").hidden = Z.ansicht !== "fluss";
+    $("ansicht-fluss").hidden = $("wz").hidden = Z.ansicht !== "fluss";
     $("ansicht-zeit").hidden = Z.ansicht !== "zeit";
     $("ansicht-ueberleitung").hidden = Z.ansicht !== "ueberleitung";
     $("ansicht-szenarien").hidden = Z.ansicht !== "szenarien";
@@ -1822,7 +1822,7 @@
         const k = ev.key.toLowerCase();
         if (k === "f") { ev.preventDefault(); setzeVollbild(!vollbild); }
         else if (k === "d") { ev.preventDefault(); umschaltenDetails(); }
-        else if (k === "l" && vollbild) { ev.preventDefault(); umschaltenLegende(); }
+        else if (k === "l") { ev.preventDefault(); umschaltenLegende(); }
       }
     });
   }
@@ -1830,14 +1830,15 @@
   FF.icons.einsetzen();
   // Höhe der Kopfbereiche messen: Oben stehen bleibt nur die Ansichtsleiste (--oben), Kopfzeile und Auswahl rollen weg
   (function messen() {
-    const kopf = document.querySelector(".kopfzeile"), tabs = document.querySelector(".ansichten");
+    const kopf = document.querySelector(".kopfzeile"), tabs = document.querySelector(".ansichten"), wz = $("wz");
     const setze = () => {
       // Bruchteile behalten: gerundete Höhen ließen einen Spalt, durch den der Inhalt beim Rollen schien
       document.documentElement.style.setProperty("--kopf-h", kopf.getBoundingClientRect().height.toFixed(2) + "px");
       document.documentElement.style.setProperty("--oben", Math.max(0, tabs.getBoundingClientRect().height - 1).toFixed(2) + "px");
+      document.documentElement.style.setProperty("--wz", wz.getBoundingClientRect().height.toFixed(2) + "px");
     };
     setze();
-    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); ro.observe(wz); }
   })();
   lade();
   verdrahten();

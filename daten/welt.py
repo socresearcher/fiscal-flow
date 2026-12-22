@@ -23,7 +23,9 @@ WB = "https://api.worldbank.org/v2/"
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
 WB_CODES = ["NY.GDP.MKTP.CD", "NY.GDP.PCAP.CD", "NY.GDP.PCAP.PP.CD", "SP.POP.TOTL", "SL.UEM.TOTL.ZS", "SI.POV.GINI",
             "SH.XPD.CHEX.GD.ZS", "SE.XPD.TOTL.GD.ZS",
-            "EN.GHG.ALL.MT.CE.AR5", "EN.GHG.CO2.PC.CE.AR5", "EG.FEC.RNEW.ZS", "NE.EXP.GNFS.ZS", "NE.IMP.GNFS.ZS"]
+            "EN.GHG.ALL.MT.CE.AR5", "EN.GHG.CO2.PC.CE.AR5", "EG.FEC.RNEW.ZS", "NE.EXP.GNFS.ZS", "NE.IMP.GNFS.ZS",
+            "TM.TAX.MRCH.WM.AR.ZS", "TM.TAX.MRCH.SM.AR.ZS", "TM.TAX.MRCH.WM.FN.ZS", "GC.TAX.IMPT.ZS",
+            "GC.TAX.TOTL.GD.ZS", "GC.XPN.TOTL.GD.ZS", "GC.DOD.TOTL.GD.ZS", "SP.DYN.LE00.IN"]
 # Handel: Zahlungsbilanz je Partnerland (Waren und Dienstleistungen) und Einfuhrabgaben; nur Meldeländer von Eurostat
 HANDEL_JAHRE = ["2022", "2023", "2024", "2025"]
 S = "sinceTimePeriod=2019&format=JSON&lang=en"
@@ -38,6 +40,7 @@ ABRUFE = {
     "es_social.json": ES + f"tps00098?{S}",
     "es_social_mio.json": ES + f"spr_exp_type?{S}&unit=MIO_EUR&spdeps=TOTAL",
     "es_handel.json": ES + "bop_c6_a?format=JSON&lang=en&sinceTimePeriod=2022&currency=MIO_EUR&bop_item=GS&sector10=S1&sectpart=S1&stk_flow=CRE&stk_flow=DEB",
+    "es_schulden.json": ES + f"gov_10dd_edpt1?{S}&sector=S13&na_item=GD&unit=PC_GDP",
     "es_zoelle.json": ES + "gov_10a_taxag?format=JSON&lang=en&sinceTimePeriod=2022&unit=MIO_EUR&sector=S13_S212&na_item=D212",
 }
 
@@ -97,10 +100,31 @@ k("gesundheit", "lage", "Gesundheitsausgaben insgesamt", "Total health expenditu
 k("bildung", "lage", "Öffentliche Bildungsausgaben", "Public education expenditure", "bip", 1, "WB", ("SE.XPD.TOTL.GD.ZS",), 1, H_UIS)
 k("alo", "lage", "Arbeitslosenquote", "Unemployment rate", "prozent", 1, "WB", ("SL.UEM.TOTL.ZS",), 1, H_ALO)
 k("gini", "lage", "Gini-Index", "Gini index", "index", 1, "WB", ("SI.POV.GINI",), 1, H_GINI)
+H_ZOLL = ("Angewandter Zollsatz auf alle Waren (einschließlich Präferenzen), Berechnung der Weltbank aus UNCTAD-TRAINS. Kein Satz je Partnerland. EU-Staaten haben einen gemeinsamen Außenzoll.",
+          "Applied tariff on all products (including preferences), computed by the World Bank from UNCTAD TRAINS. Not a rate per partner country. EU members share one external tariff.")
+H_MFN = ("Meistbegünstigungssatz: gilt ohne Freihandels- und Vorzugsabkommen.", "Most-favoured-nation rate: applies without free trade or preference agreements.")
+H_ZANT = ("Zölle und Einfuhrabgaben im Verhältnis zu den Steuereinnahmen des Zentralstaats. Bei EU-Staaten fließen Zölle an die EU.",
+          "Customs and import duties relative to central government tax revenue. For EU members, duties go to the EU.")
+H_D212 = ("Einfuhrabgaben ohne Einfuhrumsatzsteuer (ESVG D.212), die der Staat und die EU im Land erheben.",
+          "Import duties excluding import VAT (ESA D.212) levied in the country by government and the EU.")
+H_ZS = ("Nur Zentralstaat (Weltbank/IWF-Abgrenzung), ohne Länder, Gemeinden und meist ohne Sozialversicherung: nicht mit den Werten des Gesamtstaats vergleichbar.",
+        "Central government only (World Bank/IMF definition), without states, municipalities and mostly without social security: not comparable with general government figures.")
+H_MAA = ("Bruttoverschuldung des Gesamtstaats in Maastricht-Abgrenzung.", "General government gross debt, Maastricht definition.")
 
 # Eurostat-Kürzel, die von ISO 3166 abweichen
 GEO = {"EL": "GR", "UK": "GB"}
 
+
+k("zoll_gew", "zoll", "Angewandter Zollsatz (gewogenes Mittel)", "Applied tariff rate (weighted mean)", "prozent", 2, "WB", ("TM.TAX.MRCH.WM.AR.ZS",), 1, H_ZOLL)
+k("zoll_einf", "zoll", "Angewandter Zollsatz (einfaches Mittel)", "Applied tariff rate (simple mean)", "prozent", 2, "WB", ("TM.TAX.MRCH.SM.AR.ZS",), 1, H_ZOLL)
+k("zoll_mfn", "zoll", "Meistbegünstigungszoll (gewogenes Mittel)", "Most-favoured-nation tariff (weighted mean)", "prozent", 2, "WB", ("TM.TAX.MRCH.WM.FN.ZS",), 1, H_MFN)
+k("zoll_anteil", "zoll", "Einfuhrabgaben (% der Steuereinnahmen)", "Import duties (% of tax revenue)", "prozent", 1, "WB", ("GC.TAX.IMPT.ZS",), 1, H_ZANT)
+k("zoll_eur", "zoll", "Einfuhrabgaben", "Import duties", "mrd_eur", 2, "EU", ("es_zoelle", {}), 1e-3, H_D212)
+k("schuld_q", "staat", "Staatsschuldenquote", "Government debt ratio", "bip", 1, "EU", ("es_schulden", {}), 1, H_MAA)
+k("zs_steuer", "zentral", "Zentralstaat: Steuereinnahmen", "Central government: tax revenue", "bip", 1, "WB", ("GC.TAX.TOTL.GD.ZS",), 1, H_ZS)
+k("zs_aus", "zentral", "Zentralstaat: Ausgaben", "Central government: expense", "bip", 1, "WB", ("GC.XPN.TOTL.GD.ZS",), 1, H_ZS)
+k("zs_schuld", "zentral", "Zentralstaat: Schulden", "Central government: debt", "bip", 1, "WB", ("GC.DOD.TOTL.GD.ZS",), 1, H_ZS)
+k("leben", "lage", "Lebenserwartung bei Geburt", "Life expectancy at birth", "jahre", 1, "WB", ("SP.DYN.LE00.IN",))
 
 def lies(ordner, name):
     return json.loads((ordner / name).read_text(encoding="utf-8"))
@@ -269,7 +293,7 @@ def main():
                 uneinig.add(iso)
     app = json.loads((APP / "fiskaldaten.json").read_text(encoding="utf-8"))
     for ds in app["datensaetze"]:  # gleiche Werte wie im Staatsdiagramm
-        if ds["bereich"] != "staat":
+        if ds["bereich"] != "staat" or ds["land"] not in ("AT", "DE"):  # die übrigen prüft bau_eu.py gegen Eurostat
             continue
         iso = {"AT": "AUT", "DE": "DEU"}[ds["land"]]
         cofog = next(f for f in ds["fakten"] if f["id"] == "staat_cofog")
@@ -282,7 +306,8 @@ def main():
         for iso, je in werte[x["id"]].items():
             for i, v in enumerate(je):
                 if v is not None and x["einheit"] in ("prozent", "index"):
-                    pruefe(f"{iso} {JAHRE[i]} {x['id']} im Bereich", min(max(v, 0), 100), v, 0)
+                    oben = 500 if x["gruppe"] == "zoll" and x["id"] != "zoll_anteil" else 100  # Zollsätze über 100 % kommen vor (BMU, PLW 2019)
+                    pruefe(f"{iso} {JAHRE[i]} {x['id']} im Bereich", min(max(v, 0), oben), v, 0)
     if fehler:
         raise SystemExit(f"{len(fehler)} von {n} Prüfungen abweichend:\n  " + "\n  ".join(fehler[:20]))
 
@@ -377,7 +402,8 @@ def main():
         orte={i: o for i, o in sorted(orte.items()) if i in benutzt and i not in {x["i"] for x in karte}})
     # Eurostat-Dateinamen durch die Tabellencodes ersetzen (für die Quellenangabe)
     codes = {"es_pps": "nama_10_pc", "es_social": "tps00098", "es_social_mio": "spr_exp_type", "es_gov_main": "gov_10a_main",
-             "es_gov_mio": "gov_10a_main", "es_gov_cofog": "gov_10a_exp"}
+             "es_gov_mio": "gov_10a_main", "es_gov_cofog": "gov_10a_exp",
+             "es_zoelle": "gov_10a_taxag", "es_schulden": "gov_10dd_edpt1"}
     for x in daten["kennzahlen"]:
         x["code"] = codes.get(x["code"], x["code"])
     for name, variable, wert in (("welt.js", "FF_WELT", daten), ("karte.js", "FF_KARTE", karte)):
