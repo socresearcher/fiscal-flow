@@ -354,106 +354,97 @@
   }
 
   /* ───────── Umweltsteuern und CO2 ───────── */
-  function umwelt(ziel, laender) {
+  function umwelt(ziel, land) {
     const karte = h("section", "karte", null, ziel);
     h("h2", null, t("Umweltsteuern, CO₂-Preise und Emissionen"), karte);
     h("p", "klein", t("Umweltsteuern sind in den Staatseinnahmen enthalten; sie kommen nicht hinzu."), karte);
     const reihe = h("div", "sz-reihe", null, karte);
-    for (const land of laender) {
-      const L = SZ().laender[land], ds = datensatz(land), jahre = SZ().jahre;
-      const spalte = h("div", null, null, reihe);
-      h("h3", null, t(land === "AT" ? "Österreich" : "Deutschland"), spalte);
-      const tab = h("table", "sz-tab", null, spalte);
-      const kopf = h("tr", null, null, h("thead", null, null, tab));
-      h("th", null, "", kopf);
-      for (const j of jahre) h("th", null, j, kopf).scope = "col";
-      const rumpf = h("tbody", null, null, tab);
-      const zeile = (titel, werte) => {
-        const tr = h("tr", null, null, rumpf);
-        h("th", null, titel, tr).scope = "row";
-        for (const w of werte) h("td", null, w, tr);
-      };
-      const euro = (liste) => liste.map((v) => (v == null ? "–" : geld(v)));
-      zeile(t("Energiesteuern"), euro(L.umwelt.NRG));
-      zeile(t("Verkehrssteuern"), euro(L.umwelt.TRA));
-      zeile(t("Umweltverschmutzung und Ressourcen"), euro(L.umwelt.POL_RES));
-      zeile(t("Umweltsteuern zusammen"), euro(L.umwelt.ENV));
-      const jeJahr = (f) => jahre.map((j, k) => (datenJahre().includes(j) ? f(j, k, datenJahre().indexOf(j)) : "–"));
-      zeile(t("Anteil an Steuern und Sozialbeiträgen"), jeJahr((j, k, i) =>
-        prozent((L.umwelt.ENV[k] / summe(ds, "ein_staat", (z) => /^D(2|5|6|9[1])/.test(z[0]), i)) * 100)));
-      zeile(t("in % des BIP"), jeJahr((j, k) => prozent((L.umwelt.ENV[k] / ds.bip.werte[j]) * 100)));
-      const mt = (liste) => liste.map((v) => zahl(v) + " Mt");
-      zeile(t("Treibhausgase gesamt"), mt(L.thg.TOTX4_MEMO));
-      zeile(t("davon Verkehr"), mt(L.thg.CRF1A3));
-      zeile(t("davon Gebäude und Kleinverbraucher"), mt(L.thg.CRF1A4));
+    const L = SZ().laender[land], ds = datensatz(land), jahre = SZ().jahre;
+    const spalte = h("div", null, null, reihe);
+    h("h3", null, t(land === "AT" ? "Österreich" : "Deutschland"), spalte);
+    const tab = h("table", "sz-tab", null, spalte);
+    const kopf = h("tr", null, null, h("thead", null, null, tab));
+    h("th", null, "", kopf);
+    for (const j of jahre) h("th", null, j, kopf).scope = "col";
+    const rumpf = h("tbody", null, null, tab);
+    const zeile = (titel, werte) => {
+      const tr = h("tr", null, null, rumpf);
+      h("th", null, titel, tr).scope = "row";
+      for (const w of werte) h("td", null, w, tr);
+    };
+    const euro = (liste) => liste.map((v) => (v == null ? "–" : geld(v)));
+    zeile(t("Energiesteuern"), euro(L.umwelt.NRG));
+    zeile(t("Verkehrssteuern"), euro(L.umwelt.TRA));
+    zeile(t("Umweltverschmutzung und Ressourcen"), euro(L.umwelt.POL_RES));
+    zeile(t("Umweltsteuern zusammen"), euro(L.umwelt.ENV));
+    const jeJahr = (f) => jahre.map((j, k) => (datenJahre().includes(j) ? f(j, k, datenJahre().indexOf(j)) : "–"));
+    zeile(t("Anteil an Steuern und Sozialbeiträgen"), jeJahr((j, k, i) =>
+      prozent((L.umwelt.ENV[k] / summe(ds, "ein_staat", (z) => /^D(2|5|6|9[1])/.test(z[0]), i)) * 100)));
+    zeile(t("in % des BIP"), jeJahr((j, k) => prozent((L.umwelt.ENV[k] / ds.bip.werte[j]) * 100)));
+    const mt = (liste) => liste.map((v) => zahl(v) + " Mt");
+    zeile(t("Treibhausgase gesamt"), mt(L.thg.TOTX4_MEMO));
+    zeile(t("davon Verkehr"), mt(L.thg.CRF1A3));
+    zeile(t("davon Gebäude und Kleinverbraucher"), mt(L.thg.CRF1A4));
 
-      const c = L.co2;
-      const ul = h("ul", "sz-fakten", null, spalte);
-      for (const j of Object.keys(c.einnahmen)) {
-        h("li", null, t("CO₂-Preis Verkehr und Gebäude {jahr}: {preis} € je Tonne, Einnahmen {betrag}", { jahr: j, preis: c.preise[j], betrag: geld(c.einnahmen[j]) }), ul);
-      }
-      if (c.ets1) for (const j of Object.keys(c.ets1)) h("li", null, t("Versteigerungen im EU-Emissionshandel (Industrie, Energie) {jahr}: {betrag}", { jahr: j, betrag: geld(c.ets1[j]) }), ul);
-      quellenLink(["env", "gge", ...c.quelle], spalte);
+    const c = L.co2;
+    const ul = h("ul", "sz-fakten", null, spalte);
+    for (const j of Object.keys(c.einnahmen)) {
+      h("li", null, t("CO₂-Preis Verkehr und Gebäude {jahr}: {preis} € je Tonne, Einnahmen {betrag}", { jahr: j, preis: c.preise[j], betrag: geld(c.einnahmen[j]) }), ul);
     }
+    if (c.ets1) for (const j of Object.keys(c.ets1)) h("li", null, t("Versteigerungen im EU-Emissionshandel (Industrie, Energie) {jahr}: {betrag}", { jahr: j, betrag: geld(c.ets1[j]) }), ul);
+    quellenLink(["env", "gge", ...c.quelle], spalte);
   }
 
-  function nichtstun(ziel, laender) {
+  function nichtstun(ziel, land) {
     const karte = h("section", "karte", null, ziel);
     h("h2", null, t("Was Nicht-Handeln kostet"), karte);
     h("p", "klein", t("Ergebnisse einzelner Studien mit unterschiedlichen Abgrenzungen und Preisständen. Sie überschneiden sich, werden nicht addiert und sind nicht Teil der Rechnung oben."), karte);
     const reihe = h("div", "sz-reihe", null, karte);
-    for (const land of laender) {
-      const L = SZ().laender[land];
-      const spalte = h("div", null, null, reihe);
-      h("h3", null, t(land === "AT" ? "Österreich" : "Deutschland"), spalte);
-      const dl = h("dl", "sz-kosten", null, spalte);
-      for (const k of L.nichtstun) {
-        const d = h("div", null, null, dl);
-        h("dt", null, x(k.name), d);
-        h("dd", null, x(k.wert), d);
-      }
-      quellenLink([...new Set(L.nichtstun.map((k) => k.quelle))], spalte);
+    const L = SZ().laender[land];
+    const spalte = h("div", null, null, reihe);
+    h("h3", null, t(land === "AT" ? "Österreich" : "Deutschland"), spalte);
+    const dl = h("dl", "sz-kosten", null, spalte);
+    for (const k of L.nichtstun) {
+      const d = h("div", null, null, dl);
+      h("dt", null, x(k.name), d);
+      h("dd", null, x(k.wert), d);
     }
+    quellenLink([...new Set(L.nichtstun.map((k) => k.quelle))], spalte);
   }
 
-  /* opt = { land: "AT"|"DE"|"AT-DE", werte: Z.sz, beiAenderung(land, werte), beiZuruecksetzen() } */
+  /* opt = { land: "AT"|"DE", werte: Z.sz, beiAenderung(land, werte), beiZuruecksetzen() } */
   function zeichne(ziel, opt) {
     ziel.replaceChildren();
-    const laender = opt.land === "AT-DE" ? ["AT", "DE"] : [opt.land];
-    if (opt.kompakt) { seitenleiste(ziel, laender, opt); return; }
+    const land = opt.land;
+    if (opt.kompakt) { seitenleiste(ziel, land, opt); return; }
     const kopf = h("div", "sz-kopf", null, ziel);
     h("p", null, t("Stellschrauben drehen und sehen, was sie im Staatshaushalt {jahr} ausgemacht hätten. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Das ist eine Überschlagsrechnung, keine Prognose.", { jahr: SZ().basisjahr }), kopf);
     const zurueck = h("button", "btn", t("Stellschrauben zurücksetzen"), kopf);
     zurueck.type = "button";
-    zurueck.disabled = !laender.some((l) => opt.werte[l]);
+    zurueck.disabled = !opt.werte[land];
     zurueck.addEventListener("click", opt.beiZuruecksetzen);
-    const felder = h("div", "sz-laender" + (laender.length > 1 ? " zwei" : ""), null, ziel);
-    for (const l of laender) {
-      landBlock(felder, l, Object.assign({}, opt, {
-        beiAenderung: (land, werte) => { opt.beiAenderung(land, werte); zurueck.disabled = !laender.some((n) => opt.werte[n]); },
-      }));
-    }
-    umwelt(ziel, laender);
-    nichtstun(ziel, laender);
+    landBlock(h("div", "sz-laender", null, ziel), land, Object.assign({}, opt, {
+      beiAenderung: (l, werte) => { opt.beiAenderung(l, werte); zurueck.disabled = !opt.werte[land]; },
+    }));
+    umwelt(ziel, land);
+    nichtstun(ziel, land);
   }
 
-  function seitenleiste(ziel, laender, opt) {
+  function seitenleiste(ziel, land, opt) {
     const kopf = h("div", "sz-kopf", null, ziel);
     h("h2", null, t("Szenarien"), kopf);
     const zurueck = h("button", "btn", t("Zurücksetzen"), kopf);
     zurueck.type = "button";
-    zurueck.disabled = !laender.some((l) => opt.werte[l]);
+    zurueck.disabled = !opt.werte[land];
     zurueck.addEventListener("click", opt.beiZuruecksetzen);
     const zu = h("button", "btn", t("Schließen"), kopf);
     zu.type = "button";
     zu.addEventListener("click", opt.beiSchliessen);
     h("p", "klein", t("Die Prozentregler verändern die Positionen im Diagramm. Vermögensteuer, CO₂, Investitionen, Einzelmaßnahmen und Pensionsalter haben keine eigene Position: Sie wirken nur im Ergebnis hier. Gerechnet wird statisch auf dem Stand {jahr}.", { jahr: SZ().basisjahr }), ziel);
     if (opt.nachArten) h("p", "klein welt-warnung", t("Das Diagramm zeigt Ausgabenarten: Die Ausgabenregler wirken darin nur in der Gliederung nach Aufgabenbereichen."), ziel);
-    for (const l of laender) {
-      landBlock(ziel, l, Object.assign({}, opt, {
-        beiAenderung: (land, werte) => { opt.beiAenderung(land, werte); zurueck.disabled = !laender.some((n) => opt.werte[n]); },
-      }));
-    }
+    landBlock(ziel, land, Object.assign({}, opt, {
+      beiAenderung: (l, werte) => { opt.beiAenderung(l, werte); zurueck.disabled = !opt.werte[land]; },
+    }));
   }
 
   FF.szenarien = { zeichne, pruefe, rechne, basisVon, alsText, ausText, faktoren, ohnePosition };

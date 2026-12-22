@@ -8,6 +8,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Item list beside the diagram, resizable details panel and status bar on large screens.
+- Command bar at the bottom on phones, including export.
+- The search also finds countries, views and commands; map, chain and climate selectors are in their own ribbon tab.
+- The item list is a tree with expand, collapse and depth buttons; the ribbon wraps on narrow tablets and can be collapsed (Ctrl+F1).
+- From 701 px width: a flat ribbon with the tabs Home, Display and Data; on large screens the window height is fixed and
+  only the work area scrolls
+- Export of the flow view as CSV, SVG and PNG
+- Two-tone icons
+
+### Changed
+
+- The app opens with the flow diagram instead of the globe
+
+### Added
+
 - World map: tariff rates (applied weighted and simple mean, most-favoured-nation) and import duties, central government
   revenue, expense and debt for up to 160 countries (World Bank), the government debt ratio for 27 countries (Eurostat)
   and life expectancy; the country card shows the applied tariff next to the trade partners

@@ -16,7 +16,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/app.css?v=2.0.1">
+  <link rel="stylesheet" href="css/app.css?v=2.0.7">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -173,6 +173,7 @@
           <li><span data-ic="eye-off"></span><span>Hide: remove an item and its flows; the chips above the diagram bring it back.</span></li>
           <li><span data-ic="merge"></span><span>Merge: mark items of the same stage (Ctrl-click or Shift-click) and combine them into a group; Split undoes this.</span></li>
           <li><span data-ic="layers"></span><span>Levels: level of detail per stage, intermediate levels, bundling of small items.</span></li>
+          <li><span data-ic="seitenleiste"></span><span>On large screens the list on the left expands, hides and selects items; drag the left edge of the details to resize them. Ctrl+F1 collapses the ribbon. The search also finds countries, views and commands. On phones, the bar at the bottom holds selection, tools and export.</span></li>
           <li><span data-ic="merge"></span><span>Combine: show economy, government and social protection together. Economy and government are linked where official data allow it; other parts are separated by a marked seam without a band.</span></li>
           <li><span data-ic="search"></span><span>Search: find any item; the app expands the path to it.</span></li>
           <li><span data-ic="link"></span><span>The address contains the whole view. Copy the link to share or save it.</span></li>
@@ -217,6 +218,7 @@
           <li><span data-ic="eye-off"></span><span>Ausblenden: Position samt Flüssen entfernen; Chips über dem Diagramm blenden sie wieder ein.</span></li>
           <li><span data-ic="merge"></span><span>Zusammenführen: Positionen derselben Stufe vormerken (Strg- oder Umschalt-Klick) und zu einer Gruppe verbinden; Auftrennen macht das rückgängig.</span></li>
           <li><span data-ic="layers"></span><span>Ebenen: Gliederungstiefe je Stufe, Zwischenebenen, kleine Positionen bündeln.</span></li>
+          <li><span data-ic="seitenleiste"></span><span>Auf großen Bildschirmen lassen sich Positionen in der Liste links aufklappen, ausblenden und auswählen; die Breite der Details wird an ihrem linken Rand gezogen. Strg + F1 klappt das Menüband ein. Die Suche findet auch Länder, Ansichten und Befehle. Am Smartphone liegen Auswahl, Werkzeuge und Export in der Leiste unten.</span></li>
           <li><span data-ic="merge"></span><span>Verbinden: Wirtschaft, Staat und Sozialschutz gemeinsam zeigen. Wirtschaft und Staat sind verbunden, soweit amtliche Daten das belegen; sonst trennt eine gekennzeichnete Nahtstelle ohne Band.</span></li>
           <li><span data-ic="search"></span><span>Suche: jede Position finden; die App klappt den Weg dorthin auf.</span></li>
           <li><span data-ic="link"></span><span>Die Adresse enthält die ganze Ansicht. Den Link kopieren, um sie zu teilen oder zu speichern.</span></li>
@@ -308,29 +310,33 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=2.0.1"></script>
-  <script src="daten/texte-en.js?v=2.0.1"></script>
-  <script src="daten/szenarien.js?v=2.0.1"></script>
-  <script src="daten/umwelt.js?v=2.0.1"></script>
-  <script src="js/icons.js?v=2.0.1"></script>
-  <script src="js/symbole.js?v=2.0.1"></script>
-  <script src="js/sprache.js?v=2.0.1"></script>
-  <script src="js/adresse.js?v=2.0.1"></script>
-  <script src="js/format.js?v=2.0.1"></script>
-  <script src="js/modell.js?v=2.0.1"></script>
-  <script src="js/simulation.js?v=2.0.1"></script>
-  <script src="js/gesten.js?v=2.0.1"></script>
-  <script src="js/verbund.js?v=2.0.1"></script>
-  <script src="js/layout.js?v=2.0.1"></script>
-  <script src="js/sankey.js?v=2.0.1"></script>
-  <script src="js/vergleich.js?v=2.0.1"></script>
-  <script src="js/panel.js?v=2.0.1"></script>
-  <script src="js/ueberleitung.js?v=2.0.1"></script>
-  <script src="js/szenarien.js?v=2.0.1"></script>
-  <script src="js/welt.js?v=2.0.1"></script>
-  <script src="js/kettenmodell.js?v=2.0.1"></script>
-  <script src="js/kette.js?v=2.0.1"></script>
-  <script src="js/umwelt.js?v=2.0.1"></script>
-  <script src="js/app.js?v=2.0.1"></script>
+  <script src="daten/fiskaldaten.js?v=2.0.7"></script>
+  <script src="daten/texte-en.js?v=2.0.7"></script>
+  <script src="daten/szenarien.js?v=2.0.7"></script>
+  <script src="daten/umwelt.js?v=2.0.7"></script>
+  <script src="js/icons.js?v=2.0.7"></script>
+  <script src="js/symbole.js?v=2.0.7"></script>
+  <script src="js/sprache.js?v=2.0.7"></script>
+  <script src="js/adresse.js?v=2.0.7"></script>
+  <script src="js/format.js?v=2.0.7"></script>
+  <script src="js/modell.js?v=2.0.7"></script>
+  <script src="js/simulation.js?v=2.0.7"></script>
+  <script src="js/gesten.js?v=2.0.7"></script>
+  <script src="js/verbund.js?v=2.0.7"></script>
+  <script src="js/layout.js?v=2.0.7"></script>
+  <script src="js/sankey.js?v=2.0.7"></script>
+  <script src="js/vergleich.js?v=2.0.7"></script>
+  <script src="js/panel.js?v=2.0.7"></script>
+  <script src="js/ueberleitung.js?v=2.0.7"></script>
+  <script src="js/szenarien.js?v=2.0.7"></script>
+  <script src="js/welt.js?v=2.0.7"></script>
+  <script src="js/kettenmodell.js?v=2.0.7"></script>
+  <script src="js/kette.js?v=2.0.7"></script>
+  <script src="js/umwelt.js?v=2.0.7"></script>
+  <script src="js/export.js?v=2.0.7"></script>
+  <script src="js/befehle.js?v=2.0.7"></script>
+  <script src="js/band.js?v=2.0.7"></script>
+  <script src="js/rahmen.js?v=2.0.7"></script>
+  <script src="js/app.js?v=2.0.7"></script>
 </body>
 </html>

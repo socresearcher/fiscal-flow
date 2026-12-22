@@ -34,7 +34,6 @@
   const proz = (v, stellen = 1) => (v == null || !isFinite(v) ? "–" : zahl(v, stellen) + (en() ? "%" : " %"));
   const plusProz = (v, stellen) => (v > 0 ? "+" : "") + proz(v, stellen);
   const mt = (tausend) => zahl(tausend / 1000, Math.abs(tausend) >= 100000 ? 0 : 1) + " " + t("Mio. t");
-  const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
 
   /* ───────── Zustand ───────── */
   const GASE = ["GHG", "CO2", "CH4_CO2E", "N2O_CO2E"];
@@ -259,12 +258,12 @@
     r.addEventListener("change", () => aendern());
     if (eigen) h("small", null, eigen, f);
   }
-  function stellschrauben(box, laender) {
+  function stellschrauben(box, land) {
     const karte = h("section", "karte um-stell", null, box);
     h("h2", null, t("Stellschrauben für den Pfad"), karte);
     const gitter = h("div", "um-regler-gitter", null, karte);
-    const tr = laender.map(trend), mittel = (k) => Math.round((tr.reduce((s, x) => s + x[k], 0) / tr.length) * 10) / 10;
-    const fort = (k) => t("Fortschreibung {von}–{bis}: {wert}", { von: tr[0].von, bis: tr[0].bis, wert: laender.map((l, i) => (laender.length > 1 ? l + " " : "") + plusProz(tr[i][k])).join(" · ") });
+    const tr = trend(land), mittel = (k) => Math.round(tr[k] * 10) / 10;
+    const fort = (k) => t("Fortschreibung {von}–{bis}: {wert}", { von: tr.von, bis: tr.bis, wert: plusProz(tr[k]) });
     const proJahr = (v) => plusProz(v) + " " + t("je Jahr");
     regler(gitter, "a", t("Wohlstand: A je Kopf"), Z.um.a == null ? mittel("a") : Z.um.a, proJahr, fort("a"));
     regler(gitter, "t", t("Technologie und Struktur: T"), Z.um.t == null ? mittel("t") : Z.um.t, proJahr, fort("t"));
@@ -310,7 +309,6 @@
   }
 
   /* ───────── Aufbau ───────── */
-  const laender = () => (Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land]);
   /** Alles, was von den Stellschrauben abhängt: neu zeichnen, ohne die Regler anzufassen */
   function ergebnisse() {
     for (const box of ziel.querySelectorAll("[data-teil]")) {
@@ -339,19 +337,12 @@
     auswahl(wahl, t("Jahr"), "um-jahr", [...U().jahre].reverse().map((j) => [j, j]), jahr(), (v) => { Z.um.j = v; aendern(); });
     auswahl(wahl, t("Gas (Bereiche)"), "um-gas", [["GHG", t("Alle Treibhausgase")], ["CO2", "CO₂"], ["CH4_CO2E", t("Methan (CH₄)")], ["N2O_CO2E", t("Lachgas (N₂O)")]], Z.um.g, (v) => { Z.um.g = v; aendern(); });
     auswahl(wahl, t("Wohlstandsmaß A"), "um-mass", [["bip", t("BIP je Kopf")], ["konsum", t("Konsum je Kopf")]], Z.um.m, (v) => { Z.um.m = v; Z.um.a = Z.um.t = null; aendern(); });
-    const ls = laender();
-    const spalten = (klasse, fuellen) => {
-      const g = h("div", "um-spalten " + klasse + (ls.length > 1 ? " zwei" : ""), null, ziel);
-      for (const l of ls) {
-        const s = h("div", "um-spalte", null, g);
-        if (ls.length > 1) h("h2", "um-land", landName(l), s);
-        fuellen(s, l);
-      }
-    };
+    if (FF.band) FF.band.felder(wahl);
+    const spalten = (klasse, fuellen) => fuellen(h("div", "um-spalte", null, h("div", "um-spalten " + klasse, null, ziel)), Z.land);
     const teil = (s, l, art) => { const d = h("div", null, null, s); d.dataset.land = l; d.dataset.teil = art; };
     spalten("", (s, l) => teil(s, l, "kz"));
     spalten("", ipatKarte);
-    stellschrauben(ziel, ls);
+    stellschrauben(ziel, Z.land);
     spalten("", (s, l) => teil(s, l, "pfad"));
     spalten("", bereiche);
     spalten("", inventar);

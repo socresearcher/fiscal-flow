@@ -3,8 +3,20 @@
 (function (FF) {
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
+  // Getönte Flächen unter den Linien (zweifarbige Symbole, selbst gezeichnet)
+  const KREIS = "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", LUPE = "M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z";
+  const AKZENT = {
+    globus: [KREIS], help: [KREIS], info: [KREIS], search: [LUPE], "zoom-in": [LUPE], "zoom-out": [LUPE],
+    landmark: ["M12 3l8 5H4z"], fabrik: ["M3 21V11l6 3.5V11l6 3.5V6h6v15z"], umbrella: ["M3 12a9 9 0 0 1 18 0z"], merge: ["M5 4h14l-7 8z"],
+    table: ["M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4H3z"], layers: ["M12 3l9 5-9 5-9-5z"], flows: ["M3 5c7.5 0 9 7 18 7-9 0-10.5 7-18 7z"],
+    chart: ["M7 18v-3l4-4 3 3 5-6v10z"], book: ["M6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5v-14A2.5 2.5 0 0 1 6.5 3z"],
+    bruecke: ["M3 10c3 5 15 5 18 0v7H3z"], seitenleiste: ["M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4z"], legende: ["M3 4h5v16H3z"],
+    vollbild: ["M8 8h8v8H8z"], fit: ["M8 9h8v6H8z"], sun: ["M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"], moon: ["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"],
+    bild: ["M4 18l5-6 4 4 3-3 4 5z"], regler: ["M3 4h18v16H3z"]
+  };
   // [Pfade, gefüllt?]
   const P = {
+    bild: [["M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M4 18l5-6 4 4 3-3 4 5", "M16.5 8.5v.5"]],
     sun: [["M12 2v2", "M12 20v2", "M4.9 4.9l1.4 1.4", "M17.7 17.7l1.4 1.4", "M2 12h2", "M20 12h2", "M4.9 19.1l1.4-1.4", "M17.7 6.3l1.4-1.4", "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"]],
     moon: [["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"]],
     link: [["M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2", "M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"]],
@@ -104,6 +116,14 @@
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     if (!def) return svg;
+    // Grundwerte als Attribute: ohne Stylesheet sonst schwarze Flächen
+    for (const [k, v] of [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"]]) svg.setAttribute(k, v);
+    for (const d of AKZENT[name] || []) {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("class", "akzent");
+      svg.appendChild(p);
+    }
     for (const d of def[0]) {
       const p = document.createElementNS(NS, "path");
       p.setAttribute("d", d);

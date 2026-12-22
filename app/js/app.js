@@ -32,7 +32,7 @@
   const STANDARD = () => ({
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: J[J.length - 1], jahrAuto: true, vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
-    gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
+    ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
     thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, szp: false,
   });
   let Z = STANDARD();
@@ -48,9 +48,9 @@
   /* Ein Link zeigt überall dasselbe: Was er nicht nennt, hat den Standardwert. Nur persönliche Einstellungen (Design, Zoom,
      Details, Legende) bleiben. Beim Neuladen der eigenen Ansicht gilt der gemerkte Zustand samt der anderen Bereiche. */
   function ausAdresse(a, gemerkt) {
-    // Aufruf der Startseite (ohne Bereich in der Adresse): Sie beginnt mit dem Globus
-    if (!a) return Object.assign(gemerkt, { ansicht: "welt" });
-    if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache, ansicht: "welt" }); // nur „/de“ bzw. „/en“
+    // Aufruf der Startseite (ohne Bereich in der Adresse): Sie beginnt mit dem Flussdiagramm
+    if (!a) return Object.assign(gemerkt, { ansicht: "fluss" });
+    if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache, ansicht: "fluss" }); // nur „/de“ bzw. „/en“
     const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, simFarbe: gemerkt.simFarbe, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
     return adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
   }
@@ -62,7 +62,7 @@
     const z = Object.assign(s, roh);
     delete z.genau;
     z.kette = Object.assign(STANDARD().kette, roh.kette || {});
-    if (!P.laender.some((l) => l.id === z.land)) z.land = "AT"; // auch frühere Stände mit „AT-DE“
+    if (!P.laender.some((l) => l.id === z.land)) z.land = "AT"; // unbekannt, auch frühere Stände mit „AT-DE“
     if (!BEREICHE.some((b) => b[0] === z.bereich)) z.bereich = "staat";
     if (!ANSICHTEN.some((a) => a[0] === z.ansicht)) z.ansicht = "fluss";
     if (!["de", "en"].includes(z.sprache)) z.sprache = "en";
@@ -78,7 +78,7 @@
     if (!["richtung", "kategorie", "veraenderung"].includes(z.faerbung)) z.faerbung = "richtung";
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
-    for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
+    for (const k of ["zwischen", "intern", "festerMassstab", "tabelle", "details", "legende"]) z[k] = !!z[k];
     const w = Object.assign({ k: "bip_kopf_kkp", j: "neu", p: "globus", l: ["AUT"], d: null, h: true }, z.welt);
     if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
     if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "neu";
@@ -412,7 +412,11 @@
   function vollbildKlassen() {
     document.body.classList.toggle("vb-fluss", Z.ansicht === "fluss");
     if (!vollbild) wahlZeigen(false);
-    if (vollbild) document.documentElement.style.setProperty("--vb-nav", document.querySelector(".ansichten").offsetHeight + "px");
+    if (!vollbild) return;
+    const nav = document.querySelector(".ansichten");
+    document.documentElement.style.setProperty("--vb-nav", nav.offsetHeight + "px");
+    // Mit Menüband bleibt alles darüber stehen: Das Diagramm beginnt unter der Ansichtsleiste
+    document.documentElement.style.setProperty("--vb-oben", nav.getBoundingClientRect().bottom.toFixed(2) + "px");
   }
   /* Im Vollbild liegt die Auswahl (Land, Bereich, Jahr …) hinter einem Knopf, damit das Diagramm den Platz bekommt */
   function wahlZeigen(offen) {
@@ -422,7 +426,7 @@
   /* Summen stehen nur auf großen Bildschirmen in der feststehenden Werkzeugleiste, sonst rollen sie mit dem Inhalt weg */
   function kennzahlenOrt() {
     const kz = $("kennzahlen"), leiste = $("wz");
-    const oben = Z.ansicht === "fluss" && window.matchMedia("(min-width: 1101px) and (min-height: 700px)").matches;
+    const oben = !document.body.classList.contains("band-an") && Z.ansicht === "fluss" && window.matchMedia("(min-width: 1101px) and (min-height: 700px)").matches;
     if (oben) { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
     else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
   }
@@ -510,13 +514,7 @@
     kette.dims.forEach((d, i) => {
       const D = V.dims[d];
       const kurz = ds.dims[d].kurz;
-      const aufklappbar = [...D.map.values()].filter((k) => D.kinder.has(k.id));
-      const max = Math.max(0, ...aufklappbar.map((k) => k.tiefe + 1));
-      const offen = new Set(s.offen[d]);
-      const tiefe = Math.max(0, ...s.offen[d].map((id) => D.map.get(id).tiefe + 1));
-      // voll = so viele Ebenen sind überall aufgeklappt; tiefe = tiefste Ebene, die irgendwo offen ist
-      let voll = 0;
-      while (voll < max && aufklappbar.filter((k) => k.tiefe === voll).every((k) => offen.has(k.id))) voll++;
+      const { max, voll, tiefe } = tiefen(ds, d);
       const zeile = h("div", "stufe", null, raster);
       h("span", "stufe-n", kurz, zeile).title = ds.dims[d].name;
       const grp = h("span", "stufe-k", null, zeile);
@@ -571,15 +569,23 @@
     schalter("zwischen", "Zwischenebenen zeigen", "Aufgeklappte Knoten bleiben als Sammelknoten stehen");
     schalter("intern", "Interne Zahlungen zeigen", "Zahlungen zwischen Systemen (nicht additiv)");
     schalter("festerMassstab", "Fester Maßstab über die Jahre", "Balkenhöhen bleiben zwischen den Jahren vergleichbar");
-    if (Z.land === "AT-DE") {
-      schalter("gleicherMassstab", "Gleicher Maßstab für beide Länder", "In % des BIP: gleiche Höhe heißt gleicher BIP-Anteil");
-      schalter("synchron", "Aufklappen in beiden Ländern", "Aufklappen, Fokus und Ausblenden gelten für beide Länder, wo die Position existiert");
-    }
     const lab = h("label", "feld", null, opt);
     h("span", null, t("Kleine Positionen bündeln"), lab);
     const sel = h("select", null, null, lab);
     optionen(sel, [["0", t("nein")]].concat([["0.005", FF.fmt.prozent(0.5)], ["0.01", FF.fmt.prozentGanz(1)], ["0.02", FF.fmt.prozentGanz(2)], ["0.05", FF.fmt.prozentGanz(5)]].map(([v, p]) => [v, t("unter {p}", { p })])), String(Z.schwelle));
     sel.addEventListener("change", () => { Z.schwelle = +sel.value; alles(); });
+  }
+  /* Wie tief eine Stufe aufgeklappt ist: voll = überall, tiefe = tiefste Ebene, die irgendwo offen ist */
+  function tiefen(ds, d) {
+    const D = FF.modell.vorbereiten(ds).dims[d];
+    if (!D) return null;
+    const offenListe = sicht(ds).offen[d] || [];
+    const aufklappbar = [...D.map.values()].filter((k) => D.kinder.has(k.id));
+    const max = Math.max(0, ...aufklappbar.map((k) => k.tiefe + 1));
+    const offen = new Set(offenListe);
+    let voll = 0;
+    while (voll < max && aufklappbar.filter((k) => k.tiefe === voll).every((k) => offen.has(k.id))) voll++;
+    return { max, voll, tiefe: Math.max(0, ...offenListe.map((id) => D.map.get(id).tiefe + 1)) };
   }
   function setzeTiefe(d, t) {
     for (const ds of leitDs()) {
@@ -597,8 +603,7 @@
     for (const ds of aktiveDs()) {
       const s = sicht(ds);
       const V = FF.modell.vorbereiten(ds);
-      const pre = Z.land === "AT-DE" ? ds.land + ": " : "";
-      const chip = (text, titel, aktion, cls) => {
+            const chip = (text, titel, aktion, cls) => {
         const b = h("button", "chip" + (cls ? " " + cls : ""), null, ziel);
         b.type = "button";
         b.title = titel;
@@ -613,21 +618,16 @@
         const g = (s.gruppen[d] || []).find((x) => x.id === id);
         return g ? g.name : id;
       };
-      if (s.fokus) chip(pre + t("Fokus: {name}", { name: name(s.fokus.dim, s.fokus.id) }), t("Fokus aufheben"), () => { for (const x of betroffene(ds)) sicht(x).fokus = null; alles(); }, "an");
+      if (s.fokus) chip(t("Fokus: {name}", { name: name(s.fokus.dim, s.fokus.id) }), t("Fokus aufheben"), () => { sicht(ds).fokus = null; alles(); }, "an");
       for (const [d, ids] of Object.entries(s.versteckt)) for (const id of ids) {
-        chip(pre + t("ausgeblendet: {name}", { name: name(d, id) }), t("Wieder einblenden"), () => { for (const x of betroffene(ds)) { const sx = sicht(x); if (sx.versteckt[d]) sx.versteckt[d] = sx.versteckt[d].filter((y) => y !== id); } alles(); });
+        chip(t("ausgeblendet: {name}", { name: name(d, id) }), t("Wieder einblenden"), () => { const sx = sicht(ds); if (sx.versteckt[d]) sx.versteckt[d] = sx.versteckt[d].filter((y) => y !== id); alles(); });
       }
       for (const [d, gs] of Object.entries(s.gruppen)) for (const g of gs) {
-        chip(pre + t("Gruppe: {name}", { name: g.name }), t("Gruppe auftrennen"), () => { auftrennen(ds, d, g.id); });
+        chip(t("Gruppe: {name}", { name: g.name }), t("Gruppe auftrennen"), () => { auftrennen(ds, d, g.id); });
       }
     }
     ziel.hidden = !ziel.children.length;
   }
-  function betroffene(ds) {
-    if (verbunden() || Z.land !== "AT-DE" || !Z.synchron) return [ds];
-    return aktiveDs();
-  }
-
   /* ───────── Auswahl und Zusammenführen ───────── */
   const auswahl = new Map(); // key "dsid|knotenKey" → {ds, k}
   function auswahlLeiste() {
@@ -689,10 +689,9 @@
   function umschalten(ds, k) {
     if (k.art === "gruppe") { auftrennen(ds, k.dim, k.id); return; }
     if (k.art === "saldo" || k.art === "auto") return;
-    for (const x of betroffene(ds)) {
-      const D = FF.modell.vorbereiten(x).dims[k.dim];
-      if (!D || !D.map.has(k.id)) continue;
-      const s = sicht(x);
+    const D = FF.modell.vorbereiten(ds).dims[k.dim];
+    if (D && D.map.has(k.id)) {
+      const s = sicht(ds);
       const offen = new Set(s.offen[k.dim] || []);
       if (offen.has(k.id)) {
         // zuklappen samt Nachfahren
@@ -703,24 +702,17 @@
     alles();
   }
   function setzeFokus(ds, k) {
-    for (const x of betroffene(ds)) {
-      const D = FF.modell.vorbereiten(x).dims[k ? k.dim : "x"];
-      if (k && x !== ds && (!D || !D.map.has(k.id))) continue;
-      sicht(x).fokus = k ? { dim: k.dim, id: k.id } : null;
-    }
+    sicht(ds).fokus = k ? { dim: k.dim, id: k.id } : null;
     alles();
   }
   function ausblenden(ds, k) {
-    for (const x of betroffene(ds)) {
-      const D = FF.modell.vorbereiten(x).dims[k.dim];
-      if (x !== ds && (!D || !D.map.has(k.id))) continue;
-      const s = sicht(x);
-      s.versteckt[k.dim] = (s.versteckt[k.dim] || []).concat([k.id]);
-    }
+    const s = sicht(ds);
+    s.versteckt[k.dim] = (s.versteckt[k.dim] || []).concat([k.id]);
     detail = null;
     alles();
     melde(t("Ausgeblendet: {name}", { name: k.name }), true);
   }
+
   function auswahlUmschalten(ds, k) {
     const key = ds.id + "|" + k.key;
     if (auswahl.has(key)) auswahl.delete(key);
@@ -740,6 +732,23 @@
     graphen = aktiveDs().map((ds) => FF.modell.baue(ds, verbunden() ? ketteFuer(ds) : kid, Z.jahr, modellZustand(ds)));
   }
 
+  /* Statusleiste und Positionsbaum (js/rahmen.js) */
+  function rahmenStand() {
+    const g = Z.ansicht === "fluss" ? graphen.find((x) => x && !x.fehler) : null;
+    const ji = J.indexOf(Z.jahr);
+    FF.rahmen.stand({
+      texte: [landName(Z.land), Z.jahr, g && g.kette.name, g && t("{n} Positionen", { n: g.knoten.length })],
+      graph: g,
+      wert: (k) => (k.werte && k.werte[ji] != null ? FF.fmt.wert(k.werte[ji], "mrd") : ""),
+      waehle: (k) => waehlePosition(g, k),
+      dim: (d) => FF.modell.vorbereiten(g.ds).dims[d] && Object.assign({ name: g.ds.dims[d].name }, FF.modell.vorbereiten(g.ds).dims[d]),
+      umschalten: (k) => umschalten(g.ds, k),
+      tiefe: (d) => tiefen(g.ds, d),
+      setzeTiefe,
+      ausblenden: (k) => ausblenden(g.ds, k)
+    });
+  }
+
   function hoeheFuer(gs) {
     let n = 4;
     for (const g of gs) {
@@ -753,8 +762,7 @@
     if (vollbild) {
       // Im Vollbild die verfügbare Höhe ausfüllen; mehr Positionen als Platz → senkrecht rollen
       const flaeche = $("diagramme");
-      const reihen = !Z.kombi && gs.length > 1 && window.innerWidth < 1100 ? gs.length : 1;
-      const frei = Math.floor((flaeche.clientHeight - 8 - reihen * 30 - (reihen - 1) * 16) / reihen) - 6;
+      const frei = flaeche.clientHeight - 8 - 30 - 6;
       return Math.round(Math.min(3200, Math.max(bedarf, frei, klein ? 280 : 360)));
     }
     return Math.round(Math.min(3200, Math.max(klein ? 400 : 540, bedarf)));
@@ -778,26 +786,17 @@
     const ziel = $("diagramme");
     const gs = graphen;
     ziel._breite = ziel.clientWidth;
-    const laender = gs.length > 1 && !verbunden();
-    ziel.classList.toggle("zwei", laender);
     const vorhanden = [...ziel.children];
     const H = verbunden() ? null : hoeheFuer(gs);
     const ji = J.indexOf(Z.jahr);
     const vgl = Z.vgl ? J.indexOf(Z.vgl) : null;
     const massstabJahre = Z.festerMassstab ? J.map((_, i) => i) : null;
-    // Gemeinsamer Maßstab im Ländervergleich, passend zur gewählten Einheit: gleiche Höhe heißt
-    // gleicher Betrag (Mrd. €), gleicher BIP-Anteil (% des BIP) bzw. gleicher Anteil an der Summe (% der Summe).
     let kyListe = gs.map(() => null);
     if (verbunden() && gs.length > 1 && gs.every((g) => !g.fehler)) {
       // Verbundene Bereiche: ein Maßstab, damit gleiche Höhe gleichen Betrag heißt
       const breite = Math.max(320, (ziel.clientWidth || 800) - 20);
       const k = Math.min(...gs.map((g) => FF.layout.berechne(g, { breite, hoehe: hoeheFuer([g]), ji, massstabJahre, knotenBreite: 12 }).ky));
       kyListe = gs.map(() => k);
-    } else if (laender && Z.gleicherMassstab && gs.every((g) => !g.fehler)) {
-      const breite = Math.max(320, (ziel.clientWidth || 800) / (window.innerWidth < 1100 ? 1 : 2) - 20);
-      const bezug = gs.map((g) => vergleichsBezug(g));
-      const k = Math.min(...gs.map((g, i) => FF.layout.berechne(g, { breite, hoehe: H, ji, massstabJahre, knotenBreite: 12 }).ky * bezug[i]));
-      kyListe = bezug.map((b) => k / b);
     }
     gs.forEach((g, i) => {
       let karte = vorhanden[i];
@@ -828,7 +827,7 @@
       FF.sankey.zeichne(huelle, g, {
         ji, vgl, faerbung: Z.faerbung, einheit: Z.einheit, hoehe: H || hoeheFuer([g]), zoom: Z.zoom, ky: kyListe[i], massstabJahre,
         // Verbunden stehen mehr Spalten nebeneinander: nicht stauchen, sondern waagrecht rollen
-        minSpalte: g.ds.simId ? (window.innerWidth < 700 ? 200 : 140) : laender && window.innerWidth >= 1100 ? 110 : null,
+        minSpalte: g.ds.simId ? (window.innerWidth < 700 ? 200 : 140) : null,
         animiert, auswahl: auswahlKeys, tooltip,
         effekt: simEffekt(g), effektFarben: Z.simFarbe === "effekt",
         beiVerschieben: () => { $("b-zuruecksetzen").disabled = false; },
@@ -934,11 +933,6 @@
       b.addEventListener("click", () => document.querySelector(`#diagramme .diagramm-karte[data-ds="${ds.id}"]`)?.scrollIntoView({ block: "start", behavior: weniger() ? "auto" : "smooth" }));
     });
   }
-  function vergleichsBezug(g) {
-    if (Z.einheit === "bip") return g.ds.bip.werte[Z.jahr] || 1;
-    if (Z.einheit === "anteil") return g.knoten.filter((x) => x.stufe === g.hub && x.art !== "saldo" && x.art !== "zwischen" && !x.intern).reduce((s, x) => s + (x.werte[g.ji] || 0), 0) || 1;
-    return 1;
-  }
   function spaltenSumme(g, k) {
     if (k.art === "saldo") return g.knoten.filter((x) => x.stufe === g.hub && x.art !== "saldo" && x.art !== "zwischen").reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
     return g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo" && x.art !== "zwischen" && !x.intern).reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
@@ -996,7 +990,7 @@
     FF.panel.begriffListe(ziel, g.knoten.map(eintrag).filter(Boolean), [g.ds]);
   }
 
-  /* Detailansicht: am Desktop Seitenleiste, schmal und im Ländervergleich ein Blatt von unten */
+  /* Detailansicht: am Desktop Seitenleiste, schmal und verbunden ein Blatt von unten */
   const istBlatt = () => window.innerWidth <= 1100 || graphen.length > 1 || vollbild;
   function panelLeer(panel) {
     FF.panel.start(panel, graphen);
@@ -1208,8 +1202,7 @@
     if (Z.ansicht !== "fluss") return;
     for (const ds of dsListe) {
       const V = FF.modell.vorbereiten(ds);
-      const pre = Z.land === "AT-DE" ? ds.land + ": " : "";
-      const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
+            const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
       const chips = h("div", "sim-chips", null, ziel);
       const imBild = new Set(g ? g.paare.flatMap((p) => ds.fakten.find((f) => f.id === p.fakt).dims) : []);
       let fremd = 0;
@@ -1227,7 +1220,7 @@
         b.appendChild(FF.icon("x", "x"));
         b.addEventListener("click", () => { FF.sim.setze(simVon(ds), x.dim, [x.id], 1); alles(false); });
       }
-      if (fremd) h("p", "klein", pre + t("{n} Änderung(en) betreffen eine Gliederung, die dieses Diagramm nicht enthält. Sie bleiben gespeichert.", { n: fremd }), ziel);
+      if (fremd) h("p", "klein", t("{n} Änderung(en) betreffen eine Gliederung, die dieses Diagramm nicht enthält. Sie bleiben gespeichert.", { n: fremd }), ziel);
     }
     if (andere) h("p", "klein", t("{n} weitere Änderung(en) in anderen Bereichen oder Ländern sind gespeichert.", { n: andere }), ziel);
   }
@@ -1243,10 +1236,6 @@
       // Hinweis nur bei vorläufigen oder geschätzten Werten (ds.jahrFest: sprachunabhängig, siehe sprache.js)
       const genannt = graphen.some((g) => g && g.ds === ds && (g.paare || []).some((p) => p.jahrHinweis && p.jahrHinweis[Z.jahr]));
       if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr] && !genannt) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
-    }
-    if (Z.land === "AT-DE" && Z.ansicht === "fluss") {
-      if (!Z.gleicherMassstab) texte.add(t("Jedes Land hat einen eigenen Maßstab: gleiche Höhe heißt nicht gleicher Wert. Für den Vergleich unter „Ebenen“ den gleichen Maßstab einschalten."));
-      else if (Z.einheit === "mrd") texte.add(t("Gleicher Maßstab in Mrd. €: Österreichs Beträge sind rund ein Achtel der deutschen und erscheinen entsprechend schmal. Für einen Strukturvergleich „% des BIP“ wählen."));
     }
     for (const x of texte) h("p", null, x, ziel);
     ziel.hidden = !texte.size;
@@ -1331,7 +1320,7 @@
         zeichneAlle(true);
       },
       beiZuruecksetzen: () => {
-        for (const l of Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land]) delete Z.sz[l];
+        delete Z.sz[Z.land];
         alles();
       },
       beiSchliessen: () => { setzeSzenarien(false); $("b-szenarien").focus(); },
@@ -1357,21 +1346,21 @@
         merke();
       },
       beiZuruecksetzen: () => {
-        for (const l of Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land]) delete Z.sz[l];
+        delete Z.sz[Z.land];
         alles();
       },
     });
   }
   function ueberleitungen() {
     FF.ueberleitung.zeichne($("ansicht-ueberleitung"), {
-      laender: Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land], landName, ji: J.indexOf(Z.jahr), vgl: Z.vgl ? J.indexOf(Z.vgl) : null,
+      land: Z.land, landName, ji: J.indexOf(Z.jahr), vgl: Z.vgl ? J.indexOf(Z.vgl) : null,
       einheit: uebEinheit(), beiVerweis: oeffneVerweis,
     });
   }
   /* Von der Überleitung ins Diagramm: Bereich und Gliederung wählen, Position zeigen */
   function oeffneVerweis(v) {
     const ds = P.datensaetze.find((d) => d.id === v.ds);
-    if (Z.land !== "AT-DE") Z.land = ds.land;
+    Z.land = ds.land;
     Z.bereich = ds.bereich;
     if (v.kette) Z.kette[ds.bereich] = v.kette;
     Z.ansicht = "fluss";
@@ -1447,6 +1436,7 @@
       $("ansicht-" + Z.ansicht).hidden = true;
       $("ansicht-fehlt").textContent = t("Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.", { land: landName(Z.land) });
     }
+    FF.band.stand(Z.ansicht, Z.tabelle, !$("ansicht-fehlt").hidden);
     vollbildKlassen();
     kennzahlenZeigen();
     farbModusKnopf();
@@ -1466,7 +1456,9 @@
       auswahlLeiste();
       zeichneAlle(animiert !== false);
       zeigeDetail(false);
+      rahmenStand();
     } else if (Z.ansicht === "zeit") {
+      rahmenStand();
       zeitansicht();
     } else if (fehlt) {
       $("kennzahlen").hidden = true;
@@ -1505,6 +1497,8 @@
   }
   function suchfeld() {
     const inp = $("w-suche"), box = $("suche-liste");
+    /* Befehle und Länder (js/befehle.js) stehen in derselben Suche wie die Positionen */
+    const befehle = () => FF.befehle.liste().map((x) => ({ name: x.name, n: norm(x.name), stufe: t(x.art), pfad: "", ic: x.ic, fn: x.fn }));
     let treffer = [], aktiv = -1;
     const zu = () => { box.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); aktiv = -1; };
     const markiere = (i) => {
@@ -1517,7 +1511,7 @@
       box.replaceChildren();
       if (q.length < 2) { zu(); return; }
       const teile = q.split(/\s+/), ds = aktiveDs()[0];
-      treffer = suchKandidaten().filter((x) => teile.every((w) => x.n.includes(w)))
+      treffer = suchKandidaten().concat(befehle()).filter((x) => teile.every((w) => x.n.includes(w)))
         .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.length - b.name.length).slice(0, 12);
       if (!treffer.length) { const li = h("li", "suche-leer", t("Keine Position gefunden"), box); li.setAttribute("role", "option"); li.setAttribute("aria-disabled", "true"); }
       treffer.forEach((x, i) => {
@@ -1525,7 +1519,7 @@
         li.id = "su-" + i;
         li.setAttribute("role", "option");
         const n = h("span", "su-n", null, li);
-        const sy = FF.symbol(ds, x.d, x.id);
+        const sy = x.fn ? x.ic : FF.symbol(ds, x.d, x.id);
         if (sy) n.appendChild(FF.icon(sy));
         n.appendChild(document.createTextNode(x.name));
         h("span", "su-p", x.stufe + (x.pfad ? " · " + x.pfad : ""), li);
@@ -1540,7 +1534,7 @@
       zu();
       inp.value = "";
       inp.blur();
-      zeigePosition(x.d, x.id);
+      if (x.fn) x.fn(); else zeigePosition(x.d, x.id);
     };
     inp.addEventListener("input", zeige);
     inp.addEventListener("focus", () => { if (inp.value.trim().length >= 2) zeige(); });
@@ -1675,6 +1669,16 @@
     $("b-einpassen").addEventListener("click", einpassen);
     $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
     $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
+    const dateiname = () => `fiscal-flow_${Z.land}_${Z.bereich}_${Z.jahr}`.toLowerCase();
+    const exportTitel = () => `Fiscal Flow · ${landName(Z.land)} · ${Z.jahr}`;
+    $("x-csv").addEventListener("click", () => FF.export.csv(dateiname(), graphen.filter((g) => !g.fehler).map((g) => {
+      const kasten = document.createElement("div");
+      flussTabelle(kasten, g);
+      return kasten.querySelector("table");
+    })));
+    $("x-svg").addEventListener("click", () => FF.export.svg(dateiname(), diagrammBilder(), exportTitel()));
+    $("x-png").addEventListener("click", () => FF.export.png(dateiname(), diagrammBilder(), exportTitel()));
+    $("x-quellen").addEventListener("click", () => { Z.ansicht = "quellen"; alles(); });
     $("b-vb-ende").addEventListener("click", () => setzeVollbild(false));
     $("b-auswahl").addEventListener("click", () => wahlZeigen(!document.body.classList.contains("auswahl-offen")));
     window.addEventListener("resize", kennzahlenOrt);
@@ -1841,6 +1845,8 @@
     if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); ro.observe(wz); }
   })();
   lade();
+  FF.band.start(() => alles(false));
+  FF.rahmen.start();
   verdrahten();
   alles(false);
   // Vorschau als Claude-Artefakt: Zustand über ein Neuladen der Seite hinweg behalten (anderswo ohne Wirkung)

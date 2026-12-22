@@ -45,12 +45,11 @@
 
   const KLASSE = { start: "u-summe", summe: "u-summe", ergebnis: "u-summe", rest: "u-summe", teil: "u-teil", plus: "u-plus", minus: "u-minus", info: "u-teil" };
 
-  function rechnung(ziel, u, opt, bereich, mitLand) {
+  function rechnung(ziel, u, opt, bereich) {
     const { ji, vgl, einheit } = opt;
     const J = FF.daten.jahre;
     const teiler = einheit === "bip" ? u.bip[ji] : 1;
     const block = h("div", "ueb-land", null, ziel);
-    if (mitLand) h("h3", null, opt.landName(u.land), block);
     const mitVgl = vgl != null && vgl !== ji;
     const t = h("table", "daten ueb", null, block);
     h("caption", "unsichtbar", `${u.titel} – ${opt.landName(u.land)} ${J[ji]}`, t);
@@ -98,7 +97,7 @@
     }
   }
 
-  /* opt: { laender, landName, ji, vgl, einheit, beiVerweis(v) } */
+  /* opt: { land, landName, ji, vgl, einheit, beiVerweis(v) } */
   function zeichne(ziel, opt) {
     const offen = new Set([...ziel.querySelectorAll("details[open]")].map((d) => d.dataset.id));
     ziel.replaceChildren();
@@ -111,13 +110,11 @@
       h("i", "leg-m " + cls, null, s);
       s.appendChild(document.createTextNode(FF.t(text)));
     }
-    const zwei = opt.laender.length > 1;
     const bip = opt.einheit === "bip";
-    if (zwei && !bip) h("p", "klein", FF.t("Je Land eigener Maßstab; für einen Vergleich „% des BIP“ wählen."), kopf);
     const jahre = FF.daten.jahre.map((_, i) => i);
     for (const id of new Set(alle().map((u) => u.id))) {
-      const us = opt.laender.map((l) => alle().find((u) => u.id === id && u.land === l)).filter(Boolean);
-      const u0 = us[0];
+      const u0 = alle().find((u) => u.id === id && u.land === opt.land);
+      if (!u0) continue;
       const karte = h("section", "karte ueb-karte", null, ziel);
       karte.id = "ueb-" + id;
       karte.tabIndex = -1;
@@ -126,15 +123,13 @@
       const rest = u0.schritte.some((s) => s.art === "rest");
       h("span", "etikett", FF.t(u0.vergleich ? "Vergleich, keine Rechnung" : rest ? "nicht genau zuordenbar" : "geht genau auf"), titel);
       h("p", null, u0.text, karte);
-      const reihe = h("div", "ueb-reihe" + (zwei ? " zwei" : ""), null, karte);
-      // Maßstab über alle Jahre fest; in % des BIP für beide Länder gleich
-      const gr = us.map((u) => grenzen(u, jahre, (ji) => (bip ? u.bip[ji] : 1)));
-      const gemeinsam = [Math.min(...gr.map((g) => g[0])), Math.max(...gr.map((g) => g[1]))];
-      us.forEach((u, i) => rechnung(reihe, u, opt, bip ? gemeinsam : gr[i], zwei));
+      const reihe = h("div", "ueb-reihe", null, karte);
+      // Maßstab über alle Jahre fest
+      rechnung(reihe, u0, opt, grenzen(u0, jahre, (ji) => (bip ? u0.bip[ji] : 1)));
       if (u0.gruende) {
         h("h3", null, FF.t("Warum sich die Werte unterscheiden"), karte);
         const ul = h("ul", "einfach", null, karte);
-        for (const g of new Set(us.flatMap((u) => u.gruende))) h("li", null, g, ul);
+        for (const g of new Set(u0.gruende)) h("li", null, g, ul);
       }
       h("h3", null, FF.t("Im Diagramm ansehen"), karte);
       const leiste = h("div", "aktionen", null, karte);
@@ -153,7 +148,7 @@
       det.open = offen.has(id);
       h("summary", null, FF.t("Herkunft der Werte"), det);
       const ul = h("ul", "quellen", null, det);
-      for (const q of new Set(us.flatMap((u) => u.schritte.map((s) => s.quelle)).filter(Boolean))) FF.panel.quelleEintrag(q, ul);
+      for (const q of new Set(u0.schritte.map((s) => s.quelle).filter(Boolean))) FF.panel.quelleEintrag(q, ul);
     }
   }
 

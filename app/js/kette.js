@@ -180,6 +180,7 @@
     auswahl("art", t("Staatsausgaben"), [["cofog", t("nach Aufgabenbereichen")], ["esvg", t("nach Ausgabenarten")]], zust().a, (v) => { zust().a = v; zust().k = null; aendern(); });
     const alleKeys = [...m.knoten.values()].map((k) => [k.key, `${k.name} – ${stufe(k.key)}`]);
     auswahl("pos", t("Position"), [["", t("wählen …")]].concat(alleKeys), zust().k || "", (v) => waehle(v || null));
+    if (FF.band) FF.band.felder(leiste);
     h("h2", null, t("Gesamtkette {land} {jahr}", { land: t(land === "AT" ? "Österreich" : "Deutschland"), jahr: m.jahr }), ziel);
     h("p", "klein", t("Die Stufen sind keine durchlaufende Geldmenge: BIP-Bestandteile werden nicht an den Staat weitergeleitet, und Spalten dürfen nicht addiert werden. Jede Verbindung nennt ihre Art."), ziel);
     const leg = h("ul", "kette-legende", null, ziel);

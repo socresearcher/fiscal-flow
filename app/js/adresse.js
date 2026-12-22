@@ -19,7 +19,7 @@
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
-  const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale", gleicherMassstab: "samescale", synchron: "sync" };
+  const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale" };
   const rueck = (karte, wert) => Object.keys(karte).find((k) => karte[k] === wert);
 
   const codiere = (x) => encodeURIComponent(x).replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%3B/g, ";");
@@ -102,12 +102,11 @@
         wenn(Z.faerbung !== S.faerbung, "colour", FAERBUNG[Z.faerbung]);
         wenn(Z.schwelle !== S.schwelle, "bundle", String(Z.schwelle));
         for (const [feld, name] of Object.entries(SCHALTER)) wenn(Z[feld] !== S[feld], name, Z[feld] ? "1" : "0");
-        const laender = Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land];
         if (kombi) {
           for (const ds of FF.verbund.teile(Z.land, kombi)) if (Z.sicht[ds.id]) sichtParameter(Z.sicht[ds.id], sichtStandard(ds.id), "." + ds.id.slice(3), p);
-        } else for (const l of laender) {
-          const id = l + "-" + Z.bereich;
-          if (Z.sicht[id]) sichtParameter(Z.sicht[id], sichtStandard(id), laender.length > 1 ? "." + l.toLowerCase() : "", p);
+        } else {
+          const id = Z.land + "-" + Z.bereich;
+          if (Z.sicht[id]) sichtParameter(Z.sicht[id], sichtStandard(id), "", p);
         }
       }
     }
@@ -165,9 +164,9 @@
         const s = sichtLesen(q, "." + teil);
         if (s) z.sicht[land + "-" + teil] = s;
       }
-      else for (const l of land === "AT-DE" ? ["AT", "DE"] : [land]) {
-        const s = sichtLesen(q, land === "AT-DE" ? "." + l.toLowerCase() : "");
-        if (s) z.sicht[l + "-" + z.bereich] = s;
+      else {
+        const s = sichtLesen(q, "");
+        if (s) z.sicht[land + "-" + z.bereich] = s;
       }
     }
     for (const k of Object.keys(z)) if (z[k] === undefined) delete z[k];

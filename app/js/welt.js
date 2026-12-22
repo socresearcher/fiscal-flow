@@ -678,7 +678,7 @@
     sel.addEventListener("change", () => fn(sel.value));
   }
   function aufbauen() {
-    const fokus = document.activeElement && ziel.contains(document.activeElement) ? document.activeElement.id : null;
+    const fokus = document.activeElement && (ziel.contains(document.activeElement) || document.activeElement.closest(".welt-leiste")) ? document.activeElement.id : null;
     ziel.replaceChildren();
     if (!D().kennzahlen.some((k) => k.id === zust().k)) zust().k = "bip_kopf_kkp";
     const k = kennzahl(zust().k);
@@ -698,6 +698,7 @@
     const alle = Object.keys(D().laender).map((i) => [i, landName(i)]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell()));
     auswahl(leiste, t("Land hinzufügen"), { id: "l", liste: [[null, [["", t("wählen …")]].concat(alle.filter((x) => !zust().l.includes(x[0])))]] }, "",
       (v) => { if (v) umschaltenLand(v); });
+    if (FF.band) FF.band.felder(leiste);
 
     const liste = werteAlle(k.id, zust().j), kl = klassen(liste);
     h("h2", null, `${name(k)} · ${t(EINHEITEN[k.einheit])} · ${zust().j === "neu" ? t("je Land neuestes") : zust().j}`, ziel);
