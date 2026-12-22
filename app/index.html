@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.4.0">
+  <link rel="stylesheet" href="css/app.css?v=1.4.1">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -83,15 +83,8 @@
           </div>
           <button type="button" class="btn" id="b-ebenen" aria-label="Levels and filters" title="Levels and filters" data-t-title="Ebenen und Filter" data-t-label="Ebenen und Filter" aria-expanded="false" aria-controls="ebenen"><span data-ic="layers"></span><span data-t="Ebenen">Levels</span></button>
           <button type="button" class="btn" id="b-tabelle" aria-pressed="false" aria-label="Table instead of diagram" title="Show the flows as a table instead of a diagram" data-t-title="Flüsse als Tabelle statt als Diagramm" data-t-label="Tabelle statt Diagramm"><span data-ic="table"></span><span data-t="Tabelle">Table</span></button>
-          <div class="gruppe-knoepfe zoom" role="group" aria-label="Zoom" data-t-label="Zoom">
-            <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
-            <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
-            <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
-            <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
-          </div>
+          <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
           <span class="werkzeug-rechts">
-            <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
-            <span class="trenner" aria-hidden="true"></span>
             <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
             <button type="button" class="btn nur-vollbild" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
             <button type="button" class="btn" id="b-vollbild" aria-label="Full screen" aria-pressed="false" title="Show the diagram in full screen (F)" data-t-title="Diagramm im Vollbild zeigen (F)" data-t-label="Vollbild"><span data-ic="vollbild"></span><span data-t="Vollbild">Full screen</span></button>
@@ -101,6 +94,12 @@
         <div class="zustand" id="zustand"></div>
         <div class="auswahl-leiste" id="auswahl" hidden></div>
         <div class="diagramme" id="diagramme"></div>
+        <div class="gruppe-knoepfe zoom" id="zoomleiste" role="group" aria-label="Zoom" data-t-label="Zoom">
+          <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
+          <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
+          <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
+          <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
+        </div>
         <div class="legende" id="legende" role="group" aria-label="Legend" data-t-label="Legende"></div>
       </div>
       <aside class="panel leer" id="panel" aria-label="Details" data-t-label="Details" tabindex="-1"></aside>
@@ -165,8 +164,8 @@
         <p>Under <em>Scenarios</em> you move policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and see revenue, expenditure and balance next to the official figures of 2024. The calculation is static: no avoidance and no effects on the economy. Amounts with a source come from the study named there; two sources are not automatically compatible, and measures can overlap. The costs of not acting are listed separately and are not added in.</p>
         <h3>Zoom and move</h3>
         <ul class="tipps-ic">
-          <li><span data-ic="zoom-in"></span><span>Zoom buttons, Ctrl + mouse wheel or pinch with two fingers.</span></li>
-          <li><span data-ic="hand"></span><span>Drag with the mouse or swipe with one finger to move the section shown.</span></li>
+          <li><span data-ic="zoom-in"></span><span>Zoom buttons at the lower right of the diagram, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
+          <li><span data-ic="hand"></span><span>Drag anywhere with the mouse or swipe with one finger to move the section shown.</span></li>
           <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; country, area and year stay selectable. “Exit” or Esc returns.</span></li>
         </ul>
         <h3>Keyboard</h3>
@@ -202,8 +201,8 @@
         <p>Unter <em>Szenarien</em> drehst du an Stellschrauben (Steuern, CO₂-Preis, Vermögensteuer, Pensionen, schädliche Subventionen, Ausgaben) und siehst Einnahmen, Ausgaben und Saldo neben den amtlichen Werten von 2024. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Beträge mit Quelle stammen aus der dort genannten Studie; zwei Quellen passen nicht automatisch zusammen, und Maßnahmen können sich überschneiden. Die Kosten des Nicht-Handelns stehen getrennt und werden nicht eingerechnet.</p>
         <h3>Zoomen und Verschieben</h3>
         <ul class="tipps-ic">
-          <li><span data-ic="zoom-in"></span><span>Lupen-Knöpfe, Strg + Mausrad oder zwei Finger spreizen.</span></li>
-          <li><span data-ic="hand"></span><span>Mit der Maus ziehen oder mit einem Finger wischen, um den Ausschnitt zu verschieben.</span></li>
+          <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe rechts unten am Diagramm, Strg + Mausrad oder mit zwei Fingern.</span></li>
+          <li><span data-ic="hand"></span><span>Mit der Maus an beliebiger Stelle ziehen oder mit einem Finger wischen, um den Ausschnitt zu verschieben.</span></li>
           <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; Land, Bereich und Jahr bleiben wählbar. „Beenden“ oder Esc kehrt zurück.</span></li>
         </ul>
         <h3>Tastatur</h3>
@@ -279,22 +278,23 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.4.0"></script>
-  <script src="daten/texte-en.js?v=1.4.0"></script>
-  <script src="daten/szenarien.js?v=1.4.0"></script>
-  <script src="js/icons.js?v=1.4.0"></script>
-  <script src="js/symbole.js?v=1.4.0"></script>
-  <script src="js/sprache.js?v=1.4.0"></script>
-  <script src="js/adresse.js?v=1.4.0"></script>
-  <script src="js/format.js?v=1.4.0"></script>
-  <script src="js/modell.js?v=1.4.0"></script>
-  <script src="js/simulation.js?v=1.4.0"></script>
-  <script src="js/layout.js?v=1.4.0"></script>
-  <script src="js/sankey.js?v=1.4.0"></script>
-  <script src="js/vergleich.js?v=1.4.0"></script>
-  <script src="js/panel.js?v=1.4.0"></script>
-  <script src="js/ueberleitung.js?v=1.4.0"></script>
-  <script src="js/szenarien.js?v=1.4.0"></script>
-  <script src="js/app.js?v=1.4.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.4.1"></script>
+  <script src="daten/texte-en.js?v=1.4.1"></script>
+  <script src="daten/szenarien.js?v=1.4.1"></script>
+  <script src="js/icons.js?v=1.4.1"></script>
+  <script src="js/symbole.js?v=1.4.1"></script>
+  <script src="js/sprache.js?v=1.4.1"></script>
+  <script src="js/adresse.js?v=1.4.1"></script>
+  <script src="js/format.js?v=1.4.1"></script>
+  <script src="js/modell.js?v=1.4.1"></script>
+  <script src="js/simulation.js?v=1.4.1"></script>
+  <script src="js/gesten.js?v=1.4.1"></script>
+  <script src="js/layout.js?v=1.4.1"></script>
+  <script src="js/sankey.js?v=1.4.1"></script>
+  <script src="js/vergleich.js?v=1.4.1"></script>
+  <script src="js/panel.js?v=1.4.1"></script>
+  <script src="js/ueberleitung.js?v=1.4.1"></script>
+  <script src="js/szenarien.js?v=1.4.1"></script>
+  <script src="js/app.js?v=1.4.1"></script>
 </body>
 </html>

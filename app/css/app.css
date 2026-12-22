@@ -185,6 +185,15 @@ body.ohne-details .panel { display: none; }
 .diagramm-spalte { min-width: 0; }
 .werkzeug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .gruppe-knoepfe.zoom { gap: 2px; }
+/* Zoom gehört zum Diagramm: rechts darunter, bleibt bei hohen Diagrammen am unteren Fensterrand erreichbar */
+#zoomleiste {
+  position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 3; display: flex; width: max-content; margin: 8px 0 8px auto;
+  padding: 3px; background: var(--surface); border: 1px solid var(--linie); border-radius: calc(var(--rund) + 3px); box-shadow: var(--schatten);
+}
+#zoomleiste[hidden] { display: none; }
+#zoomleiste .btn { border-color: transparent; }
+/* „Zurücksetzen“ erscheint nur, wenn es etwas zurückzusetzen gibt */
+#b-zuruecksetzen:disabled { display: none; }
 
 /* ───── Suche ───── */
 .suche { position: relative; flex: 0 1 240px; min-width: 160px; }
@@ -225,7 +234,9 @@ body.ohne-details .panel { display: none; }
 .diagramme { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .diagramm-titel { font-size: .95rem; font-weight: 600; margin: 0 0 4px; }
 .huelle { overflow-x: auto; overflow-y: hidden; border-radius: var(--rund); background: var(--surface); outline: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
-.huelle.zieht { cursor: grabbing; user-select: none; }
+.huelle.zieht, .huelle.zieht * { cursor: grabbing; }
+.huelle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.huelle svg { cursor: grab; }
 .huelle svg { display: block; }
 
 /* Vergleich: Diagramme über die volle Breite, Details als schwebendes Blatt */
@@ -553,6 +564,12 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kz { min-width: 0; flex: 1 1 140px; }
   .kz-gruppe { flex: 1 1 100%; }
 }
+/* ───── Tablet: seltene Einstellungen hinter einem Knopf, damit die Leiste höchstens drei Zeilen braucht ───── */
+@media (min-width: 701px) and (max-width: 1100px) and (min-height: 521px) {
+  #b-optionen { display: inline-flex; }
+  .steuerung .feld.option { display: none; }
+  .steuerung.optionen-offen .feld.option:not([hidden]) { display: inline-flex; }
+}
 /* ───── Smartphone hoch: Auswahl, Kennzahlen und Werkzeuge verdichtet, damit das Diagramm früher beginnt ───── */
 @media (max-width: 700px) and (min-height: 521px) {
   .kopfzeile { padding-top: 6px; padding-bottom: 6px; }
@@ -584,7 +601,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   body:not(.vollbild) .werkzeug .suche { order: 0; flex: 1 1 calc(100% - 2 * var(--hoehe) - 12px); min-width: 0; }
   body:not(.vollbild) #b-details { order: 1; }
   body:not(.vollbild) #b-vollbild { order: 2; }
-  body:not(.vollbild) #b-ebenen, body:not(.vollbild) #b-tabelle, body:not(.vollbild) .gruppe-knoepfe.zoom { order: 3; }
+  body:not(.vollbild) #b-ebenen, body:not(.vollbild) #b-tabelle { order: 3; }
   body:not(.vollbild) #b-zuruecksetzen { order: 4; margin-left: auto; }
 }
 /* Smartphone quer: Auswahl in zwei Zeilen, flache Kennzahlen, eine Werkzeugzeile */
@@ -693,7 +710,7 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
   .sankey .fl { fill-opacity: 1; forced-color-adjust: none; }
 }
 @media print {
-  .steuerung, .werkzeug, .panel, .kopf-rechts, .ebenen, .auswahl-leiste, .meldung { display: none !important; }
+  .steuerung, .werkzeug, #zoomleiste, .panel, .kopf-rechts, .ebenen, .auswahl-leiste, .meldung { display: none !important; }
   .kopfzeile { position: static; }
   .arbeitsflaeche { grid-template-columns: 1fr; }
 }
@@ -714,6 +731,7 @@ body.vollbild .zustand { grid-area: 3 / 1 / auto / -1; }
 body.vollbild .auswahl-leiste { grid-area: 4 / 1 / auto / -1; }
 body.vollbild .diagramme { grid-area: 5 / 1; }
 body.vollbild .legende { grid-area: 6 / 1; }
+body.vollbild #zoomleiste { grid-area: 5 / 1; position: static; align-self: end; justify-self: end; margin: 0 8px 8px 0; }
 /* Werkzeuge in zwei Zeilen: oben Land, Bereich, Jahr und „Beenden“ ganz rechts, darunter die übrigen */
 .vb-wahl { flex-wrap: wrap; gap: 8px; }
 body.vollbild .werkzeug-rechts { display: contents; }
@@ -740,7 +758,7 @@ body.vollbild #ansicht-fluss > .panel.leer, body.vollbild.ohne-details #ansicht-
 @keyframes von-rechts { from { transform: translateX(40px); opacity: 0; } }
 body.vollbild .meldung { z-index: 50; }
 body.vollbild .tooltip { z-index: 60; }
-@media (max-height: 520px), (max-width: 900px) {
+@media (max-height: 520px), (max-width: 700px) {
   body.vollbild .werkzeug .btn:not(#b-vollbild):not(.zoomwert) .ic + span { display: none; }
   body.vollbild .werkzeug .btn:not(#b-vollbild):not(.zoomwert) { width: var(--hoehe); padding: 0; }
 }

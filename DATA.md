@@ -40,7 +40,7 @@ Run `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
-English version. Version 1.4.0: 596 cross-checks, 0 deviations.
+English version. Version 1.4.1: 596 cross-checks, 0 deviations.
 
 ## Known gaps
 

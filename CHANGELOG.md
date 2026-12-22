@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-22
+
+### Fixed
+
+- Pinch zoom in the flow diagram: the browser no longer takes over the gesture, the point under the fingers stays
+  put and nothing is redrawn until the fingers lift
+- Trackpad pinch and Ctrl + wheel zoom smoothly instead of jumping
+- Dragging with the mouse works everywhere in the diagram, also vertically
+
+### Changed
+
+- Zoom controls sit at the lower right of the diagram; "Reset" only appears when there is something to reset
+- Tablets: comparison year, unit and colouring are behind the settings button; buttons keep their labels in full screen
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

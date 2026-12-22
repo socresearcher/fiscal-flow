@@ -634,7 +634,7 @@
         const huelle = h("div", "huelle", null, karte);
         huelle.tabIndex = -1;
         h("div", "zf", null, huelle);
-        panning(huelle);
+        gesten(huelle);
       }
       karte.querySelector(".diagramm-titel").textContent = `${landName(g.ds.land)} · ${g.ds.titel} · ${Z.jahr}` + (g.ds.jahrStatus[Z.jahr] ? ` (${g.ds.jahrStatus[Z.jahr]})` : "");
       const huelle = karte.querySelector(".huelle");
@@ -1073,6 +1073,7 @@
     hinweiseAnzeigen();
     simLeiste();
     // „Zurücksetzen“ nur anbieten, wenn die Ansicht vom Standard abweicht
+    $("zoomleiste").hidden = Z.tabelle;
     $("b-zuruecksetzen").disabled = aktiveDs().every((ds) => JSON.stringify(normalSicht(ds, sicht(ds))) === JSON.stringify(normalSicht(ds, standardSicht(ds))));
     if (Z.ansicht === "fluss") {
       ebenenPanel();
@@ -1209,26 +1210,24 @@
     $("b-zoom-aus").disabled = Z.zoom <= 0.26;
     $("b-zoom-ein").disabled = Z.zoom >= 3.99;
   }
-  function setzeZoom(z, huelle, mx, my) {
-    const alt = Z.zoom;
-    Z.zoom = Math.min(4, Math.max(0.25, z));
-    if (Math.abs(alt - Z.zoom) < 1e-3) return;
-    const ziele = [...document.querySelectorAll("#diagramme .huelle")];
-    const merk = ziele.map((hh) => ({ hh, sx: hh.scrollLeft, sy: hh.scrollTop }));
+  /* Größe der Diagramme auf den Zoomwert setzen; um die Bildlage kümmert sich, wer zoomt */
+  function setzeZoom(z) {
+    const neu = Math.min(4, Math.max(0.25, z));
+    if (Math.abs(neu - Z.zoom) < 1e-3) return;
+    Z.zoom = neu;
     for (const svg of document.querySelectorAll("#diagramme svg.sankey")) {
       const vb = svg.viewBox.baseVal;
       svg.setAttribute("width", Math.round(vb.width * Z.zoom));
       svg.setAttribute("height", Math.round(vb.height * Z.zoom));
     }
-    const f = Z.zoom / alt;
-    for (const m of merk) {
-      const px = m.hh === huelle && mx != null ? mx : m.hh.clientWidth / 2;
-      const py = m.hh === huelle && my != null ? my : m.hh.clientHeight / 2;
-      m.hh.scrollLeft = (m.sx + px) * f - px;
-      m.hh.scrollTop = (m.sy + py) * f - py;
-    }
     zoomAnzeige();
     speichere();
+  }
+  /* Zoomknöpfe: Die Bildmitte bleibt in der Mitte */
+  function zoomKnopf(z) {
+    const merk = [...document.querySelectorAll("#diagramme .huelle")].map((hh) => ({ hh, mitte: (hh.scrollLeft + hh.clientWidth / 2) / Z.zoom }));
+    setzeZoom(z);
+    for (const m of merk) m.hh.scrollLeft = m.mitte * Z.zoom - m.hh.clientWidth / 2;
   }
   function einpassen() {
     const huelle = document.querySelector("#diagramme .huelle");
@@ -1237,54 +1236,10 @@
     const vb = svg.viewBox.baseVal;
     setzeZoom(Math.min(1, (huelle.clientWidth - 2) / vb.width));
   }
-  function panning(huelle) {
-    let start = null;
-    // Zwei-Finger-Zoom (Pinch) auf Touch-Geräten; ein Finger rollt nativ
-    const finger = new Map();
-    let pinch = null;
-    huelle.addEventListener("pointerdown", (ev) => {
-      if (ev.pointerType !== "touch") return;
-      finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      if (finger.size === 2) {
-        const [a, b] = [...finger.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: Z.zoom };
-        tooltip.weg();
-      }
-    });
-    huelle.addEventListener("pointermove", (ev) => {
-      if (!finger.has(ev.pointerId)) return;
-      finger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      if (pinch && finger.size === 2) {
-        const [a, b] = [...finger.values()];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const r = huelle.getBoundingClientRect();
-        setzeZoom(pinch.z * d / pinch.d, huelle, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
-      }
-    });
-    const fingerWeg = (ev) => { finger.delete(ev.pointerId); if (finger.size < 2) pinch = null; };
-    huelle.addEventListener("pointerup", fingerWeg);
-    huelle.addEventListener("pointercancel", fingerWeg);
-    huelle.addEventListener("pointerdown", (ev) => {
-      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
-      if (ev.target.closest(".kn, .fl")) return;
-      start = { x: ev.clientX, y: ev.clientY, sl: huelle.scrollLeft, st: huelle.scrollTop, id: ev.pointerId };
-      huelle.classList.add("zieht");
-    });
-    huelle.addEventListener("pointermove", (ev) => {
-      if (!start) return;
-      huelle.scrollLeft = start.sl - (ev.clientX - start.x);
-      huelle.scrollTop = start.st - (ev.clientY - start.y);
-    });
-    const ende = () => { start = null; huelle.classList.remove("zieht"); };
-    huelle.addEventListener("pointerup", ende);
-    huelle.addEventListener("pointerleave", ende);
-    huelle.addEventListener("wheel", (ev) => {
-      if (!(ev.ctrlKey || ev.metaKey)) return;
-      ev.preventDefault();
-      const r = huelle.getBoundingClientRect();
-      setzeZoom(Z.zoom * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), huelle, ev.clientX - r.left, ev.clientY - r.top);
-    }, { passive: false });
-  }
+  const gesten = (huelle) => FF.gesten.binde(huelle, {
+    zoom: () => Z.zoom, grenzen: [0.25, 4], setze: setzeZoom, beginn: () => tooltip.weg(),
+    senkrecht: () => (vollbild ? $("diagramme") : window),
+  });
 
   /* ───────── Ereignisse ───────── */
   function verdrahten() {
@@ -1295,9 +1250,9 @@
     $("w-zeitdim").addEventListener("change", (ev) => { Z.zeitDim[Z.bereich] = ev.target.value; alles(); });
     $("w-von").addEventListener("change", (ev) => { Z.von = ev.target.value; alles(); });
     $("w-bis").addEventListener("change", (ev) => { Z.bis = ev.target.value; alles(); });
-    $("b-zoom-ein").addEventListener("click", () => setzeZoom(Z.zoom * 1.25));
-    $("b-zoom-aus").addEventListener("click", () => setzeZoom(Z.zoom / 1.25));
-    $("b-zoom-fit").addEventListener("click", () => setzeZoom(1));
+    $("b-zoom-ein").addEventListener("click", () => zoomKnopf(Z.zoom * 1.25));
+    $("b-zoom-aus").addEventListener("click", () => zoomKnopf(Z.zoom / 1.25));
+    $("b-zoom-fit").addEventListener("click", () => zoomKnopf(1));
     $("b-einpassen").addEventListener("click", einpassen);
     $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
     $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
