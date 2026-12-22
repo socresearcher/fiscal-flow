@@ -18,9 +18,9 @@ Title, link, data status and notes for every table are shown in the app under â€
 
 `daten/szenarien.py` builds `app/daten/szenarien.js`. It reads two Eurostat responses (`env_ac_tax`, `env_air_gge`,
 CC BY 4.0, in `daten/quellen/Original/Szenarien/`). All other values are single figures quoted from publications of
-the Austrian Finance Ministry, the Austrian Fiscal Council, the German Emissions Trading Authority, the German
-Environment Agency, the German Economics Ministry, DIW Berlin, EcoAustria, the Wegener Center and the Bertelsmann
-Stiftung. The app names and links the source next to the values. The publications themselves are not part of this
+the Austrian and German Finance Ministries, the Austrian Fiscal Council, the German Emissions Trading Authority,
+the German Environment Agency, the German Economics Ministry, the Federal Statistical Office, German Pension
+Insurance, DIW Berlin, IMK, EcoAustria, the Wegener Center and the Bertelsmann Stiftung. The app names and links the source next to the values. The publications themselves are not part of this
 repository and remain the property of their authors.
 
 ## Changes to the source files
@@ -40,7 +40,7 @@ Run `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
-English version. Version 1.3.0: 596 cross-checks, 0 deviations.
+English version. Version 1.3.1: 596 cross-checks, 0 deviations.
 
 ## Known gaps
 

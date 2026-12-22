@@ -37,7 +37,6 @@
     liste.push(["verm", 0, L.vermoegen.max, 0, 0.1], ["invest", 0, INVEST_MAX[land], 0, 0.5],
       ["co2", 0, 200, L.co2.preis, 5], ["co2menge", -50, 0, 0, 5], ["co2rueck", 0, 100, 0, 10]);
     for (const m of L.massnahmen) liste.push([m.id, 0, 1, 0, 1]);
-    if (L.subventionen) liste.push(["subv", 0, 100, 0, 5]);
     if (L.alter) liste.push(["alter", 0, 2080, 0, 10]);
     return liste;
   }
@@ -110,10 +109,6 @@
       const [lo, hi] = [m.wert[0] * 1000, m.wert[1] * 1000];
       if (m.art === "ausgaben") dazu(x(m.name), "aus", -hi, -lo);
       else dazu(x(m.name), "ein", lo, hi);
-    }
-    if (L.subventionen) {
-      const d = (L.subventionen.gesamt * 1000 * w("subv")) / 100;
-      dazu(t("Abbau umweltschädlicher Subventionen"), "rest", d, d);
     }
     if (L.alter && w("alter")) {
       const d = (L.alter.jahre[String(w("alter"))] / 100) * basis.bip;
@@ -301,16 +296,10 @@
     /* Klimaschädliche Förderungen, weitere Steuern, Pensionen */
     for (const [g, titel] of GRUPPEN.slice(1)) {
       const liste = L.massnahmen.filter((m) => m.gruppe === g);
-      const extra = (g === "klima" && L.subventionen) || (g === "pension" && L.alter);
+      const extra = g === "pension" && L.alter;
       if (!liste.length && !extra) continue;
       const inhalt = merkbar(links, land + "-" + g, titel(), g !== "steuern");
       for (const m of liste) haken(inhalt, m);
-      if (g === "klima" && L.subventionen) {
-        schieber(inhalt, { id: uid("subv"), name: t("Anteil umweltschädlicher Subventionen abbauen"), min: 0, max: 100, step: 5, wert: werte.subv || 0,
-          anzeige: (v) => zahl(v, 0) + " % · " + plus((L.subventionen.gesamt * 1000 * v) / 100), beiEingabe: (v) => setze("subv", v, 0), beiEnde: fertig });
-        h("p", "klein", x(L.subventionen.hinweis), inhalt);
-        quellenLink(L.subventionen.quelle, inhalt);
-      }
       if (g === "pension" && L.alter) {
         const lab = h("label", "feld", null, inhalt);
         h("span", null, x(L.alter.name), lab);

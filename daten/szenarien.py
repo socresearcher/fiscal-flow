@@ -58,6 +58,18 @@ QUELLEN = {
               "https://www.diw.de/documents/publikationen/73/diw_01.c.998454.de/diwkompakt_2026-211.pdf"),
     "werding": ("Werding: Demografische Alterung und öffentliche Finanzen (Bertelsmann Stiftung, 2021), Tabelle A.4", "Werding: demographic ageing and public finances (Bertelsmann Stiftung, 2021), table A.4",
                 "https://www.bertelsmann-stiftung.de/fileadmin/files/user_upload/Studie_MT_Werding_Demografische_Alterung_und_oeffentliche_Finanzen_2021.pdf"),
+    "ubatab": ("Umweltbundesamt: Umweltschädliche Subventionen im Jahr 2018, Tabelle 2", "German Environment Agency: environmentally harmful subsidies in 2018, table 2",
+               "https://www.umweltbundesamt.de/system/files/medien/384/bilder/dateien/2_tab_umweltschaedl-subventionen_2021-12-03.pdf"),
+    "diw17": ("DIW Berlin: Wochenbericht 13/2017 zur Ehegattenbesteuerung", "DIW Berlin: Wochenbericht 13/2017 on the taxation of married couples",
+              "https://www.diw.de/documents/publikationen/73/diw_01.c.555128.de/17-13-1.pdf"),
+    "solz": ("BMF Deutschland: Monatsbericht Juni 2025 zum Solidaritätszuschlag", "German Finance Ministry: monthly report June 2025 on the solidarity surcharge",
+             "https://www.bundesfinanzministerium.de/Monatsberichte/Ausgabe/2025/06/Inhalte/Kapitel-3-Analysen/3-2-solidaritaetszuschlag-vor-bverfge.html"),
+    "imk": ("IMK Policy Brief 227 (2026), mit dem Wert des 30. Subventionsberichts", "IMK Policy Brief 227 (2026), quoting the 30th federal subsidy report",
+            "https://www.imk-boeckler.de/fpdf/HBS-009520/p_imk_pb_227_2026.pdf"),
+    "grundst": ("Statistisches Bundesamt: Realsteuern 2024 (Pressemitteilung 309/2025)", "Federal Statistical Office: property and trade taxes 2024 (press release 309/2025)",
+                "https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/08/PD25_309_713.html"),
+    "drv": ("Deutsche Rentenversicherung: Meldung zum Rentenpaket 2025", "German Pension Insurance: statement on the 2025 pension package",
+            "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2025/250806-statement-rentenpaket-muetterrente-III.html"),
     "uba": ("Umweltbundesamt: Umweltschädliche Subventionen in Deutschland (2021, Daten 2018)", "German Environment Agency: environmentally harmful subsidies in Germany (2021, data for 2018)",
             "https://www.umweltbundesamt.de/publikationen/umweltschaedliche-subventionen-in-deutschland-0"),
     "wegener": ("Steininger u. a.: Klimapolitik in Österreich – Kosten des Nicht-Handelns (Wegener Center, 2020; Preise 2019)", "Steininger et al.: climate policy in Austria – costs of inaction (Wegener Center, 2020; 2019 prices)",
@@ -135,9 +147,37 @@ def bau():
         {"wert": 147, "name": t("1–12 %, ohne Ausweichen", "1–12%, without avoidance"), "quelle": "diw26"},
     ], "hinweis": t("Die Werte von 2026 stammen aus einem Parteiauftrag; das DIW empfiehlt selbst eine schrittweise, international abgestimmte Einführung.",
                     "The 2026 figures come from a study commissioned by a party; DIW itself recommends gradual, internationally coordinated introduction.")}
-    laender["DE"]["massnahmen"] = []
-    laender["DE"]["subventionen"] = {"gesamt": 65.4, "quelle": "uba",
-        "hinweis": t("Stand 2018. Nicht alles ist kurzfristig oder national abschaffbar.", "As of 2018. Not all of it can be removed quickly or nationally.")}
+    u18 = ("Stand 2018, ohne Ausweichverhalten.", "As of 2018, without behavioural responses.")
+    min18 = ("Mindestwert, Stand 2018, ohne Ausweichverhalten.", "Lower bound, as of 2018, without behavioural responses.")
+
+    def uba(mid, de, en, mio, hinweis=u18):
+        return m(mid, "klima", de, en, mio / 1000, mio / 1000, ["ubatab"], hinweis)
+
+    laender["DE"]["massnahmen"] = [
+        m("erbsch", "vermoegen", "Verschonung von Betriebsvermögen bei der Erbschaftsteuer streichen", "End the inheritance tax exemption for business assets", 8.8, 8.8, ["imk"],
+          ("Steuervergünstigung laut Subventionsbericht für 2026, ohne Ausweichverhalten.", "Tax expenditure for 2026 as reported by the government, without behavioural responses.")),
+        m("grund", "vermoegen", "Grundsteuer B verdoppeln", "Double property tax B", 15.6, 15.6, ["grundst"],
+          ("Rechnerisch: das Aufkommen von 2024 noch einmal.", "Arithmetic only: the 2024 revenue once more.")),
+        uba("diesel", "Steuervorteil für Diesel streichen", "Remove the tax advantage for diesel", 8202),
+        uba("pendler", "Entfernungspauschale streichen", "Abolish the commuting allowance", 6000,
+            ("Stand 2018; die Pauschale wurde seither angehoben.", "As of 2018; the allowance has been raised since.")),
+        uba("dienstw", "Privat genutzte Dienstwagen nicht mehr pauschal begünstigen", "End the flat-rate advantage for private use of company cars", 3100, min18),
+        uba("kerosin", "Kerosin besteuern", "Tax kerosene", 8357,
+            ("Stand 2018. International ist die Besteuerung an EU-Recht und Abkommen gebunden.", "As of 2018. International flights depend on EU law and agreements.")),
+        uba("flugmwst", "Mehrwertsteuer auf internationale Flüge erheben", "Charge VAT on international flights", 3997,
+            ("Stand 2018. National nur eingeschränkt umsetzbar.", "As of 2018. Only partly possible at national level.")),
+        uba("tierisch", "Ermäßigte Mehrwertsteuer für tierische Produkte streichen", "End the reduced VAT rate on animal products", 5242, min18),
+        uba("agrar", "Steuervergütung für Agrardiesel streichen", "Abolish the agricultural diesel rebate", 467),
+        uba("kfz", "Kfz-Steuerbefreiung für landwirtschaftliche Fahrzeuge streichen", "End the vehicle tax exemption for farm vehicles", 470),
+        m("splitting", "steuern", "Ehegattensplitting durch Individualbesteuerung mit übertragbarem Grundfreibetrag ersetzen",
+          "Replace joint income splitting with individual taxation and a transferable allowance", 15.4, 15.4, ["diw17"],
+          ("Daten von 2017, ohne Übergangsregeln. Mit Schutz bestehender Ehen kurzfristig etwa 1 bis gut 9 Mrd. €.",
+           "2017 data, without transition rules. Protecting existing marriages, about €1 bn to just over €9 bn in the short run.")),
+        m("soli", "steuern", "Solidaritätszuschlag abschaffen", "Abolish the solidarity surcharge", -12.6, -12.6, ["solz"],
+          ("Aufkommen 2024.", "2024 revenue.")),
+        m("muetter", "pension", "Mütterrente III zurücknehmen", "Reverse the third stage of the mothers' pension", 5.0, 5.0, ["drv"],
+          ("Rund 5 Mrd. € je Jahr ab 2027, aus Steuermitteln.", "About €5 bn a year from 2027, tax-financed."), "ausgaben"),
+    ]
     # Werding, Tabelle A.4, Variante 15: Verbesserung des gesamtstaatlichen Primärsaldos in Prozentpunkten des BIP
     laender["DE"]["alter"] = {"jahre": {"2040": 0.5, "2050": 1.2, "2060": 1.9, "2070": 2.4, "2080": 3.0}, "quelle": "werding",
         "name": t("Rentenalter ab 2031 an die Lebenserwartung koppeln (knapp 68 Jahre 2040, rund 70 Jahre 2060)",

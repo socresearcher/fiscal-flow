@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-22
+
+### Changed
+
+- Scenarios, Germany: individual measures with a published amount (inheritance and property tax, joint income
+  splitting, solidarity surcharge, environmentally harmful subsidies, mothers' pension) replace the single slider
+  for harmful subsidies. Links that used that slider ignore it
+
 ## [1.3.0] - 2026-12-22
 
 ### Added
