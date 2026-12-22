@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.8.0">
+  <link rel="stylesheet" href="css/app.css?v=1.9.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -39,6 +39,7 @@
       <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
       <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
       <div class="seg" role="radiogroup" aria-label="View" data-t-label="Ansicht" id="s-ansicht"></div>
+      <button type="button" class="btn" id="b-vb-ende"><span data-ic="vollbild-aus"></span><span data-t="Beenden">Exit</span></button>
     </div>
     <div class="zeile" id="z-einstellungen">
       <label class="feld breit" id="f-kette"><span class="feld-l" data-t="Gliederung">Breakdown</span><select id="w-kette"></select></label>
@@ -176,11 +177,13 @@
         <p>Once you change a lever, every official total shows the simulated value and the difference underneath. In the diagram, changed items are marked; choose between their category colours and the effect on the budget (green improves the balance, red worsens it).</p>
         <h3>Climate</h3>
         <p>Under <em>Climate</em> you see greenhouse gases next to population, GDP and energy, the IPAT identity I = P × A × T with its decomposition, emissions by economic activity, domestic source and country of origin, and your own pathway to 2050. A pathway is a calculation with your assumed annual rates, not a forecast.</p>
+        <h3>Globe</h3>
+        <p>The start page shows the globe. It turns by itself; drag to turn it yourself. Selecting a country opens its details from the right: indicators, and for EU and a few other reporting countries the trade flows to the ten largest partners. Ctrl + mouse wheel or two fingers zoom the map.</p>
         <h3>Zoom and move</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom buttons in the toolbar, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
-          <li><span data-ic="hand"></span><span>Drag anywhere with the mouse or swipe with one finger to move the section shown.</span></li>
-          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; country, area and year stay selectable. “Exit” or Esc returns.</span></li>
+          <li><span data-ic="hand"></span><span>The canvas is open in all directions: drag the background to move the view, and drag items or flows to any place. “100 %” brings the view back, “Reset” also the positions. On touch screens, vertical swipes scroll the page outside full screen.</span></li>
+          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; the navigation with view, country, area and settings stays available. “Exit” or Esc returns.</span></li>
         </ul>
         <h3>Keyboard</h3>
         <table class="daten kompakt tasten">
@@ -218,11 +221,13 @@
         <p>Sobald du eine Stellschraube änderst, steht unter jeder amtlichen Summe der simulierte Wert mit der Differenz. Im Diagramm sind geänderte Positionen markiert; wählbar sind ihre Kategorienfarben oder die Wirkung auf den Haushalt (Grün verbessert den Saldo, Rot verschlechtert ihn).</p>
         <h3>Klima</h3>
         <p>Unter <em>Klima</em> siehst du Treibhausgase neben Bevölkerung, BIP und Energie, die IPAT-Identität I = P × A × T mit Zerlegung, Emissionen nach Wirtschaftsbereichen, Quellen im Inland und Herkunftsländern sowie deinen eigenen Pfad bis 2050. Ein Pfad ist eine Rechnung mit deinen angenommenen Jahresraten, keine Prognose.</p>
+        <h3>Globus</h3>
+        <p>Die Startseite zeigt den Globus. Er dreht sich von selbst; durch Ziehen drehst du ihn selbst. Ein Klick auf ein Land öffnet rechts die Details: Kennzahlen und, für EU-Staaten und einige weitere Meldeländer, die Handelsströme zu den zehn größten Partnern. Strg + Mausrad oder zwei Finger zoomen die Karte.</p>
         <h3>Zoomen und Verschieben</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe in der Werkzeugleiste, Strg + Mausrad oder mit zwei Fingern.</span></li>
-          <li><span data-ic="hand"></span><span>Mit der Maus an beliebiger Stelle ziehen oder mit einem Finger wischen, um den Ausschnitt zu verschieben.</span></li>
-          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; Land, Bereich und Jahr bleiben wählbar. „Beenden“ oder Esc kehrt zurück.</span></li>
+          <li><span data-ic="hand"></span><span>Die Fläche ist nach allen Seiten offen: Hintergrund ziehen verschiebt den Ausschnitt, Positionen und Flüsse lassen sich an jeden Platz ziehen. „100 %“ holt den Ausschnitt zurück, „Zurücksetzen“ auch die Positionen. Am Touchscreen rollt senkrechtes Wischen außerhalb des Vollbilds die Seite.</span></li>
+          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; die Navigation mit Ansicht, Land, Bereich und Einstellungen bleibt bedienbar. „Beenden“ oder Esc kehrt zurück.</span></li>
         </ul>
         <h3>Tastatur</h3>
         <table class="daten kompakt tasten">
@@ -297,29 +302,29 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.8.0"></script>
-  <script src="daten/texte-en.js?v=1.8.0"></script>
-  <script src="daten/szenarien.js?v=1.8.0"></script>
-  <script src="daten/umwelt.js?v=1.8.0"></script>
-  <script src="js/icons.js?v=1.8.0"></script>
-  <script src="js/symbole.js?v=1.8.0"></script>
-  <script src="js/sprache.js?v=1.8.0"></script>
-  <script src="js/adresse.js?v=1.8.0"></script>
-  <script src="js/format.js?v=1.8.0"></script>
-  <script src="js/modell.js?v=1.8.0"></script>
-  <script src="js/simulation.js?v=1.8.0"></script>
-  <script src="js/gesten.js?v=1.8.0"></script>
-  <script src="js/verbund.js?v=1.8.0"></script>
-  <script src="js/layout.js?v=1.8.0"></script>
-  <script src="js/sankey.js?v=1.8.0"></script>
-  <script src="js/vergleich.js?v=1.8.0"></script>
-  <script src="js/panel.js?v=1.8.0"></script>
-  <script src="js/ueberleitung.js?v=1.8.0"></script>
-  <script src="js/szenarien.js?v=1.8.0"></script>
-  <script src="js/welt.js?v=1.8.0"></script>
-  <script src="js/kettenmodell.js?v=1.8.0"></script>
-  <script src="js/kette.js?v=1.8.0"></script>
-  <script src="js/umwelt.js?v=1.8.0"></script>
-  <script src="js/app.js?v=1.8.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.9.0"></script>
+  <script src="daten/texte-en.js?v=1.9.0"></script>
+  <script src="daten/szenarien.js?v=1.9.0"></script>
+  <script src="daten/umwelt.js?v=1.9.0"></script>
+  <script src="js/icons.js?v=1.9.0"></script>
+  <script src="js/symbole.js?v=1.9.0"></script>
+  <script src="js/sprache.js?v=1.9.0"></script>
+  <script src="js/adresse.js?v=1.9.0"></script>
+  <script src="js/format.js?v=1.9.0"></script>
+  <script src="js/modell.js?v=1.9.0"></script>
+  <script src="js/simulation.js?v=1.9.0"></script>
+  <script src="js/gesten.js?v=1.9.0"></script>
+  <script src="js/verbund.js?v=1.9.0"></script>
+  <script src="js/layout.js?v=1.9.0"></script>
+  <script src="js/sankey.js?v=1.9.0"></script>
+  <script src="js/vergleich.js?v=1.9.0"></script>
+  <script src="js/panel.js?v=1.9.0"></script>
+  <script src="js/ueberleitung.js?v=1.9.0"></script>
+  <script src="js/szenarien.js?v=1.9.0"></script>
+  <script src="js/welt.js?v=1.9.0"></script>
+  <script src="js/kettenmodell.js?v=1.9.0"></script>
+  <script src="js/kette.js?v=1.9.0"></script>
+  <script src="js/umwelt.js?v=1.9.0"></script>
+  <script src="js/app.js?v=1.9.0"></script>
 </body>
 </html>

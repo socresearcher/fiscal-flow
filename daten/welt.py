@@ -20,7 +20,10 @@ ES = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 WB = "https://api.worldbank.org/v2/"
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
 WB_CODES = ["NY.GDP.MKTP.CD", "NY.GDP.PCAP.CD", "NY.GDP.PCAP.PP.CD", "SP.POP.TOTL", "SL.UEM.TOTL.ZS", "SI.POV.GINI",
-            "SH.XPD.CHEX.GD.ZS", "SE.XPD.TOTL.GD.ZS"]
+            "SH.XPD.CHEX.GD.ZS", "SE.XPD.TOTL.GD.ZS",
+            "EN.GHG.ALL.MT.CE.AR5", "EN.GHG.CO2.PC.CE.AR5", "EG.FEC.RNEW.ZS", "NE.EXP.GNFS.ZS", "NE.IMP.GNFS.ZS"]
+# Handel: Zahlungsbilanz je Partnerland (Waren und Dienstleistungen) und Einfuhrabgaben; nur Meldeländer von Eurostat
+HANDEL_JAHRE = ["2022", "2023", "2024", "2025"]
 S = "sinceTimePeriod=2019&format=JSON&lang=en"
 ABRUFE = {
     "ne_110m_admin_0_countries.geojson": NE,
@@ -32,6 +35,8 @@ ABRUFE = {
     "es_pps.json": ES + f"nama_10_pc?{S}&na_item=B1GQ&unit=CP_PPS_EU27_2020_HAB",
     "es_social.json": ES + f"tps00098?{S}",
     "es_social_mio.json": ES + f"spr_exp_type?{S}&unit=MIO_EUR&spdeps=TOTAL",
+    "es_handel.json": ES + "bop_c6_a?format=JSON&lang=en&sinceTimePeriod=2022&currency=MIO_EUR&bop_item=GS&sector10=S1&sectpart=S1&stk_flow=CRE&stk_flow=DEB",
+    "es_zoelle.json": ES + "gov_10a_taxag?format=JSON&lang=en&sinceTimePeriod=2022&unit=MIO_EUR&sector=S13_S212&na_item=D212",
 }
 
 # id, Gruppe, Name de/en, Einheit, Nachkommastellen, Quelle, Herkunft (Datei + Auswahl), Faktor, Hinweis de/en
@@ -77,6 +82,15 @@ k("gf10", "staat", "Staatsausgaben für soziale Sicherung", "Government expendit
 k("gf07", "staat", "Staatsausgaben für Gesundheit", "Government expenditure on health", "bip", 1, "EU", ("es_gov_cofog", {"cofog99": "GF07"}), 1, H_S13)
 k("gf09", "staat", "Staatsausgaben für Bildung", "Government expenditure on education", "bip", 1, "EU", ("es_gov_cofog", {"cofog99": "GF09"}), 1, H_S13)
 k("gf02", "staat", "Staatsausgaben für Verteidigung", "Government expenditure on defence", "bip", 1, "EU", ("es_gov_cofog", {"cofog99": "GF02"}), 1, H_S13)
+H_THG = ("Alle Treibhausgase in CO₂-Äquivalenten ohne Landnutzung; weltweit einheitliche Schätzung (EDGAR), weicht von den nationalen Inventaren ab.",
+         "All greenhouse gases in CO₂ equivalents excluding land use; harmonised worldwide estimate (EDGAR), differs from national inventories.")
+H_HAN = ("Waren und Dienstleistungen in Prozent des BIP; Werte über 100 sind bei Umschlagplätzen möglich.",
+         "Goods and services as a percentage of GDP; values above 100 are possible for trading hubs.")
+k("exp_q", "wirtschaft", "Exportquote", "Exports of goods and services", "bip", 1, "WB", ("NE.EXP.GNFS.ZS",), 1, H_HAN)
+k("imp_q", "wirtschaft", "Importquote", "Imports of goods and services", "bip", 1, "WB", ("NE.IMP.GNFS.ZS",), 1, H_HAN)
+k("thg", "umwelt", "Treibhausgasemissionen", "Greenhouse gas emissions", "mt", 1, "WB", ("EN.GHG.ALL.MT.CE.AR5",), 1, H_THG)
+k("co2_kopf", "umwelt", "CO₂-Emissionen je Kopf", "CO₂ emissions per capita", "t_kopf", 1, "WB", ("EN.GHG.CO2.PC.CE.AR5",), 1, H_THG)
+k("erneuerbar", "umwelt", "Erneuerbare Energie (Anteil)", "Renewable energy share", "prozent", 1, "WB", ("EG.FEC.RNEW.ZS",))
 k("gesundheit", "lage", "Gesundheitsausgaben insgesamt", "Total health expenditure", "bip", 1, "WB", ("SH.XPD.CHEX.GD.ZS",), 1, H_WHO)
 k("bildung", "lage", "Öffentliche Bildungsausgaben", "Public education expenditure", "bip", 1, "WB", ("SE.XPD.TOTL.GD.ZS",), 1, H_UIS)
 k("alo", "lage", "Arbeitslosenquote", "Unemployment rate", "prozent", 1, "WB", ("SL.UEM.TOTL.ZS",), 1, H_ALO)
@@ -143,6 +157,12 @@ def main():
     pfad = HIER / "quellen.pfad"
     quellen = (HIER / pfad.read_text(encoding="utf-8").strip()).resolve() if pfad.exists() else HIER / "quellen"
     ordner = quellen / "Original" / "Welt"
+    if "--fehlende" in sys.argv:  # nur neu hinzugekommene Quellen holen, vorhandene Stände bleiben
+        for name, url in ABRUFE.items():
+            if not (ordner / name).exists():
+                with urllib.request.urlopen(url, timeout=300) as r:
+                    (ordner / name).write_bytes(r.read())
+                print("geladen:", name, (ordner / name).stat().st_size // 1024, "KB")
     if "--laden" in sys.argv:
         ordner.mkdir(parents=True, exist_ok=True)
         for name, url in ABRUFE.items():
@@ -219,8 +239,44 @@ def main():
     if fehler:
         raise SystemExit(f"{len(fehler)} von {n} Prüfungen abweichend:\n  " + "\n  ".join(fehler[:20]))
 
+    # Handelspartner je Meldeland: jüngstes Jahr mit Exporten und Importen
+    hd = lies(ordner, "es_handel.json")
+    codes = {d: sorted(hd["dimension"][d]["category"]["index"], key=hd["dimension"][d]["category"]["index"].get) for d in hd["id"]}
+    roh = {}
+    for p, kombi in enumerate(itertools.product(*(codes[d] for d in hd["id"]))):
+        v = hd["value"].get(str(p))
+        if v is not None:
+            c = dict(zip(hd["id"], kombi))
+            roh[c["geo"], c["time"], c["partner"], c["stk_flow"]] = v
+    zoll = eurostat(ordner, "es_zoelle", {})
+    SONDER = {"CN_X_HK": "CN", "EL": "GR", "UK": "GB"}
+    handel = {}
+    for geo in codes["geo"]:
+        iso = nach2.get(GEO.get(geo, geo))
+        if not iso or iso == "EU27":
+            continue
+        for j in reversed(HANDEL_JAHRE):
+            partner = []
+            for c in codes["partner"]:
+                ziel = nach2.get(SONDER.get(c, c))
+                e, i = roh.get((geo, j, c, "CRE")), roh.get((geo, j, c, "DEB"))
+                if ziel and ziel != iso and ziel != "EU27" and e is not None and i is not None:
+                    partner.append([ziel, round(e), round(i)])
+            welt_e, welt_i = roh.get((geo, j, "WRL_REST", "CRE")), roh.get((geo, j, "WRL_REST", "DEB"))
+            if len(partner) >= 10:
+                partner.sort(key=lambda x: -(x[1] + x[2]))
+                z = zoll.get((geo, j))
+                handel[iso] = dict(jahr=j, gesamt=[None if welt_e is None else round(welt_e), None if welt_i is None else round(welt_i)], partner=partner, zoelle=z[0] if z else None)
+                for ziel, e, i in partner:
+                    pruefe(f"{iso} {j} {ziel} Handel nicht negativ", min(e, i, 0), 0, 0.5)
+                break
+    assert "AUT" in handel and "DEU" in handel, sorted(handel)
+
+    if fehler:
+        raise SystemExit("Handel: " + "; ".join(fehler[:10]))
+
     karte = geometrie(ordner)
-    benutzt = {iso for w in werte.values() for iso in w}
+    benutzt = {iso for w in werte.values() for iso in w} | set(handel) | {x[0] for h in handel.values() for x in h["partner"]}
     daten = dict(
         stand=STAND, jahre=JAHRE,
         quellen=dict(
@@ -229,7 +285,7 @@ def main():
         kennzahlen=[dict(id=x["id"], gruppe=x["gruppe"], de=x["de"], en=x["en"], einheit=x["einheit"], stellen=x["stellen"], quelle=x["quelle"],
                          code=x["herkunft"][0], hinweis=list(x["hinweis"]) if x["hinweis"] else None) for x in K],
         laender={iso: v for iso, v in sorted(laender.items()) if iso in benutzt},
-        werte=werte, flags=flags, uneinig=sorted(uneinig))
+        werte=werte, flags=flags, uneinig=sorted(uneinig), handel=handel)
     # Eurostat-Dateinamen durch die Tabellencodes ersetzen (für die Quellenangabe)
     codes = {"es_pps": "nama_10_pc", "es_social": "tps00098", "es_social_mio": "spr_exp_type", "es_gov_main": "gov_10a_main",
              "es_gov_mio": "gov_10a_main", "es_gov_cofog": "gov_10a_exp"}
@@ -241,6 +297,7 @@ def main():
         print(name, len(text) // 1024, "KB")
     print("BIP und BIP pro Kopf × Bevölkerung widersprechen sich (in der App gekennzeichnet):", ", ".join(sorted(uneinig)))
     ohne = sorted(daten["laender"][i]["en"] for i in benutzt - {x["i"] for x in karte} if i != "EU27")
+    print("Handelsdaten:", len(handel), "Meldeländer; AT", handel["AUT"]["jahr"], handel["AUT"]["partner"][:4], "Zölle", handel["AUT"]["zoelle"])
     print(f"{n} Prüfungen, 0 Abweichungen; {len(daten['laender'])} Länder, {len(K)} Kennzahlen, {len(ohne)} ohne Fläche auf der Karte")
     for x in K:
         anz = [sum(1 for i, w in werte[x["id"]].items() if w[j] is not None and i != "EU27") for j in range(len(JAHRE))]

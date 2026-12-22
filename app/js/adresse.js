@@ -76,7 +76,8 @@
       wenn(Z.welt.k !== "bip_kopf_kkp", "indicator", Z.welt.k);
       wenn(Z.welt.j !== "2024", "period", Z.welt.j);
       wenn(Z.welt.p !== "globus", "globe", "0");
-      wenn(Z.welt.l.join() !== "AUT,DEU", "countries", Z.welt.l.join(",") || "-");
+      wenn(Z.welt.l.join() !== "AUT", "countries", Z.welt.l.join(",") || "-");
+      wenn(Z.welt.d != null, "detail", Z.welt.d || "-");
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
     if (Z.ansicht === "kette" && Z.gk) {
@@ -145,6 +146,7 @@
       nimm("period", (v) => { z.welt.j = v; });
       nimm("globe", (v) => { z.welt.p = v === "0" ? "karte" : "globus"; });
       nimm("countries", (v) => { z.welt.l = v.split(","); });
+      nimm("detail", (v) => { z.welt.d = v === "-" ? "" : v; });
     }
     nimm("levers", (v) => { z.szp = v === "1"; });
     nimm("unit", (v) => { z.einheit = rueck(EINHEIT, v); });

@@ -1,37 +1,25 @@
-/* Zoomen und Verschieben im Flussdiagramm.
-   - Ein Finger rollt nativ (mit Schwung), Seite bzw. Vollbildfläche inbegriffen.
-   - Zwei Finger zoomen und verschieben: über Touch-Ereignisse, weil der Browser Zeiger-Ereignisse abbricht, sobald er
-     selbst rollt. Während der Geste wird nur transformiert (ruckelfrei), die Größe erst am Ende neu gesetzt.
-   - Maus: Ziehen auf freier Fläche verschiebt die Ansicht (Positionen und Flüsse verschiebt sankey.js);
-     ein Klick ohne Bewegung bleibt ein Klick.
-   - Strg/⌘ + Mausrad bzw. Trackpad-Pinch zoomt stufenlos um den Zeiger. */
+/* Zoomen und Verschieben im Flussdiagramm. Drei getrennte Dinge:
+   - Zoom: zwei Finger, Strg/⌘ + Mausrad bzw. Trackpad-Pinch, um den Zeiger.
+   - Verschieben des Ausschnitts (Kamera): Ziehen auf freier Fläche mit Maus oder Finger.
+   - Verschieben von Positionen und Flüssen: macht sankey.js selbst.
+   Außerhalb des Vollbilds bleibt das senkrechte Wischen und das Mausrad beim Rollen der Seite.
+   Während der Zwei-Finger-Geste wird nur transformiert (ruckelfrei), die Kamera erst am Ende gesetzt. */
 (function (FF) {
   "use strict";
   const SCHWELLE = 5; // px: ab hier ist es Ziehen, kein Klick
 
-  /* opt: { zoom(), grenzen: [min, max], setze(z), senkrecht(): rollender Behälter oder window, beginn() } */
+  /* opt: { zoom(), grenzen: [min, max], setze(z, anker), schiebe(huelle, dx, dy), rollbar(dy), beginn() } */
   function binde(huelle, opt) {
     let geste = null, maus = null, klickSperre = 0, raf = 0, rad = null;
     const klemme = (z) => Math.min(opt.grenzen[1], Math.max(opt.grenzen[0], z));
     const bild = () => huelle.querySelector("svg.sankey");
-    const rolle = (dx, dy) => {
-      huelle.scrollLeft += dx;
-      const s = opt.senkrecht();
-      if (dy) s.scrollBy(0, dy);
-    };
+    const rolle = (dx, dy) => opt.schiebe(huelle, dx, dy);
 
-    /* Zoom setzen und den Punkt (x0, y0) des Fensters nach (x1, y1) mitnehmen */
+    /* Zoom um den Punkt (x0, y0), dabei nach (x1, y1) mitnehmen */
     function zoome(z, x0, y0, x1 = x0, y1 = y0) {
-      const svg = bild();
-      if (!svg) return;
-      const vorher = svg.getBoundingClientRect();
-      const alt = opt.zoom();
-      const neu = klemme(z);
-      const px = x0 - vorher.left, py = y0 - vorher.top;
-      opt.setze(neu);
-      const nachher = bild().getBoundingClientRect();
-      const f = neu / alt;
-      rolle(nachher.left + px * f - x1, nachher.top + py * f - y1);
+      if (!bild()) return;
+      opt.setze(klemme(z), { x: x0, y: y0 });
+      if (x1 !== x0 || y1 !== y0) rolle(x0 - x1, y0 - y1);
     }
 
     /* ───── zwei Finger ───── */
@@ -61,6 +49,7 @@
       if (ev.cancelable) ev.preventDefault();
       const svg = bild();
       if (geste || !svg) return;
+      maus = null;
       opt.beginn();
       const p = paar(ev.touches);
       svg.style.transformOrigin = "0 0";
@@ -77,17 +66,19 @@
     huelle.addEventListener("touchend", losgelassen);
     huelle.addEventListener("touchcancel", losgelassen);
 
-    /* ───── Maus ───── */
+    /* ───── Ausschnitt ziehen: Maus, Stift oder ein Finger auf freier Fläche ───── */
     huelle.addEventListener("pointerdown", (ev) => {
-      if (ev.pointerType !== "mouse" || ev.button !== 0 || ev.target.closest(".kn, .fl")) return; // Positionen und Flüsse verschiebt das Diagramm selbst
-      maus = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, zieht: false };
+      // Positionen verschiebt das Diagramm selbst; mit der Maus auch die Flüsse (mit dem Finger erst nach kurzem Halten)
+      if (!ev.isPrimary || ev.button !== 0 || geste || !bild() || ev.target.closest(ev.pointerType === "mouse" ? ".kn, .fl, .auf-b" : ".kn, .auf-b")) return;
+      maus = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, zieht: false, schwelle: ev.pointerType === "mouse" ? SCHWELLE : 10 };
     });
     huelle.addEventListener("pointermove", (ev) => {
       if (!maus || ev.pointerId !== maus.id) return;
-      if (!(ev.buttons & 1)) { loslassen(); return; }
+      if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { loslassen(); return; }
+      if (bild() && bild().classList.contains("verschiebt")) { maus = null; return; } // eine Position wird gezogen
       const dx = maus.x - ev.clientX, dy = maus.y - ev.clientY;
       if (!maus.zieht) {
-        if (Math.abs(dx) < SCHWELLE && Math.abs(dy) < SCHWELLE) return;
+        if (Math.abs(dx) < maus.schwelle && Math.abs(dy) < maus.schwelle) return;
         maus.zieht = true;
         huelle.classList.add("zieht");
         try { huelle.setPointerCapture(maus.id); } catch (e) { /* Zeiger schon weg */ }
@@ -112,7 +103,14 @@
 
     /* ───── Mausrad und Trackpad ───── */
     huelle.addEventListener("wheel", (ev) => {
-      if (!(ev.ctrlKey || ev.metaKey)) return;
+      if (!bild()) return;
+      if (!(ev.ctrlKey || ev.metaKey)) {
+        // Waagrecht (Trackpad, Umschalt + Rad) verschiebt den Ausschnitt; senkrecht rollt die Seite, im Vollbild auch hier der Ausschnitt
+        const quer = ev.shiftKey && !ev.deltaX ? ev.deltaY : ev.deltaX, hoch = ev.shiftKey && !ev.deltaX ? 0 : ev.deltaY;
+        const voll = document.body.classList.contains("vollbild");
+        if (voll ? !opt.rollbar(hoch) || Math.abs(quer) > Math.abs(hoch) : Math.abs(quer) > Math.abs(hoch)) { ev.preventDefault(); rolle(quer, voll ? hoch : 0); }
+        return;
+      }
       ev.preventDefault();
       const weg = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
       const schritt = Math.min(1.2, Math.max(1 / 1.2, Math.exp(-weg * 0.01)));

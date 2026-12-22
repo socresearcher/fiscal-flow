@@ -47,8 +47,9 @@
   /* Ein Link zeigt überall dasselbe: Was er nicht nennt, hat den Standardwert. Nur persönliche Einstellungen (Design, Zoom,
      Details, Legende) bleiben. Beim Neuladen der eigenen Ansicht gilt der gemerkte Zustand samt der anderen Bereiche. */
   function ausAdresse(a, gemerkt) {
-    if (!a) return gemerkt;
-    if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache }); // nur „/de“ bzw. „/en“
+    // Aufruf der Startseite (ohne Bereich in der Adresse): Sie beginnt mit dem Globus
+    if (!a) return Object.assign(gemerkt, { ansicht: "welt" });
+    if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache, ansicht: "welt" }); // nur „/de“ bzw. „/en“
     const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, simFarbe: gemerkt.simFarbe, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
     return adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
   }
@@ -75,11 +76,13 @@
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
     for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
-    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "globus", l: ["AUT", "DEU"] }, z.welt);
+    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "globus", l: ["AUT"], d: null, h: true }, z.welt);
     if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
     if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "2024";
     if (!["karte", "globus"].includes(w.p)) w.p = "globus";
     w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : [];
+    if (w.d != null && w.d !== "" && !/^[A-Z0-9]{2,4}$/.test(w.d)) w.d = null;
+    w.h = w.h !== false;
     z.welt = w;
     const gk = Object.assign({ k: null, a: "cofog" }, z.gk);
     if (!["cofog", "esvg"].includes(gk.a)) gk.a = "cofog";
@@ -369,8 +372,13 @@
       }
       if (!an && d.fullscreenElement && d.exitFullscreen) { const p = d.exitFullscreen(); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { /* nicht unterstützt */ }
-    if (an && Z.ansicht !== "fluss") { Z.ansicht = "fluss"; alles(false); }
+    vollbildKlassen();
     requestAnimationFrame(() => { neuZeichnen(); zeigeDetail(false); b.focus({ preventScroll: true }); });
+  }
+  /* Im Vollbild liegt die Diagrammfläche unter der Navigationsleiste */
+  function vollbildKlassen() {
+    document.body.classList.toggle("vb-fluss", Z.ansicht === "fluss");
+    if (vollbild) document.documentElement.style.setProperty("--vb-nav", document.querySelector(".steuerung").offsetHeight + "px");
   }
   function istDunkel() {
     return Z.thema ? Z.thema === "dunkel" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1006,7 +1014,7 @@
     const r = el.getBoundingClientRect(), rh = huelle.getBoundingClientRect();
     const seitlich = vollbild && window.innerWidth > 700; // Details rechts über dem Diagramm statt unten
     const rechts = seitlich ? Math.max(rh.left + 120, $("panel").getBoundingClientRect().left) : rh.right;
-    if (r.left < rh.left || r.right + 110 > rechts) huelle.scrollBy({ left: r.left + 60 - (rh.left + rechts) / 2, behavior: weniger() ? "auto" : "smooth" });
+    if (r.left < rh.left || r.right + 110 > rechts) schiebe(huelle, r.left + 60 - (rh.left + rechts) / 2, 0);
     // Im Vollbild rollt die Diagrammfläche selbst, sonst die Seite
     const roller = vollbild ? $("diagramme") : window;
     const oben = vollbild ? $("diagramme").getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kopf-h")) || 56;
@@ -1380,6 +1388,7 @@
     $("ansicht-welt").hidden = Z.ansicht !== "welt";
     $("ansicht-kette").hidden = Z.ansicht !== "kette";
     $("ansicht-umwelt").hidden = Z.ansicht !== "umwelt";
+    vollbildKlassen();
     kennzahlenZeigen();
     farbModusKnopf();
     $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt";
@@ -1516,7 +1525,7 @@
     if (el) {
       const huelle = el.closest(".huelle");
       const r = el.getBoundingClientRect(), rh = huelle.getBoundingClientRect();
-      huelle.scrollTo({ left: huelle.scrollLeft + r.left - rh.left - rh.width / 2, behavior: weniger() ? "auto" : "smooth" });
+      schiebe(huelle, r.left - rh.left - rh.width / 2, 0);
       if (r.top < 80 || r.bottom > window.innerHeight * (istBlatt() ? 0.4 : 0.9)) window.scrollBy({ top: r.top - 140, behavior: weniger() ? "auto" : "smooth" });
       el.classList.add("puls");
       setTimeout(() => el.classList.remove("puls"), 1400);
@@ -1532,40 +1541,64 @@
     const lab = t("Zoom {wert} – auf 100 % zurücksetzen", { wert });
     b.title = lab;
     b.setAttribute("aria-label", lab);
-    b.disabled = Math.abs(Z.zoom - 1) < 0.01;
+    b.disabled = Math.abs(Z.zoom - 1) < 0.01 && !FF.sankey.kameraBewegt();
     $("b-zoom-aus").disabled = Z.zoom <= 0.26;
     $("b-zoom-ein").disabled = Z.zoom >= 3.99;
   }
-  /* Größe der Diagramme auf den Zoomwert setzen; um die Bildlage kümmert sich, wer zoomt */
-  function setzeZoom(z) {
+  /* Zoom setzen: nur die Diagrammgrafik, um den Anker (Zeiger) bzw. die Bildmitte */
+  const diagrammBilder = () => [...document.querySelectorAll("#diagramme svg.sankey")];
+  function setzeZoom(z, anker) {
     const neu = Math.min(4, Math.max(0.25, z));
     if (Math.abs(neu - Z.zoom) < 1e-3) return;
     Z.zoom = neu;
-    for (const svg of document.querySelectorAll("#diagramme svg.sankey")) {
-      const vb = svg.viewBox.baseVal;
-      svg.setAttribute("width", Math.round(vb.width * Z.zoom));
-      svg.setAttribute("height", Math.round(vb.height * Z.zoom));
+    let rollen = 0;
+    for (const svg of diagrammBilder()) {
+      const r = FF.sankey.zoome(svg, neu, anker), b = svg.getBoundingClientRect();
+      if (!rollen && b.top < window.innerHeight && b.bottom > 0 && (!anker || (anker.y >= b.top && anker.y <= b.bottom))) rollen = r;
     }
+    // Rollen nur, wenn die Seite schon unter der Werkzeugleiste steht; sonst bliebe das Diagramm nicht an seinem Platz
+    if (rollen && !vollbild && window.scrollY > 0) window.scrollBy(0, rollen);
     zoomAnzeige();
     speichere();
   }
-  /* Zoomknöpfe: Die Bildmitte bleibt in der Mitte */
-  function zoomKnopf(z) {
-    const merk = [...document.querySelectorAll("#diagramme .huelle")].map((hh) => ({ hh, mitte: (hh.scrollLeft + hh.clientWidth / 2) / Z.zoom }));
-    setzeZoom(z);
-    for (const m of merk) m.hh.scrollLeft = m.mitte * Z.zoom - m.hh.clientWidth / 2;
+  const zoomKnopf = (z) => setzeZoom(z);
+  /* 100 %: Zoom und Ausschnitt in die Ausgangslage */
+  function zoomZurueck() {
+    setzeZoom(1);
+    FF.sankey.kameraZurueck();
+    zoomAnzeige();
   }
   function einpassen() {
-    const huelle = document.querySelector("#diagramme .huelle");
-    const svg = huelle && huelle.querySelector("svg.sankey");
-    if (!svg) { setzeZoom(1); return; }
-    const vb = svg.viewBox.baseVal;
-    setzeZoom(Math.min(1, (huelle.clientWidth - 2) / vb.width));
+    const bilder = diagrammBilder();
+    if (!bilder.length) { setzeZoom(1); return; }
+    const z = Math.min(...bilder.map((svg) => FF.sankey.einpassen(svg)));
+    Z.zoom = z;
+    for (const svg of bilder) { svg._r.zoom = z; FF.sankey.einpassen(svg); FF.sankey.rahme(svg); }
+    zoomAnzeige();
+    speichere();
+  }
+  /* Kann die Diagrammfläche im Vollbild noch senkrecht rollen? */
+  const rollbar = (dy) => { const d = $("diagramme"); return dy > 0 ? d.scrollTop + d.clientHeight < d.scrollHeight - 1 : d.scrollTop > 0; };
+  function schiebe(huelle, dx, dy) {
+    const svg = huelle.querySelector("svg.sankey");
+    if (!svg) return;
+    if (vollbild && dy && rollbar(dy)) { $("diagramme").scrollTop += dy; dy = 0; }
+    FF.sankey.schiebe(svg, dx, dy);
+    zoomAnzeige();
   }
   const gesten = (huelle) => FF.gesten.binde(huelle, {
-    zoom: () => Z.zoom, grenzen: [0.25, 4], setze: setzeZoom, beginn: () => tooltip.weg(),
-    senkrecht: () => (vollbild ? $("diagramme") : window),
+    zoom: () => Z.zoom, grenzen: [0.25, 4], setze: setzeZoom, schiebe, rollbar, beginn: () => tooltip.weg(),
   });
+  /* Strg/⌘ + Rad bzw. Trackpad-Pinch über Menüs und Leisten zoomt die Grafik, nicht die ganze Anwendung.
+     Strg + Plus/Minus im Browser bleibt unberührt. */
+  function zoomUeberall(ev) {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.defaultPrevented || document.querySelector("dialog[open]")) return;
+    const fluss = Z.ansicht === "fluss" && !Z.tabelle && diagrammBilder().length, karte = Z.ansicht === "welt";
+    if (!fluss && !karte) return;
+    ev.preventDefault();
+    const f = Math.min(1.2, Math.max(1 / 1.2, Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : 1) * 0.01)));
+    if (fluss) setzeZoom(Z.zoom * f); else FF.welt.zoome(f);
+  }
 
   /* ───────── Ereignisse ───────── */
   function verdrahten() {
@@ -1578,10 +1611,19 @@
     $("w-bis").addEventListener("change", (ev) => { Z.bis = ev.target.value; alles(); });
     $("b-zoom-ein").addEventListener("click", () => zoomKnopf(Z.zoom * 1.25));
     $("b-zoom-aus").addEventListener("click", () => zoomKnopf(Z.zoom / 1.25));
-    $("b-zoom-fit").addEventListener("click", () => zoomKnopf(1));
+    $("b-zoom-fit").addEventListener("click", zoomZurueck);
+    document.addEventListener("wheel", zoomUeberall, { passive: false });
     $("b-einpassen").addEventListener("click", einpassen);
     $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
     $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
+    $("b-vb-ende").addEventListener("click", () => setzeVollbild(false));
+    // Ändert die Navigationsleiste ihre Höhe (Einstellungen auf- oder zugeklappt), rückt das Diagramm mit
+    if (window.ResizeObserver) new ResizeObserver(() => {
+      if (!vollbild) return;
+      const vorher = document.documentElement.style.getPropertyValue("--vb-nav");
+      vollbildKlassen();
+      if (vorher !== document.documentElement.style.getPropertyValue("--vb-nav")) requestAnimationFrame(neuZeichnen);
+    }).observe(document.querySelector(".steuerung"));
     $("b-details").addEventListener("click", () => umschaltenDetails());
     $("b-legende").addEventListener("click", umschaltenLegende);
     document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && vollbild) setzeVollbild(false); });
@@ -1610,6 +1652,7 @@
     $("b-zuruecksetzen").addEventListener("click", () => {
       const liste = aktiveDs().filter((ds) => FF.sankey.verschoben(ds.id));
       for (const ds of liste) FF.sankey.ordne(ds.id);
+      FF.sankey.kameraZurueck();
       if (liste.length) setTimeout(() => alles(), 0);
     }, true);
     $("b-szenarien").addEventListener("click", () => setzeSzenarien(!Z.szp));

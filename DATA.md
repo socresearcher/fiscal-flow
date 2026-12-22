@@ -42,8 +42,8 @@ added up.
 
 | Office | Data | Licence and attribution |
 |---|---|---|
-| World Bank, World Development Indicators | `NY.GDP.MKTP.CD`, `NY.GDP.PCAP.CD`, `NY.GDP.PCAP.PP.CD`, `SP.POP.TOTL`, `SL.UEM.TOTL.ZS` (ILO modelled), `SI.POV.GINI`, `SH.XPD.CHEX.GD.ZS` (WHO), `SE.XPD.TOTL.GD.ZS` (UNESCO); updated 16 December 2026, retrieved 22 December 2026 | [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). Source: World Bank |
-| Eurostat | `gov_10a_main`, `gov_10a_exp`, `nama_10_pc`, `tps00098`, `spr_exp_type`; retrieved 22 December 2026 | CC BY 4.0. Source: Eurostat |
+| World Bank, World Development Indicators | `NY.GDP.MKTP.CD`, `NY.GDP.PCAP.CD`, `NY.GDP.PCAP.PP.CD`, `SP.POP.TOTL`, `SL.UEM.TOTL.ZS` (ILO modelled), `SI.POV.GINI`, `SH.XPD.CHEX.GD.ZS` (WHO), `SE.XPD.TOTL.GD.ZS` (UNESCO), `EN.GHG.ALL.MT.CE.AR5` and `EN.GHG.CO2.PC.CE.AR5` (EDGAR), `EG.FEC.RNEW.ZS`, `NE.EXP.GNFS.ZS`, `NE.IMP.GNFS.ZS`; updated 16 December 2026, retrieved 22 December 2026 | [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). Source: World Bank |
+| Eurostat | `gov_10a_main`, `gov_10a_exp`, `nama_10_pc`, `tps00098`, `spr_exp_type`, `bop_c6_a` (goods and services by partner), `gov_10a_taxag` (D.212 import duties); retrieved 22 December 2026 | CC BY 4.0. Source: Eurostat |
 | Natural Earth | `ne_110m_admin_0_countries`; retrieved 22 December 2026, coordinates rounded to 0.1 degree, Antarctica removed | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
 
 The raw files are in `daten/quellen/Original/Welt/`, unchanged. `python daten/welt.py` builds `app/daten/welt.js` and
@@ -61,6 +61,9 @@ How to read the comparison:
 - World Bank GDP and GDP per capita times population contradict each other by more than 1% for Cyprus, Liechtenstein,
   Morocco, Monaco, Russia, Tanzania and Ukraine (differing territorial or population coverage). The values are shown as
   published and marked "source inconsistent".
+- Trade values are goods and services of the balance of payments as reported by the country itself; mirror values of
+  the partner can differ. Customs duties exist only as a total per country (general government and EU), not per partner,
+  and are not assigned to individual flows. Arcs on the globe connect country centres and are not transport routes.
 - The borders are a simplified, de facto representation and no statement on territorial claims.
 
 ## Scenario view

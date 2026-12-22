@@ -196,8 +196,7 @@
     for (const k of L.knoten) {
       const x = v.get(k.key);
       if (!x) continue;
-      const dx = Math.max(-k.x0, Math.min(L.breite - k.x1, x[0] * L.breite));
-      const dy = Math.max(20 - k.y0, Math.min(L.hoehe * 1.6 - k.y1, x[1] * L.hoehe));
+      const dx = x[0] * L.breite, dy = x[1] * L.hoehe;
       k.x0 += dx; k.x1 += dx; k.y0 += dy; k.y1 += dy;
       d.set(k.key, dy);
     }
@@ -206,6 +205,59 @@
       l.sy0 += q; l.sy1 += q; l.ty0 += z; l.ty1 += z;
       l.x0 = l.qk.x1; l.x1 = l.zk.x0;
     }
+  }
+
+  /* ───────── Kamera: Zoom und Ausschnitt, getrennt vom Verschieben der Positionen ───────── */
+  const kameras = new Map(); // Ausschnitt je Datensatz, nur für die Sitzung
+  const kameraVon = (id) => { if (!kameras.has(id)) kameras.set(id, { x: 0, y: 0 }); return kameras.get(id); };
+  const imVollbild = () => document.body.classList.contains("vollbild");
+  function rahme(svg) {
+    const r = svg._r, cam = kameraVon(r.id), z = r.zoom;
+    const breite = r.huelle.clientWidth || r.W;
+    // Beim Herauszoomen bleibt das Fenster so groß wie bisher: Die freie Fläche wächst, statt zu schrumpfen
+    const hoehe = Math.round(imVollbild() ? r.H : Math.max(r.H * Math.max(1, z), r.hv * z));
+    svg.setAttribute("width", breite);
+    svg.setAttribute("height", hoehe);
+    svg.setAttribute("viewBox", `${cam.x} ${cam.y} ${breite / z} ${hoehe / z}`);
+  }
+  /* Ausschnitt um Bildschirmpunkte verschieben */
+  function schiebe(svg, dx, dy) {
+    const cam = kameraVon(svg._r.id);
+    cam.x += dx / svg._r.zoom;
+    cam.y += dy / svg._r.zoom;
+    rahme(svg);
+  }
+  /* Neuer Zoom; der Punkt unter dem Anker bleibt stehen. Ohne Anker im Diagramm: Mitte des sichtbaren Teils.
+     Rückgabe: um wie viel die Seite senkrecht rollen muss (außerhalb des Vollbilds) */
+  function zoome(svg, z, anker) {
+    const r = svg._r, cam = kameraVon(r.id), box = svg.getBoundingClientRect();
+    const oben = Math.max(box.top, 0), unten = Math.min(box.bottom, window.innerHeight);
+    const drin = anker && anker.x >= box.left && anker.x <= box.right && anker.y >= box.top && anker.y <= box.bottom;
+    const x = (drin ? anker.x : box.left + box.width / 2) - box.left;
+    const y = (drin ? anker.y : (oben + Math.max(oben, unten)) / 2) - box.top;
+    const px = cam.x + x / r.zoom, py = cam.y + y / r.zoom;
+    r.zoom = z;
+    cam.x = px - x / z;
+    let rollen = 0;
+    if (imVollbild()) cam.y = py - y / z;
+    else rollen = (py - cam.y) * z - y;
+    rahme(svg);
+    return rollen;
+  }
+  /* Ganzes Diagramm samt verschobenen Positionen in die Breite (im Vollbild auch in die Höhe) bringen */
+  function einpassen(svg) {
+    const b = svg.firstElementChild.nextElementSibling.getBBox();
+    const breite = svg._r.huelle.clientWidth || svg._r.W;
+    const z = Math.max(0.25, Math.min(1, (breite - 8) / b.width, imVollbild() ? (svg._r.hv - 8) / b.height : 1));
+    const cam = kameraVon(svg._r.id);
+    cam.x = b.x - (breite / z - b.width) / 2;
+    cam.y = Math.min(0, b.y);
+    return z;
+  }
+  const kameraBewegt = () => [...kameras.values()].some((c) => Math.abs(c.x) > 0.5 || Math.abs(c.y) > 0.5);
+  function kameraZurueck() {
+    for (const c of kameras.values()) c.x = c.y = 0;
+    for (const svg of document.querySelectorAll("#diagramme svg.sankey")) rahme(svg);
   }
 
   /**
@@ -338,8 +390,7 @@
       const mitKnopf = istKlappbar(k) && md > 0;
       const links = knopfSpalten.has(k.col) ? 28 : 7;
       const einzug = links + (symbolSpalten.has(k.col) ? SYMBOL + 5 : 0);
-      // Bis an den rechten Rand gezogen: Beschriftung auf die linke Seite spiegeln, damit die ganze Breite nutzbar bleibt
-      const gespiegelt = !!(versatz.get(graph.ds.id) || new Map()).has(k.key) && W - k.x1 < randRechts - 30 && k.x0 > W - k.x1;
+      const gespiegelt = false; // die Fläche ist offen, Beschriftungen bleiben auf ihrer Seite
       const richtung = gespiegelt ? -1 : 1, anker = gespiegelt ? k.x0 : k.x1;
       const symbol = symbolSpalten.has(k.col) ? symbolVon(k) : null;
       if (symbol) {
@@ -396,12 +447,12 @@
     }
 
     flaeche.replaceChildren(svg);
-    // Unter das Diagramm verschobene Positionen vergrößern die Zeichenfläche
+    // Das SVG ist ein Fenster auf eine unbegrenzte Fläche; die Kamera bestimmt, welcher Ausschnitt zu sehen ist
+    svg._r = { huelle, id: graph.ds.id, W, H, hv: H, zoom: opt.zoom };
+    // Unter das Diagramm verschobene Positionen vergrößern das Fenster
     function hoeheAnpassen() {
-      const hv = Math.max(H, Math.ceil(Math.max(...L.knoten.map((k) => k.y1)) + 10));
-      const zoom = (+svg.getAttribute("width") || W) / W;
-      svg.setAttribute("viewBox", `0 0 ${W} ${hv}`);
-      svg.setAttribute("height", Math.round(hv * zoom));
+      svg._r.hv = Math.max(H, Math.ceil(Math.max(...L.knoten.map((k) => k.y1)) + 10));
+      rahme(svg);
     }
     hoeheAnpassen();
 
@@ -409,19 +460,7 @@
     const roh = new Map(); // Verschiebung seit dem Zeichnen, je Position
     const gruppeVon = (key) => (opt.auswahl && opt.auswahl.has(key) && opt.auswahl.size > 1 ? L.knoten.filter((k) => opt.auswahl.has(k.key)) : L.knoten.filter((k) => k.key === key));
     function bewege(knoten, dx, dy) {
-      // Gemeinsam begrenzen, damit die Gruppe ihre Form behält
-      for (const k of knoten) {
-        dx = Math.max(-k.x0, Math.min(W - k.x1, dx));
-        dy = Math.max(20 - k.y0, Math.min(H * 1.6 - k.y1, dy));
-      }
       const keys = new Set(knoten.map((k) => k.key));
-      // Quelle bleibt links vom Ziel, sonst würden sich die Bänder überschlagen
-      for (const l of L.links) {
-        const q = keys.has(l.q), z = keys.has(l.z);
-        const luft = Math.max(0, l.zk.x0 - l.qk.x1 - 8);
-        if (q && !z) dx = Math.min(dx, luft);
-        if (z && !q) dx = Math.max(dx, -luft);
-      }
       for (const k of knoten) {
         k.x0 += dx; k.x1 += dx; k.y0 += dy; k.y1 += dy;
         const r = roh.get(k.key) || [0, 0];
@@ -467,7 +506,7 @@
       if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { fertig(); return; }
       const weit = Math.hypot(ev.clientX - zug.x, ev.clientY - zug.y);
       if (!zug.bereit) { if (weit > 8) fertig(); return; }
-      const f = W / (svg.getBoundingClientRect().width || W);
+      const f = 1 / svg._r.zoom;
       const dx = (ev.clientX - zug.x) * f, dy = (ev.clientY - zug.y) * f;
       if (!zug.zieht) {
         if (weit < 5) return;
@@ -785,5 +824,5 @@
     legAnwenden();
   }
 
-  FF.sankey = { zeichne, legende, farben, verschoben, ordne, endKnoten, _katSlots: katSlots };
+  FF.sankey = { zeichne, legende, farben, verschoben, ordne, endKnoten, rahme, schiebe, zoome, einpassen, kameraBewegt, kameraZurueck, _katSlots: katSlots };
 })(window.FF = window.FF || {});

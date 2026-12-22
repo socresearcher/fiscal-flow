@@ -765,11 +765,18 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
   .arbeitsflaeche { grid-template-columns: 1fr; }
 }
 /* ───── Vollbild: Diagramm füllt den ganzen Bildschirm; Beenden bleibt immer sichtbar ───── */
-body.vollbild { overflow: hidden; }
-body.vollbild .kopfzeile, body.vollbild .steuerung, body.vollbild .kennzahlen, body.vollbild .hinweise, body.vollbild .fuss, body.vollbild .sim-leiste, body.vollbild .sprung, body.vollbild .sprungleiste { display: none !important; }
-body.vollbild main { max-width: none; padding: 0; }
+/* Die Navigationsleiste bleibt im Vollbild sichtbar: Ansicht, Land, Bereich und Einstellungen sind dort bedienbar */
+body.vollbild .kopfzeile, body.vollbild .fuss { display: none !important; }
+body.vollbild .steuerung { top: 0; padding-top: 8px; }
+body.vollbild.vb-fluss { overflow: hidden; }
+body.vollbild.vb-fluss .steuerung { position: fixed; top: 0; left: 0; right: 0; z-index: 41; padding-left: 12px; padding-right: 12px; }
+body.vollbild.vb-fluss .kennzahlen, body.vollbild.vb-fluss .hinweise, body.vollbild.vb-fluss .sim-leiste, body.vollbild.vb-fluss .sprung, body.vollbild.vb-fluss .sprungleiste { display: none !important; }
+body.vollbild.vb-fluss main { max-width: none; padding: 0; }
+body.vollbild .werkzeug .vb-wahl { display: none !important; }
+#b-vb-ende { display: none; margin-left: auto; order: 9; }
+body.vollbild:not(.vb-fluss) #b-vb-ende { display: inline-flex; }
 body.vollbild .arbeitsflaeche {
-  position: fixed; inset: 0; z-index: 40; background: var(--surface);
+  position: fixed; inset: var(--vb-nav, 0px) 0 0 0; z-index: 40; background: var(--surface);
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
   gap: 0; align-items: stretch; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
@@ -1090,7 +1097,7 @@ main:focus, main:focus-visible { outline: none; }
 .um-diff.mehr { color: var(--schlecht); }
 .um-diff.weniger { color: var(--gut); }
 .um-mehr summary { cursor: pointer; padding: 8px 0; font-size: .85rem; color: var(--accent); }
-.um-regler-gitter { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; margin-bottom: 10px; }
+.um-regler-gitter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px 24px; margin-bottom: 10px; }
 .um-regler { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .85rem; }
 .um-regler-kopf { display: flex; justify-content: space-between; gap: 8px; }
 .um-regler output { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1127,3 +1134,51 @@ main:focus, main:focus-visible { outline: none; }
   .um-wahl .um-feld { flex: 1 1 140px; }
 }
 .um-quellen li a { display: inline-block; padding: 4px 0; min-height: 26px; }
+
+/* ───── Globus: Bühne, Detailkarte, Handelsströme ───── */
+.weltansicht { max-width: 1400px; }
+.welt-buehne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.welt-haupt { min-width: 0; }
+.welt-karte.globus svg { max-width: 100%; max-height: max(280px, min(76vh, 760px)); }
+.welt-detail { background: var(--surface-2); border-radius: var(--rund); padding: 10px 14px 16px; overflow: auto; overscroll-behavior: contain; min-width: 0; animation: von-rechts .28s cubic-bezier(.2, .8, .2, 1); font-size: .85rem; }
+.welt-detail-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.weltansicht .welt-detail-kopf h2 { margin: 0; }
+.welt-detail-kopf .btn { min-width: var(--hoehe); justify-content: center; }
+.welt-detail h3 { font-size: .85rem; margin: 12px 0 4px; color: var(--text-2); }
+.welt-werte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; margin: 0; }
+.welt-werte dt { min-width: 0; }
+.welt-werte dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.welt-detail table.daten th, .welt-detail table.daten td { padding: 3px 4px; }
+.welt-detail .zahl { text-align: right; white-space: nowrap; }
+.welt-stromlegende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
+.welt-stromlegende span::before { content: ""; display: inline-block; width: 16px; border-top: 3px solid var(--k3); margin-right: 6px; vertical-align: middle; }
+.welt-stromlegende .defizit::before { border-color: var(--k4); }
+.welt-strom { fill: none; stroke: var(--k3); stroke-linecap: round; opacity: .9; vector-effect: non-scaling-stroke; }
+.welt-strom.defizit { stroke: var(--k4); }
+path.welt-land.offen { stroke: var(--text); stroke-width: 2.5px; }
+@media (min-width: 861px), (min-width: 600px) and (max-height: 520px) {
+  .welt-buehne.mit-detail { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+  .welt-detail { max-height: max(320px, calc(76vh + 60px)); }
+}
+@media (max-width: 860px) and (min-height: 521px), (max-width: 599px) {
+  .welt-detail { position: fixed; top: var(--kopf-h, 52px); right: 0; bottom: 0; z-index: 30; width: min(340px, 88vw); border-radius: var(--rund) 0 0 var(--rund); box-shadow: var(--schatten); border-left: 1px solid var(--linie); }
+}
+
+/* ───── Freie Arbeitsfläche: Das Diagramm ist ein Fenster auf eine unbegrenzte Fläche ───── */
+.huelle:has(svg.sankey) { overflow: hidden; touch-action: pan-y; }
+body.vollbild .huelle:has(svg.sankey) { touch-action: none; }
+/* Zwei Finger auf Leisten zoomen nicht die ganze Anwendung */
+.steuerung, .werkzeug, body.vollbild .legende { touch-action: pan-x pan-y; }
+/* Niedrige Bildschirme im Vollbild: die Navigation als eine seitlich rollbare Zeile */
+@media (max-height: 520px) {
+  body.vollbild .steuerung { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-top: 4px; padding-bottom: 4px; }
+  body.vollbild .steuerung .zeile { display: contents; }
+  body.vollbild .steuerung::after { display: none; }
+  body.vollbild .steuerung .zeile > *, body.vollbild .steuerung .zeile > #s-ansicht { flex: 0 0 auto; order: 0; flex-wrap: nowrap; overflow: visible; }
+  body.vollbild .steuerung .feld.breit select { width: 230px; }
+}
+/* Smartphone hoch im Vollbild: Ansichten und Jahr bleiben, Bereich, Land und Gliederung klappt der Einstellungsknopf auf */
+@media (max-width: 700px) and (min-height: 521px) {
+  body.vollbild.vb-fluss .steuerung:not(.optionen-offen) :is(#s-bereich, #s-land, #b-kombi, #f-kette) { display: none; }
+  body.vollbild .legende { max-height: 96px; }
+}

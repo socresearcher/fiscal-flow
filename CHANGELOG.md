@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-22
+
+### Added
+
+- Globe: rotates by itself (manual turning at any time), detail card for the selected country with economic, social,
+  public-finance and environmental indicators, and trade flows to the ten largest partners with volumes and customs
+  duties (Eurostat `bop_c6_a` and `gov_10a_taxag`, reporting countries only)
+- New indicators: greenhouse gases, CO₂ per capita, renewable energy share, export and import ratio (World Bank)
+
+### Changed
+
+- The start page opens the globe with Austria selected; links to other views work as before
+- Flow diagrams: the canvas is open in all directions; zooming scales only the diagram, dragging the background moves
+  the view, positions and flows can be placed anywhere
+- Full screen keeps the navigation bar, so views, country, area and settings stay available
+
+### Fixed
+
+- The area available for dragging became smaller when zooming out
+- Climate sliders overflowed in very narrow windows
+
 ## [1.8.0] - 2026-12-22
 
 ### Added
