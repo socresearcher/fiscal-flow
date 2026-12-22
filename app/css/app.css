@@ -16,7 +16,7 @@
   --saldo: #f2a600;
   --intern: #a3a7ad;
   --hub: #5f646b;
-  --pos: #257de0;
+  --gut: #177a3f; --schlecht: #c42b2b; --pos: #257de0;
   --neg: #ec4647;
   --mitte: #efefef;
   --k1: #257de0; --k2: #f47230; --k3: #00b894; --k4: #f2a600;
@@ -33,7 +33,7 @@
     --surface: #191919; --surface-2: #212224; --surface-3: #2b2d30; --linie: #3a3d42;
     --text: #ececec; --text-2: #b0b4ba; --accent: #79b2f5; --accent-ton: rgba(121, 178, 245, 0.12); --fokus: #79b2f5;
     --ein: #e76624; --aus: #338ced; --saldo: #d28e05; --intern: #6c7077; --hub: #9a9fa6;
-    --pos: #338ced; --neg: #eb6263; --mitte: #383838;
+    --gut: #46bd74; --schlecht: #f26d6d; --pos: #338ced; --neg: #eb6263; --mitte: #383838;
     --k1: #338ced; --k2: #e76624; --k3: #00a888; --k4: #d28e05;
     --k5: #e24d8b; --k6: #0aac23; --k7: #9887ef; --k8: #eb6263;
     --hinweis: #2d2614; --hinweis-text: #f0d79a;
@@ -45,7 +45,7 @@
   --surface: #191919; --surface-2: #212224; --surface-3: #2b2d30; --linie: #3a3d42;
   --text: #ececec; --text-2: #b0b4ba; --accent: #79b2f5; --accent-ton: rgba(121, 178, 245, 0.12); --fokus: #79b2f5;
   --ein: #e76624; --aus: #338ced; --saldo: #d28e05; --intern: #6c7077; --hub: #9a9fa6;
-  --pos: #338ced; --neg: #eb6263; --mitte: #383838;
+  --gut: #46bd74; --schlecht: #f26d6d; --pos: #338ced; --neg: #eb6263; --mitte: #383838;
   --k1: #338ced; --k2: #e76624; --k3: #00a888; --k4: #d28e05;
   --k5: #e24d8b; --k6: #0aac23; --k7: #9887ef; --k8: #eb6263;
   --hinweis: #2d2614; --hinweis-text: #f0d79a;
@@ -228,7 +228,7 @@ body.vollbild .werkzeug > #kennzahlen { display: flex !important; order: 9; }
 }
 @media (min-width: 701px) and (min-height: 521px) {
   .werkzeug > .kennzahlen { gap: 4px 20px; }
-  .werkzeug .kz { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding: 2px 10px; min-width: 0; }
+  .werkzeug .kz { padding: 4px 10px; min-width: 140px; }
   .werkzeug .kz-t, .werkzeug .kz-d { font-size: .74rem; }
   .werkzeug .kz-w { font-size: .98rem; }
   .werkzeug .kz-s { font-size: .78rem; padding-top: 0; }
@@ -766,7 +766,7 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
 }
 /* ───── Vollbild: Diagramm füllt den ganzen Bildschirm; Beenden bleibt immer sichtbar ───── */
 body.vollbild { overflow: hidden; }
-body.vollbild .kopfzeile, body.vollbild .steuerung, body.vollbild .kennzahlen, body.vollbild .hinweise, body.vollbild .fuss, body.vollbild .sprung, body.vollbild .sprungleiste { display: none !important; }
+body.vollbild .kopfzeile, body.vollbild .steuerung, body.vollbild .kennzahlen, body.vollbild .hinweise, body.vollbild .fuss, body.vollbild .sim-leiste, body.vollbild .sprung, body.vollbild .sprungleiste { display: none !important; }
 body.vollbild main { max-width: none; padding: 0; }
 body.vollbild .arbeitsflaeche {
   position: fixed; inset: 0; z-index: 40; background: var(--surface);
@@ -785,7 +785,7 @@ body.vollbild .legende { grid-area: 6 / 1; }
 .vb-wahl { flex-wrap: wrap; gap: 8px; }
 body.vollbild .werkzeug-rechts { display: contents; }
 body.vollbild #b-vollbild { order: 1; margin-left: auto; }
-body.vollbild .werkzeug::before { content: ""; order: 2; flex: 0 0 100%; height: 0; margin-top: -8px; }
+@media (min-width: 701px) { body.vollbild .vb-wahl { flex: 1 0 calc(100% - 150px); } }
 body.vollbild .werkzeug > *:not(.vb-wahl), body.vollbild .werkzeug-rechts > *:not(#b-vollbild) { order: 3; }
 body.vollbild .vb-wahl { order: 0; }
 body.vollbild .werkzeug .trenner { display: none; }
@@ -839,7 +839,6 @@ body.vollbild.blatt-offen main { padding-bottom: 0; }
   body.vollbild #s-bereich-vb { order: 2; flex: 1 1 100%; }
   .vb-wahl .seg-b { flex: 1 1 auto; padding: 0 6px; }
   .vb-wahl .ic { display: none; }
-  body.vollbild .werkzeug::before { display: none; }
   .werkzeug-rechts > #b-vollbild[aria-pressed="true"] { width: var(--hoehe); padding: 0; }
   .werkzeug-rechts > #b-vollbild[aria-pressed="true"] .ic + span { display: none; }
   body.vollbild #b-details { margin-left: 0; }
@@ -865,8 +864,6 @@ body.vollbild.blatt-offen main { padding-bottom: 0; }
 .sim-leiste[hidden] { display: none; }
 .sim-kopf { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .sim-kopf .btn { margin-left: auto; }
-.sim-summen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-.sim-summe { display: grid; }
 .sim-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sim-leiste p { margin: 0; }
 .sim-regler { display: grid; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid var(--saldo); border-radius: 12px; }
@@ -875,6 +872,15 @@ body.vollbild.blatt-offen main { padding-bottom: 0; }
 .sim-feld input { width: 100%; min-height: 40px; font: inherit; box-sizing: border-box; }
 .sim-regler .btn { justify-self: start; }
 .sankey .kn-sim .balken { stroke: var(--saldo); stroke-width: 2.5; }
+/* Simulation: Kategorienfarben bleiben, geänderte Flüsse bekommen eine gestrichelte Kontur … */
+.sankey .fl.sim-plus, .sankey .fl.sim-minus { stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 5 3; }
+/* … oder die Farbe zeigt die Wirkung auf den Haushalt, und Unverändertes tritt zurück */
+.sankey.effekt .fl:not(.sim-plus):not(.sim-minus) { fill-opacity: .18; }
+.sankey.effekt .fl.sim-plus { fill: var(--gut); fill-opacity: .75; }
+.sankey.effekt .fl.sim-minus { fill: var(--schlecht); fill-opacity: .75; }
+.sankey.effekt .kn.sim-plus .balken { fill: var(--gut); stroke: var(--gut); }
+.sankey.effekt .kn.sim-minus .balken { fill: var(--schlecht); stroke: var(--schlecht); }
+#s-simfarbe[hidden] { display: none; }
 
 /* ───────── Weltvergleich ───────── */
 .weltansicht { padding: 0 16px 24px; max-width: 1200px; margin: 0 auto; }
@@ -1025,3 +1031,99 @@ main:focus, main:focus-visible { outline: none; }
 }
 .sankey .fl { cursor: pointer; }
 .fluss-hinweis { margin: 0 0 8px; padding: 6px 8px; border-radius: var(--rund); background: var(--accent-ton); font-weight: 600; }
+
+/* ───── Karten der amtlichen Summen: gleicher Aufbau in allen Ansichten ───── */
+.kennzahlen .kz { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left; }
+.kennzahlen .kz > * { line-height: 1.3; }
+.kennzahlen .kz-s { padding-top: 0; font-weight: 650; }
+.kz-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; margin-top: 2px; padding-top: 2px; border-top: 1px dashed var(--linie); align-self: stretch; font-size: .74rem; font-variant-numeric: tabular-nums; }
+.kz-sim-l { color: var(--text-2); }
+.kz-sim.gut { color: var(--gut); }
+.kz-sim.schlecht { color: var(--schlecht); }
+.kz-sim-hinweis { font-size: .68rem; color: var(--text-2); }
+.sim-schluessel { font-weight: 600; }
+.sim-chips .chip.gut { border-color: var(--gut); }
+.sim-chips .chip.schlecht { border-color: var(--schlecht); }
+@media (max-width: 700px) {
+  .kennzahlen .kz-status { flex-direction: row; }
+  .werkzeug > .kennzahlen .mit-sim .kz-sim { font-size: .64rem; }
+  .werkzeug > .kennzahlen .kz-sim-l { display: none; }
+}
+/* Statuskarte: Hinweis einzeilig, damit alle Karten gleich hoch bleiben */
+@media (min-width: 701px) { .kennzahlen .kz-sim-hinweis { white-space: nowrap; } }
+/* Smartphone im Vollbild: Zoomen geht mit zwei Fingern, der Datenstand steht im Titel – mehr Platz fürs Diagramm */
+@media (max-width: 700px) {
+  body.vollbild #zoomleiste, body.vollbild .werkzeug .kz-status { display: none; }
+  body.vollbild #b-kombi-vb .ic { display: inline-block; }
+}
+
+/* ───── Klima ───── */
+.um-wahl { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; }
+.um-feld { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--text-2); }
+.um-feld select { min-width: 130px; }
+.um-spalten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: stretch; }
+.um-spalten.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.um-spalte { min-width: 0; display: flex; flex-direction: column; }
+.um-spalte > .karte, .um-spalte > div[data-teil="pfad"] { flex: 1 0 auto; }
+.um-land { font-size: 1rem; margin: 4px 0 8px; }
+.umweltansicht .karte h3 { font-size: .9rem; margin: 12px 0 6px; }
+.um-kz { display: block; margin-bottom: 14px; }
+.um-kz .kz-gruppe { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.um-hinweis { font-size: .8rem; color: var(--text-2); margin: 6px 0; }
+.um-formel { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.um-faktor { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: var(--surface); border-radius: var(--rund); flex: 1 1 110px; font-variant-numeric: tabular-nums; }
+.um-faktor .um-wert { font-weight: 650; }
+.um-faktor .um-name { font-size: .8rem; color: var(--text-2); }
+.um-op { align-self: center; font-weight: 700; color: var(--text-2); }
+.um-beitraege, .um-liste { display: flex; flex-direction: column; gap: 4px; }
+.um-beitrag, .um-zeile { display: grid; grid-template-columns: minmax(0, 2fr) minmax(60px, 2fr) auto; gap: 8px; align-items: center; font-size: .85rem; }
+.um-zeile { grid-template-columns: minmax(0, 2fr) minmax(40px, 2fr) 6.5em 4em; }
+.um-zeile .um-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.um-zeile .um-wert, .um-zeile .um-diff, .um-beitrag .um-wert { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.um-bahn { display: block; height: 10px; }
+.um-bahn .um-balken { display: block; height: 100%; border-radius: 3px; background: var(--k1); }
+.um-zeile.haushalt .um-balken { background: var(--k2); }
+.um-beitrag .um-bahn { position: relative; background: linear-gradient(var(--linie), var(--linie)) center / 1px 100% no-repeat; }
+.um-beitrag .um-balken { position: absolute; top: 0; }
+.um-beitrag.mehr .um-balken { left: 50%; background: var(--schlecht); }
+.um-beitrag.weniger .um-balken { right: 50%; background: var(--gut); }
+.um-diff.mehr { color: var(--schlecht); }
+.um-diff.weniger { color: var(--gut); }
+.um-mehr summary { cursor: pointer; padding: 8px 0; font-size: .85rem; color: var(--accent); }
+.um-regler-gitter { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; margin-bottom: 10px; }
+.um-regler { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .85rem; }
+.um-regler-kopf { display: flex; justify-content: space-between; gap: 8px; }
+.um-regler output { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.um-regler input { width: 100%; min-height: var(--hoehe); accent-color: var(--accent); margin: 0; }
+.um-regler small { color: var(--text-2); }
+.um-urteil { font-weight: 650; }
+.um-urteil.gut { color: var(--gut); }
+.um-urteil.schlecht { color: var(--schlecht); }
+.um-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; margin-bottom: 6px; }
+.um-leg::before { content: ""; display: inline-block; width: 18px; border-top: 3px solid var(--k1); margin-right: 6px; vertical-align: middle; }
+.um-leg.r2::before { border-color: var(--k2); }
+.um-leg.r3::before { border-color: var(--k7); }
+.um-leg.pfad::before { border-top-style: dashed; }
+.um-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.um-svg text { font-size: 11px; fill: var(--text-2); }
+.um-raster { stroke: var(--linie); stroke-width: 1; }
+.um-heute { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.um-linie { fill: none; stroke: var(--k1); stroke-width: 2; }
+.um-linie.r2 { stroke: var(--k2); }
+.um-linie.r3 { stroke: var(--k7); }
+.um-linie.pfad { stroke-dasharray: 6 4; }
+.um-punkt { fill: transparent; }
+.um-punkt:hover { fill: var(--text); }
+.um-ziel { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.um-quellen ul { margin: 6px 0; padding-left: 18px; font-size: .85rem; }
+.um-quellen li { padding: 2px 0; }
+@media (max-width: 1100px) { .um-spalten.zwei { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .um-kz .kz-gruppe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .um-kz .kz .kz-sim-l { display: inline; }
+  .um-zeile, .um-beitrag { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .um-zeile .um-bahn, .um-beitrag .um-bahn { grid-column: 1 / -1; grid-row: 2; }
+  .um-zeile .um-name { white-space: normal; }
+  .um-wahl .um-feld { flex: 1 1 140px; }
+}
+.um-quellen li a { display: inline-block; padding: 4px 0; min-height: 26px; }

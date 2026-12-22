@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-22
+
+### Added
+
+- New view “Climate”: greenhouse gases by economic activity, domestic source and country of origin, IPAT identity with
+  decomposition, and own pathways to 2050 (Eurostat data, rebuilt with `python daten/umwelt.py --laden`)
+- The official totals show the simulated value and the difference next to each official figure, updated while a lever
+  is moved
+- Changed items and flows are marked in the diagram, either in their category colours or coloured green or red by
+  their effect on the balance
+
+### Fixed
+
+- Full screen: doubled space between the two toolbar rows; missing icon of the combine button on phones
+
 ## [1.7.0] - 2026-12-22
 
 ### Added

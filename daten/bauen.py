@@ -1408,7 +1408,7 @@ def main():
         raise SystemExit(1)
     quellen = {k: {a: b for a, b in q.items() if a != "datei"} for k, q in QUELLEN.items()}
     paket = dict(
-        version="1.7.0", erstellt=DATENSTAND, jahre=JAHRE, quellen=quellen, datensaetze=ds,
+        version="1.8.0", erstellt=DATENSTAND, jahre=JAHRE, quellen=quellen, datensaetze=ds,
         ueberleitungen=ueb, begriffe=begriffe,
         pruefungen=dict(anzahl=len(PRUEF), abweichungen=0, liste=PRUEF),
         grundsaetze=[

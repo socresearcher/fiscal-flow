@@ -133,6 +133,16 @@
     return { ein, aus, rest: sum.rest, saldo, posten };
   }
 
+  /* Wirkung der Stellschrauben ohne eigene Position im Diagramm, als Änderung [unten, oben] gegenüber dem Basisjahr */
+  function ohnePosition(land, werte) {
+    const rest = Object.assign({}, werte);
+    for (const p of PROZENT) delete rest[p.id];
+    if (!Object.keys(rest).length) return null;
+    const basis = basisVon(land), r = rechne(land, rest, basis);
+    const ab = (paar, b) => [paar[0] - b, paar[1] - b];
+    return { jahr: SZ().basisjahr, einnahmen: ab(r.ein, basis.ein), ausgaben: ab(r.aus, basis.aus), saldo: ab(r.saldo, basis.saldo) };
+  }
+
   /* ───────── Texte für Zahlen ───────── */
   const geld = (mio) => FF.fmt.wert(Math.round(mio), "mrd");
   const plus = (mio) => (Math.abs(mio) < 0.5 ? "±0" : (mio > 0 ? "+" : "") + geld(mio));
@@ -446,5 +456,5 @@
     }
   }
 
-  FF.szenarien = { zeichne, pruefe, rechne, basisVon, alsText, ausText, faktoren };
+  FF.szenarien = { zeichne, pruefe, rechne, basisVon, alsText, ausText, faktoren, ohnePosition };
 })(window.FF = window.FF || {});

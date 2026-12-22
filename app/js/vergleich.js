@@ -238,12 +238,13 @@
   }
 
   /* Kennzahlen (amtliche Summen) */
-  function kennzahlen(ziel, dsListe, jahr, vgl, einheit) {
+  function kennzahlen(ziel, dsListe, jahr, vgl, einheit, deltas) {
     ziel.replaceChildren();
     const J = FF.daten.jahre;
     const ji = J.indexOf(jahr);
-    for (const ds of dsListe) {
-      const gruppe = h("div", "kz-gruppe", null, ziel);
+    dsListe.forEach((ds, i) => {
+      const delta = deltas && deltas[i];
+      const gruppe = h("div", "kz-gruppe" + (delta ? " mit-sim" : ""), null, ziel);
       if (dsListe.length > 1) h("div", "kz-land", dsListe.every((x) => x.land === ds.land) ? ds.titel.split(" (")[0] : ds.land, gruppe);
       const basisArt = ds.summenBasis || "ausgaben";
       for (const art of Object.keys(ds.summenNamen)) {
@@ -253,6 +254,8 @@
         const bip = ds.bip.werte[jahr];
         const basis = einheit === "bip" ? bip : einheit === "anteil" ? (ds.summen[jahr] && ds.summen[jahr][basisArt]) : null;
         h("div", "kz-w", v == null ? FF.t("nicht veröffentlicht") : FF.fmt.wert(v, einheit === "anteil" ? "mrd" : einheit, basis), kachel);
+        const d = delta && delta[art];
+        if (v != null && d && (Math.abs(d[0]) >= 0.5 || Math.abs(d[1]) >= 0.5)) simZeile(kachel, art, v, d, (x) => FF.fmt.wert(x, einheit === "anteil" ? "mrd" : einheit, basis));
         if (vgl != null && vgl !== ji && v != null) {
           const va = ds.summen[J[vgl]] ? ds.summen[J[vgl]][art] : null;
           if (va != null) {
@@ -264,7 +267,20 @@
       const st = h("div", "kz kz-status", null, gruppe);
       h("div", "kz-t", FF.t("Datenstand {jahr}", { jahr }), st);
       h("div", "kz-s", ds.jahrStatus[jahr] || "–", st);
-    }
+      if (delta) h("div", "kz-sim-hinweis", FF.t("oben amtlich, darunter Simulation"), st);
+    });
+  }
+
+  /* Zweite Zeile einer Karte: simulierter Wert und Abstand zum amtlichen; Farbe = Wirkung auf den Haushalt */
+  function simZeile(kachel, art, v, d, form) {
+    const spanne = (a, f) => (Math.abs(a[1] - a[0]) < 0.5 ? f(a[0]) : FF.t("{von} bis {bis}", { von: f(a[0]), bis: f(a[1]) }));
+    const plus = (x) => (Math.abs(x) < 0.5 ? "±0" : (x > 0 ? "+" : "−") + form(Math.abs(x)));
+    const richtung = art === "ausgaben" ? -1 : 1;
+    const gut = d[0] * richtung > 0.5 && d[1] * richtung > 0.5, schlecht = d[0] * richtung < -0.5 && d[1] * richtung < -0.5;
+    const z = h("div", "kz-sim" + (gut ? " gut" : schlecht ? " schlecht" : ""), null, kachel);
+    h("span", "kz-sim-l", FF.t("Sim."), z);
+    h("b", null, spanne([v + d[0], v + d[1]], form), z);
+    h("span", null, spanne(d, plus), z);
   }
 
   FF.vergleich = { reihen, struktur, veraenderung, tabelle, kennzahlen, basisFuer };

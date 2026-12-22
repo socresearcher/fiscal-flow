@@ -231,7 +231,7 @@
     const L = FF.layout.berechne(graph, { breite: W, hoehe: H, ji: opt.ji, ky: opt.ky, massstabJahre: opt.massstabJahre, knotenBreite: 12, randRechts });
     versetze(L, graph);
     const vorher = huelle._geom || null;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: Math.round(W * opt.zoom), height: Math.round(H * opt.zoom), class: "sankey", role: "img",
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: Math.round(W * opt.zoom), height: Math.round(H * opt.zoom), class: "sankey" + (opt.effekt && opt.effektFarben ? " effekt" : ""), role: "img",
       "aria-label": FF.t("Flussdiagramm {land} {jahr}: {name}", { land: graph.ds.land, jahr: graph.jahr, name: graph.kette.name }) });
     // Schraffur für Salden: Fehlbetrag und Überschuss sind keine Zahlungsströme und sollen nicht so aussehen
     const musterId = "saldo-" + (++musterZaehler);
@@ -283,7 +283,8 @@
         el("stop", { offset: "1", "stop-color": stopps[1] }, grad);
         fuellung = `url(#${verlaufPrefix + i})`;
       }
-      const p = el("path", { d: FF.layout.band(l), fill: fuellung, class: "fl fl-" + l.art, "data-key": l.key }, gL);
+      const e = opt.effekt && opt.effekt.links.get(l.key);
+      const p = el("path", { d: FF.layout.band(l), fill: fuellung, class: "fl fl-" + l.art + (e ? (e > 0 ? " sim-plus" : " sim-minus") : ""), "data-key": l.key }, gL);
       if (l.art === "saldo") p.style.stroke = opt.saldoFarbe;
       p._l = l;
       p._grad = grad;
@@ -318,7 +319,7 @@
     const platzIn = (col) => (col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - (knopfSpalten.has(col) ? 28 : 7);
     const symbolSpalten = new Set(L.knoten.filter((k) => platzIn(k.col) >= 108 && modus.get(k.key) && symbolVon(k)).map((k) => k.col));
     for (const k of L.knoten) {
-      const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : "") + (opt.geaendert && opt.geaendert.has(k.key) ? " kn-sim" : ""),
+      const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : "") + (opt.effekt && opt.effekt.knoten.has(k.key) ? " kn-sim " + (opt.effekt.knoten.get(k.key) > 0 ? "sim-plus" : "sim-minus") : ""),
         tabindex: "0", role: "button", "data-key": k.key,
         "aria-label": `${k.name}: ${FF.fmt.wert(k.werte[opt.ji], opt.einheit, basis(k))}` + (k.kannAuf ? ", " + FF.t("aufklappbar") : k.offen ? ", " + FF.t("aufgeklappt") : "") }, gK);
       el("rect", { x: k.x0 - 6, y: k.y0 - 3, width: L.nb + 12, height: Math.max(k.h, 1) + 6, class: "treffer" }, g);

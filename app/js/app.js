@@ -23,7 +23,7 @@
     ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"],
     ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"],
     ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"],
-    ["kette", "Gesamtkette: vom Wirtschaftsbereich bis zur Staatsausgabe", "Kette", "flows"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
+    ["kette", "Gesamtkette: vom Wirtschaftsbereich bis zur Staatsausgabe", "Kette", "flows"], ["umwelt", "Klima: Emissionen, Wirtschaft und Transformationspfade", "Klima", "globus"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
   const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
   const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
 
@@ -32,7 +32,7 @@
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
-    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, szp: false,
+    thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, szp: false,
   });
   let Z = STANDARD();
 
@@ -49,7 +49,7 @@
   function ausAdresse(a, gemerkt) {
     if (!a) return gemerkt;
     if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache }); // nur „/de“ bzw. „/en“
-    const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
+    const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, simFarbe: gemerkt.simFarbe, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
     return adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
   }
   /* Gespeicherten Zustand mit Standardwerten zusammenführen und gegen die Daten prüfen */
@@ -65,6 +65,7 @@
     if (!ANSICHTEN.some((a) => a[0] === z.ansicht)) z.ansicht = "fluss";
     if (!["de", "en"].includes(z.sprache)) z.sprache = "en";
     if (!["hell", "dunkel"].includes(z.thema)) z.thema = null;
+    if (z.simFarbe !== "effekt") z.simFarbe = "kategorie";
     if (!J.includes(z.jahr)) z.jahr = "2024";
     if (z.vgl != null && !J.includes(z.vgl)) z.vgl = null;
     if (!J.includes(z.von)) z.von = J[0];
@@ -84,6 +85,7 @@
     if (!["cofog", "esvg"].includes(gk.a)) gk.a = "cofog";
     if (typeof gk.k !== "string" || !/^[a-z]+:[A-Za-z0-9_:-]+$/.test(gk.k)) gk.k = null;
     z.gk = gk;
+    z.um = FF.umwelt.pruefe(z.um);
     if (typeof z.zeitDim !== "object" || !z.zeitDim) z.zeitDim = {};
     if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
     for (const id of Object.keys(z.sicht)) {
@@ -261,6 +263,14 @@
     }
     for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) b.disabled = verbunden() && b.dataset.v === "AT-DE";
     segment($("s-ansicht"), uebersetzt(ANSICHTEN), Z.ansicht, (v) => { Z.ansicht = v; alles(); });
+    // Schmale Fenster: Die Ansichtsleiste rollt seitlich; der gewählte Reiter bleibt sichtbar
+    requestAnimationFrame(() => {
+      const leiste = $("s-ansicht"), an = leiste.querySelector('[aria-checked="true"]');
+      if (!an || leiste.scrollWidth <= leiste.clientWidth) return;
+      const l = leiste.getBoundingClientRect(), a = an.getBoundingClientRect();
+      if (a.right > l.right) leiste.scrollLeft += a.right - l.right + 4;
+      else if (a.left < l.left) leiste.scrollLeft -= l.left - a.left + 4;
+    });
     for (const id of ["s-jahr", "s-jahr-vb"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
     optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
     optionen($("w-vgl"), [["", t("keines")]].concat(J.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
@@ -288,8 +298,14 @@
       $("s-bereich").title = t("Die Kette umfasst alle Bereiche");
       for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (b.dataset.v === "AT-DE") b.disabled = true;
     }
+    // Die Klimaansicht hat eigene Auswahlfelder; nur das Land gilt von oben
+    const klima = Z.ansicht === "umwelt";
+    if (klima) {
+      for (const b of $("s-bereich").children) b.disabled = true;
+      $("s-bereich").title = t("Die Klimaansicht hat eigene Auswahlfelder");
+    }
     $("f-kette").hidden = ueb;
-    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt;
+    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -371,7 +387,7 @@
 
   /* ───────── Rückgängig / Wiederholen ───────── */
   const verlauf = { liste: [], i: -1, still: false };
-  const kern = (z) => { const c = Object.assign({}, z); delete c.thema; delete c.sprache; delete c.zoom; delete c.details; delete c.legende; return JSON.stringify(c); };
+  const kern = (z) => { const c = Object.assign({}, z); delete c.thema; delete c.simFarbe; delete c.sprache; delete c.zoom; delete c.details; delete c.legende; return JSON.stringify(c); };
   function merke() {
     if (verlauf.still) return;
     const s = kern(Z);
@@ -760,7 +776,7 @@
         // Verbunden stehen mehr Spalten nebeneinander: nicht stauchen, sondern waagrecht rollen
         minSpalte: g.ds.simId ? (window.innerWidth < 700 ? 200 : 140) : laender && window.innerWidth >= 1100 ? 110 : null,
         animiert, auswahl: auswahlKeys, tooltip,
-        geaendert: new Set(FF.sim.aenderungen(simVon(g.ds)).map((x) => x.dim + ":" + x.id).concat(Object.keys(szenarioFaktoren(g.ds)))),
+        effekt: simEffekt(g), effektFarben: Z.simFarbe === "effekt",
         beiVerschieben: () => { $("b-zuruecksetzen").disabled = false; },
         nachZug: () => zeichneAlle(false),
         aktiv: detail && detail.dsId === g.ds.id ? detail.fluss || detail.key : null,
@@ -1013,7 +1029,7 @@
     };
     return {
       dsId: simVon(ds), dim: k.dim, ids, wert, amtlich: alt ? alt.werte[basis.ji] : null, jahr: Z.jahr,
-      beiEingabe: () => { baueGraphen(); hinweiseAnzeigen(); simLeiste(); zeichneAlle(false); hervorheben(detail); },
+      beiEingabe: () => { baueGraphen(); hinweiseAnzeigen(); simLeiste(); kennzahlenZeigen(); farbModusKnopf(); zeichneAlle(false); hervorheben(detail); },
       beiEnde: (fokusId) => {
         const panel = $("panel"), oben = panel.scrollTop;
         alles(false);
@@ -1023,6 +1039,78 @@
       },
     };
   }
+  /* ───── Simulation in Kennzahlen und Farben ───── */
+  const ketteVon = (ds) => (verbunden() ? ketteFuer(ds) : ketteId());
+  /* Ohne Aufklappen, Ausblenden oder Fokus: Die Summen hängen nicht davon ab, was gerade zu sehen ist */
+  const gesamtGraph = (ds, kid, sim) => FF.modell.baue(ds, kid, Z.jahr, { offen: {}, versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: false, intern: false, schwelle: 0, sim });
+  const linkSumme = (g, passt) => g.links.reduce((s, l) => s + (l.art === "fluss" && passt(l) ? l.werte[g.ji] || 0 : 0), 0);
+  /* Änderung der amtlichen Summen eines Datensatzes durch die Simulation, je Summe als [unten, oben]; null = keine */
+  function simDelta(ds) {
+    const sim = simMit(ds);
+    const szen = Z.szp && Z.ansicht === "fluss" && /-staat$/.test(simVon(ds)) ? FF.szenarien.ohnePosition(ds.land, Z.sz[ds.land] || {}) : null;
+    const extra = szen && szen.jahr === Z.jahr ? szen : null;
+    if (!sim && !extra) return null;
+    const d = {};
+    const dazu = (art, lo, hi) => { const a = d[art] || (d[art] = [0, 0]); a[0] += lo; a[1] += hi == null ? lo : hi; };
+    const vergleiche = (kid, wert) => {
+      const a = gesamtGraph(ds, kid, null), n = gesamtGraph(ds, kid, sim);
+      return a.fehler || n.fehler ? 0 : wert(n) - wert(a);
+    };
+    if (sim && ds.bereich === "wirtschaft") {
+      const prod = vergleiche("entstehung", (g) => seitenSummen(g).ein);
+      dazu("bip", Math.abs(prod) >= 0.5 ? prod : vergleiche("entstehung", (g) => seitenSummen(g).aus));
+      dazu("bws", vergleiche("entstehung", (g) => linkSumme(g, (l) => l.q.startsWith("entstehung:") && l.q !== "entstehung:GST")));
+      dazu("staat", vergleiche("abgaben", (g) => linkSumme(g, (l) => l.z === "empfaenger:S13")));
+    } else if (sim) {
+      const kid = ketteVon(ds);
+      const ein = vergleiche(kid, (g) => seitenSummen(g).ein), aus = vergleiche(kid, (g) => seitenSummen(g).aus);
+      dazu("einnahmen", ein);
+      dazu("ausgaben", aus);
+      dazu("saldo", ein - aus);
+    }
+    if (extra) for (const art of ["einnahmen", "ausgaben", "saldo"]) dazu(art, extra[art][0], extra[art][1]);
+    return Object.values(d).some((x) => Math.abs(x[0]) >= 0.5 || Math.abs(x[1]) >= 0.5) ? d : null;
+  }
+  function kennzahlenZeigen() {
+    const liste = aktiveDs();
+    FF.vergleich.kennzahlen($("kennzahlen"), liste.map((ds) => (ds.simId ? dsVon(ds.land, "staat") : ds)), Z.jahr,
+      Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit, liste.map(simDelta));
+  }
+  /* Was die Simulation im gezeigten Diagramm verändert: je Position und Fluss +1 (verbessert den Saldo) oder −1 */
+  function simEffekt(g) {
+    if (!simMit(g.ds)) return null;
+    const basis = amtlicherGraph(g.ds);
+    if (basis.fehler) return null;
+    const wert = (x, gr) => (x ? x.werte[gr.ji] || 0 : 0);
+    const haushalt = g.ds.bereich !== "wirtschaft";
+    const stufe = (key) => g.stufen.indexOf(String(key).split(":")[0]);
+    const a = seitenSummen(basis), n = seitenSummen(g);
+    const saldo = n.ein - n.aus - (a.ein - a.aus);
+    const zeichen = (d) => (d > 0.5 ? 1 : d < -0.5 ? -1 : 0);
+    const out = { knoten: new Map(), links: new Map() };
+    const altK = new Map(basis.knoten.map((k) => [k.key, k])), altL = new Map(basis.links.map((l) => [l.key, l]));
+    for (const k of g.knoten) {
+      const s = stufe(k.key);
+      const e = k.art === "saldo" ? zeichen(saldo) : haushalt && s === g.hub ? 0 : zeichen((wert(k, g) - wert(altK.get(k.key), basis)) * (haushalt && s > g.hub ? -1 : 1));
+      if (e) out.knoten.set(k.key, e);
+    }
+    for (const l of g.links) {
+      const e = l.art === "saldo" ? zeichen(saldo) : zeichen((wert(l, g) - wert(altL.get(l.key), basis)) * (haushalt && stufe(l.z) > g.hub ? -1 : 1));
+      if (e) out.links.set(l.key, e);
+    }
+    return out;
+  }
+  function farbModusKnopf() {
+    const ziel = $("s-simfarbe");
+    ziel.hidden = !aktiveDs().some((ds) => simMit(ds));
+    if (ziel.hidden) return;
+    segment(ziel, [["kategorie", t("Kategorien")], ["effekt", t("Haushaltseffekt")]], Z.simFarbe, (v) => {
+      Z.simFarbe = v;
+      speichere();
+      alles(false);
+    });
+  }
+
   /* Summen der linken und rechten Seite eines Graphen im gewählten Jahr */
   function seitenSummen(g) {
     if (g.ds.simId) {
@@ -1049,7 +1137,8 @@
     if (!sichtbar) return;
     const kopf = h("div", "sim-kopf", null, ziel);
     h("strong", null, t("Simulation aktiv"), kopf);
-    h("span", null, t(Z.ansicht === "zeit" ? "Der Zeitverlauf zeigt weiterhin die amtlichen Werte." : "Das Diagramm zeigt geänderte Werte. Die amtlichen Daten bleiben unverändert."), kopf);
+    h("span", null, t(Z.ansicht === "zeit" ? "Der Zeitverlauf zeigt weiterhin die amtlichen Werte." : "Kennzahlen und Diagramm zeigen die Änderungen. Die amtlichen Daten bleiben unverändert."), kopf);
+    if (Z.simFarbe === "effekt" && Z.ansicht === "fluss") h("span", "sim-schluessel", t("Grün: verbessert den Saldo. Rot: verschlechtert ihn."), kopf);
     const alle = h("button", "btn", null, kopf);
     alle.hidden = !FF.sim.anzahl();
     alle.type = "button";
@@ -1063,23 +1152,6 @@
       const V = FF.modell.vorbereiten(ds);
       const pre = Z.land === "AT-DE" ? ds.land + ": " : "";
       const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
-      const basis = g && amtlicherGraph(ds);
-      if (g && basis && !basis.fehler && !g.fokus) {
-        const a = seitenSummen(basis), n = seitenSummen(g);
-        const wirtschaft = ds.bereich === "wirtschaft";
-        const zeilen = [[wirtschaft ? "Zuflüsse" : "Einnahmen", a.ein, n.ein], [wirtschaft ? "Abflüsse" : "Ausgaben", a.aus, n.aus]];
-        if (!wirtschaft) zeilen.push(["Saldo", a.ein - a.aus, n.ein - n.aus]);
-        // Die Karten darunter zeigen nur amtliche Summen; hier stehen beide nebeneinander
-        $("kennzahlen").hidden = true;
-        const box = h("div", "sim-summen", null, ziel);
-        for (const [name, alt, neu] of zeilen) {
-          const d = neu - alt;
-          const zelle = h("div", "sim-summe", null, box);
-          h("span", "klein", pre + t(name), zelle);
-          h("b", null, FF.fmt.wert(neu, "mrd"), zelle);
-          h("span", "klein", t("amtlich {wert}", { wert: FF.fmt.wert(alt, "mrd") }) + " (" + (d > 0.5 ? "+" : d < -0.5 ? "−" : "±") + FF.fmt.wert(Math.abs(d), "mrd") + ")", zelle);
-        }
-      }
       const chips = h("div", "sim-chips", null, ziel);
       const imBild = new Set(g ? g.paare.flatMap((p) => ds.fakten.find((f) => f.id === p.fakt).dims) : []);
       let fremd = 0;
@@ -1087,7 +1159,9 @@
         const k = V.dims[x.dim] && V.dims[x.dim].map.get(x.id);
         if (!imBild.has(x.dim)) fremd++;
         const titel = t("Änderung zurücknehmen: {name}", { name: k ? k.name : x.id });
-        const b = h("button", "chip", null, chips);
+        // Farbe nach Wirkung: höhere Einnahmen oder niedrigere Ausgaben verbessern den Saldo
+        const richtung = (x.f - 1) * (["cofog", "ausart"].includes(x.dim) ? -1 : 1);
+        const b = h("button", "chip " + (richtung > 0 ? "gut" : "schlecht"), null, chips);
         b.type = "button";
         b.title = titel;
         b.setAttribute("aria-label", titel);
@@ -1193,6 +1267,8 @@
         baueGraphen();
         hinweiseAnzeigen();
         simLeiste();
+        kennzahlenZeigen();
+        farbModusKnopf();
         zeichneAlle(true);
       },
       beiZuruecksetzen: () => {
@@ -1303,8 +1379,10 @@
     $("ansicht-quellen").hidden = Z.ansicht !== "quellen";
     $("ansicht-welt").hidden = Z.ansicht !== "welt";
     $("ansicht-kette").hidden = Z.ansicht !== "kette";
-    FF.vergleich.kennzahlen($("kennzahlen"), aktiveDs().map((ds) => (ds.simId ? dsVon(ds.land, "staat") : ds)), Z.jahr, Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit);
-    $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
+    $("ansicht-umwelt").hidden = Z.ansicht !== "umwelt";
+    kennzahlenZeigen();
+    farbModusKnopf();
+    $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt";
     // In der Flussansicht stehen die Summen in der feststehenden Werkzeugleiste, sonst über dem Inhalt
     const kz = $("kennzahlen"), leiste = document.querySelector("#ansicht-fluss .werkzeug");
     if (Z.ansicht === "fluss") { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
@@ -1331,6 +1409,8 @@
       szenarien();
     } else if (Z.ansicht === "kette") {
       FF.kette.zeichne($("ansicht-kette"), Z, () => alles(false));
+    } else if (Z.ansicht === "umwelt") {
+      FF.umwelt.zeichne($("ansicht-umwelt"), Z, () => alles(false));
     } else if (Z.ansicht === "welt") {
       FF.welt.zeichne($("ansicht-welt"), Z, () => alles(false));
     } else {

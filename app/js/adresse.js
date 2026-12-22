@@ -13,7 +13,9 @@
   };
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   const LAND = { AT: "at", DE: "de", "AT-DE": "at-de" };
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate" };
+  // Felder der Klimaansicht → Parameter; der Standard wird nicht geschrieben
+  const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale", gleicherMassstab: "samescale", synchron: "sync" };
@@ -76,12 +78,13 @@
       wenn(Z.welt.p !== "globus", "globe", "0");
       wenn(Z.welt.l.join() !== "AUT,DEU", "countries", Z.welt.l.join(",") || "-");
     }
+    if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
     if (Z.ansicht === "kette" && Z.gk) {
       wenn(Z.jahr !== S.jahr, "year", Z.jahr);
       wenn(Z.gk.a !== "cofog", "expenditure", Z.gk.a);
       wenn(Z.gk.k, "item", Z.gk.k);
     }
-    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette") {
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette" && Z.ansicht !== "umwelt") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -131,6 +134,10 @@
       z.gk = {};
       nimm("expenditure", (v) => { z.gk.a = v; });
       nimm("item", (v) => { z.gk.k = v; });
+    }
+    if (z.ansicht === "umwelt") {
+      z.um = {};
+      for (const [f, name] of KLIMA) nimm(name, (v) => { z.um[f] = v; });
     }
     if (z.ansicht === "welt") {
       z.welt = {};

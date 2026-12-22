@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.7.0">
+  <link rel="stylesheet" href="css/app.css?v=1.8.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -93,6 +93,7 @@
             <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
             <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
           </div>
+          <span class="seg" role="radiogroup" id="s-simfarbe" aria-label="Simulation colours" data-t-label="Farben der Simulation" title="Green: improves the balance. Red: worsens it." data-t-title="Grün: verbessert den Saldo. Rot: verschlechtert ihn." hidden></span>
           <span class="werkzeug-rechts">
             <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
             <button type="button" class="btn nur-vollbild" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
@@ -140,6 +141,7 @@
     <div class="quellenansicht" id="ansicht-quellen" hidden></div>
     <div class="weltansicht" id="ansicht-welt" hidden></div>
     <div class="kettenansicht" id="ansicht-kette" hidden></div>
+    <div class="umweltansicht" id="ansicht-umwelt" hidden></div>
   </main>
 
   <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
@@ -170,6 +172,10 @@
         </ul>
         <h3>Scenarios</h3>
         <p>Under <em>Scenarios</em> you move policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and see revenue, expenditure and balance next to the official figures of 2024. The calculation is static: no avoidance and no effects on the economy. Amounts with a source come from the study named there; two sources are not automatically compatible, and measures can overlap. The costs of not acting are listed separately and are not added in.</p>
+        <h3>Simulation in the key figures</h3>
+        <p>Once you change a lever, every official total shows the simulated value and the difference underneath. In the diagram, changed items are marked; choose between their category colours and the effect on the budget (green improves the balance, red worsens it).</p>
+        <h3>Climate</h3>
+        <p>Under <em>Climate</em> you see greenhouse gases next to population, GDP and energy, the IPAT identity I = P × A × T with its decomposition, emissions by economic activity, domestic source and country of origin, and your own pathway to 2050. A pathway is a calculation with your assumed annual rates, not a forecast.</p>
         <h3>Zoom and move</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom buttons in the toolbar, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
@@ -208,6 +214,10 @@
         </ul>
         <h3>Szenarien</h3>
         <p>Unter <em>Szenarien</em> drehst du an Stellschrauben (Steuern, CO₂-Preis, Vermögensteuer, Pensionen, schädliche Subventionen, Ausgaben) und siehst Einnahmen, Ausgaben und Saldo neben den amtlichen Werten von 2024. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Beträge mit Quelle stammen aus der dort genannten Studie; zwei Quellen passen nicht automatisch zusammen, und Maßnahmen können sich überschneiden. Die Kosten des Nicht-Handelns stehen getrennt und werden nicht eingerechnet.</p>
+        <h3>Simulation in den Kennzahlen</h3>
+        <p>Sobald du eine Stellschraube änderst, steht unter jeder amtlichen Summe der simulierte Wert mit der Differenz. Im Diagramm sind geänderte Positionen markiert; wählbar sind ihre Kategorienfarben oder die Wirkung auf den Haushalt (Grün verbessert den Saldo, Rot verschlechtert ihn).</p>
+        <h3>Klima</h3>
+        <p>Unter <em>Klima</em> siehst du Treibhausgase neben Bevölkerung, BIP und Energie, die IPAT-Identität I = P × A × T mit Zerlegung, Emissionen nach Wirtschaftsbereichen, Quellen im Inland und Herkunftsländern sowie deinen eigenen Pfad bis 2050. Ein Pfad ist eine Rechnung mit deinen angenommenen Jahresraten, keine Prognose.</p>
         <h3>Zoomen und Verschieben</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe in der Werkzeugleiste, Strg + Mausrad oder mit zwei Fingern.</span></li>
@@ -243,7 +253,7 @@
       <p class="klein" id="hilfe-version"></p>
       <div class="sprachteil" lang="en">
         <h3>Data</h3>
-        <p>Every figure in the diagrams and tables is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The view “Scenarios” is different: it is a calculation with assumptions from the studies named there. The tables, links and cross-checks are listed under “Sources”.</p>
+        <p>Every figure in the diagrams and tables is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The view “Scenarios” is different: it is a calculation with assumptions from the studies named there. The view “Climate” uses Eurostat data, including official estimates (footprint) and an official population projection; its pathways rest on your assumptions. The tables, links and cross-checks are listed under “Sources”.</p>
         <ul class="einfach">
           <li>Source: Eurostat. Content licensed under CC BY 4.0; own selection and calculations.</li>
           <li>Source: STATISTIK AUSTRIA. The data were edited: own selection and calculations.</li>
@@ -262,7 +272,7 @@
       </div>
       <div class="sprachteil" lang="de">
         <h3>Daten</h3>
-        <p>Jede Zahl in Diagrammen und Tabellen ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Die Ansicht „Szenarien“ ist etwas anderes: eine Rechnung mit Annahmen aus den dort genannten Studien. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
+        <p>Jede Zahl in Diagrammen und Tabellen ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Die Ansicht „Szenarien“ ist etwas anderes: eine Rechnung mit Annahmen aus den dort genannten Studien. Die Ansicht „Klima“ nutzt Eurostat-Daten samt amtlicher Schätzungen (Fußabdruck) und amtlicher Bevölkerungsvorausschätzung; ihre Pfade beruhen auf deinen Annahmen. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
         <ul class="einfach">
           <li>Quelle: Eurostat. Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
           <li>Quelle: STATISTIK AUSTRIA. Die Daten wurden bearbeitet: eigene Auswahl und Berechnung.</li>
@@ -287,27 +297,29 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.7.0"></script>
-  <script src="daten/texte-en.js?v=1.7.0"></script>
-  <script src="daten/szenarien.js?v=1.7.0"></script>
-  <script src="js/icons.js?v=1.7.0"></script>
-  <script src="js/symbole.js?v=1.7.0"></script>
-  <script src="js/sprache.js?v=1.7.0"></script>
-  <script src="js/adresse.js?v=1.7.0"></script>
-  <script src="js/format.js?v=1.7.0"></script>
-  <script src="js/modell.js?v=1.7.0"></script>
-  <script src="js/simulation.js?v=1.7.0"></script>
-  <script src="js/gesten.js?v=1.7.0"></script>
-  <script src="js/verbund.js?v=1.7.0"></script>
-  <script src="js/layout.js?v=1.7.0"></script>
-  <script src="js/sankey.js?v=1.7.0"></script>
-  <script src="js/vergleich.js?v=1.7.0"></script>
-  <script src="js/panel.js?v=1.7.0"></script>
-  <script src="js/ueberleitung.js?v=1.7.0"></script>
-  <script src="js/szenarien.js?v=1.7.0"></script>
-  <script src="js/welt.js?v=1.7.0"></script>
-  <script src="js/kettenmodell.js?v=1.7.0"></script>
-  <script src="js/kette.js?v=1.7.0"></script>
-  <script src="js/app.js?v=1.7.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.8.0"></script>
+  <script src="daten/texte-en.js?v=1.8.0"></script>
+  <script src="daten/szenarien.js?v=1.8.0"></script>
+  <script src="daten/umwelt.js?v=1.8.0"></script>
+  <script src="js/icons.js?v=1.8.0"></script>
+  <script src="js/symbole.js?v=1.8.0"></script>
+  <script src="js/sprache.js?v=1.8.0"></script>
+  <script src="js/adresse.js?v=1.8.0"></script>
+  <script src="js/format.js?v=1.8.0"></script>
+  <script src="js/modell.js?v=1.8.0"></script>
+  <script src="js/simulation.js?v=1.8.0"></script>
+  <script src="js/gesten.js?v=1.8.0"></script>
+  <script src="js/verbund.js?v=1.8.0"></script>
+  <script src="js/layout.js?v=1.8.0"></script>
+  <script src="js/sankey.js?v=1.8.0"></script>
+  <script src="js/vergleich.js?v=1.8.0"></script>
+  <script src="js/panel.js?v=1.8.0"></script>
+  <script src="js/ueberleitung.js?v=1.8.0"></script>
+  <script src="js/szenarien.js?v=1.8.0"></script>
+  <script src="js/welt.js?v=1.8.0"></script>
+  <script src="js/kettenmodell.js?v=1.8.0"></script>
+  <script src="js/kette.js?v=1.8.0"></script>
+  <script src="js/umwelt.js?v=1.8.0"></script>
+  <script src="js/app.js?v=1.8.0"></script>
 </body>
 </html>
