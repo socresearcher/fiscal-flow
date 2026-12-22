@@ -13,7 +13,7 @@
   };
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   const LAND = { AT: "at", DE: "de", "AT-DE": "at-de" };
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale", gleicherMassstab: "samescale", synchron: "sync" };
@@ -63,7 +63,8 @@
     const wenn = (an, name, wert) => { if (an) p.push([name, wert]); };
     wenn(Z.land !== S.land, "country", LAND[Z.land]);
     wenn(!ueb && Z.ansicht !== S.ansicht, "view", ANSICHT[Z.ansicht]);
-    if (Z.ansicht !== "quellen") {
+    if (Z.ansicht === "szenarien") wenn(FF.szenarien.alsText(Z.sz), "s", FF.szenarien.alsText(Z.sz));
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -106,6 +107,7 @@
     nimm("breakdown", (v) => { z.kette = { [z.bereich]: v }; });
     nimm("stage", (v) => { z.zeitDim = { [z.bereich]: v }; });
     for (const [name, f] of [["from", "von"], ["to", "bis"], ["year", "jahr"], ["compare", "vgl"], ["bundle", "schwelle"]]) nimm(name, (v) => { z[f] = v; });
+    nimm("s", (v) => { z.sz = FF.szenarien.ausText(v); });
     nimm("unit", (v) => { z.einheit = rueck(EINHEIT, v); });
     nimm("colour", (v) => { z.faerbung = rueck(FAERBUNG, v); });
     for (const [f, name] of Object.entries(SCHALTER)) nimm(name, (v) => { z[f] = v === "1"; });

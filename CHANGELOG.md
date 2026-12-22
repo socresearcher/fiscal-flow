@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-22
+
+### Added
+
+- Scenarios: policy levers for Austria and Germany and their effect on revenue, expenditure and balance of 2024,
+  with a shareable link
+- Environmental taxes, CO₂ prices and greenhouse gas emissions
+- Published estimates of the cost of not acting on climate change
+
+### Changed
+
+- Compact controls on phones, so that the diagram starts much higher up
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.2.0">
+  <link rel="stylesheet" href="css/app.css?v=1.3.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -131,6 +131,7 @@
     </div>
 
     <div class="ueberleitungen" id="ansicht-ueberleitung" hidden></div>
+    <div class="szenarien" id="ansicht-szenarien" hidden></div>
     <div class="quellenansicht" id="ansicht-quellen" hidden></div>
   </main>
 
@@ -159,6 +160,8 @@
           <li><span data-ic="search"></span><span>Search: find any item; the app expands the path to it.</span></li>
           <li><span data-ic="link"></span><span>The address contains the whole view. Copy the link to share or save it.</span></li>
         </ul>
+        <h3>Scenarios</h3>
+        <p>Under <em>Scenarios</em> you move policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and see revenue, expenditure and balance next to the official figures of 2024. The calculation is static: no avoidance and no effects on the economy. Amounts with a source come from the study named there; two sources are not automatically compatible, and measures can overlap. The costs of not acting are listed separately and are not added in.</p>
         <h3>Zoom and move</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom buttons, Ctrl + mouse wheel or pinch with two fingers.</span></li>
@@ -194,6 +197,8 @@
           <li><span data-ic="search"></span><span>Suche: jede Position finden; die App klappt den Weg dorthin auf.</span></li>
           <li><span data-ic="link"></span><span>Die Adresse enthält die ganze Ansicht. Den Link kopieren, um sie zu teilen oder zu speichern.</span></li>
         </ul>
+        <h3>Szenarien</h3>
+        <p>Unter <em>Szenarien</em> drehst du an Stellschrauben (Steuern, CO₂-Preis, Vermögensteuer, Pensionen, schädliche Subventionen, Ausgaben) und siehst Einnahmen, Ausgaben und Saldo neben den amtlichen Werten von 2024. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Beträge mit Quelle stammen aus der dort genannten Studie; zwei Quellen passen nicht automatisch zusammen, und Maßnahmen können sich überschneiden. Die Kosten des Nicht-Handelns stehen getrennt und werden nicht eingerechnet.</p>
         <h3>Zoomen und Verschieben</h3>
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Lupen-Knöpfe, Strg + Mausrad oder zwei Finger spreizen.</span></li>
@@ -229,7 +234,7 @@
       <p class="klein" id="hilfe-version"></p>
       <div class="sprachteil" lang="en">
         <h3>Data</h3>
-        <p>Every figure is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The tables, links and cross-checks are listed under “Sources”.</p>
+        <p>Every figure in the diagrams and tables is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The view “Scenarios” is different: it is a calculation with assumptions from the studies named there. The tables, links and cross-checks are listed under “Sources”.</p>
         <ul class="einfach">
           <li>Source: Eurostat. Content licensed under CC BY 4.0; own selection and calculations.</li>
           <li>Source: STATISTIK AUSTRIA. The data were edited: own selection and calculations.</li>
@@ -248,7 +253,7 @@
       </div>
       <div class="sprachteil" lang="de">
         <h3>Daten</h3>
-        <p>Jede Zahl ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
+        <p>Jede Zahl in Diagrammen und Tabellen ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Die Ansicht „Szenarien“ ist etwas anderes: eine Rechnung mit Annahmen aus den dort genannten Studien. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
         <ul class="einfach">
           <li>Quelle: Eurostat. Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
           <li>Quelle: STATISTIK AUSTRIA. Die Daten wurden bearbeitet: eigene Auswahl und Berechnung.</li>
@@ -273,19 +278,21 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.2.0"></script>
-  <script src="daten/texte-en.js?v=1.2.0"></script>
-  <script src="js/icons.js?v=1.2.0"></script>
-  <script src="js/symbole.js?v=1.2.0"></script>
-  <script src="js/sprache.js?v=1.2.0"></script>
-  <script src="js/adresse.js?v=1.2.0"></script>
-  <script src="js/format.js?v=1.2.0"></script>
-  <script src="js/modell.js?v=1.2.0"></script>
-  <script src="js/layout.js?v=1.2.0"></script>
-  <script src="js/sankey.js?v=1.2.0"></script>
-  <script src="js/vergleich.js?v=1.2.0"></script>
-  <script src="js/panel.js?v=1.2.0"></script>
-  <script src="js/ueberleitung.js?v=1.2.0"></script>
-  <script src="js/app.js?v=1.2.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.3.0"></script>
+  <script src="daten/texte-en.js?v=1.3.0"></script>
+  <script src="daten/szenarien.js?v=1.3.0"></script>
+  <script src="js/icons.js?v=1.3.0"></script>
+  <script src="js/symbole.js?v=1.3.0"></script>
+  <script src="js/sprache.js?v=1.3.0"></script>
+  <script src="js/adresse.js?v=1.3.0"></script>
+  <script src="js/format.js?v=1.3.0"></script>
+  <script src="js/modell.js?v=1.3.0"></script>
+  <script src="js/layout.js?v=1.3.0"></script>
+  <script src="js/sankey.js?v=1.3.0"></script>
+  <script src="js/vergleich.js?v=1.3.0"></script>
+  <script src="js/panel.js?v=1.3.0"></script>
+  <script src="js/ueberleitung.js?v=1.3.0"></script>
+  <script src="js/szenarien.js?v=1.3.0"></script>
+  <script src="js/app.js?v=1.3.0"></script>
 </body>
 </html>

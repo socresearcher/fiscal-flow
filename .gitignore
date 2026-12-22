@@ -27,6 +27,11 @@ secrets*
 .vscode/
 .idea/
 
+# Promotional videos, kept local
+*.mp4
+*.webm
+*.mov
+
 # Operating system, office lock files, logs, backups
 .DS_Store
 Thumbs.db
@@ -35,3 +40,6 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Private development notes, kept local
+intern/

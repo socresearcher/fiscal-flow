@@ -2,8 +2,10 @@
 
 Interactive flow diagrams of economic output, public finances and social protection in Austria and Germany, 2023–2025.
 
-The app shows where public money comes from and what it is used for, based on official statistics only. Nothing is
-estimated: every figure is a published value or a sum or difference of published values, and gaps are shown as gaps.
+The app shows where public money comes from and what it is used for, and what changes to it would mean.
+The diagrams and tables rest on official statistics only: every figure is a published value or a sum or difference of
+published values, and gaps are shown as gaps. The scenario view is a separate, clearly marked calculation with
+assumptions from named studies.
 
 ## What it shows
 
@@ -12,6 +14,7 @@ estimated: every figure is a published value or a sum or difference of published
 | Economy | GDP by industry and by type of income; taxes and social contributions by paying and receiving sector (ESA 2010) |
 | Government | Revenue and expenditure of general government by type and by function (ESA 2010, COFOG) |
 | Social protection | Receipts, schemes and benefits (ESSPROS for Austria, Sozialbudget for Germany) |
+| Scenarios | Policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
 explains step by step how their totals relate to each other.
@@ -48,6 +51,7 @@ keeps its address after `#`.
 
 - Austria and Germany record social protection with different methods; the app names the differences where they matter.
 - Values for recent years are partly provisional or estimated and can be revised by the offices.
+- The scenario view is static (no behavioural or economic feedback). It is a rough calculation, not a forecast.
 - This is an independent project, not an official publication and not financial or policy advice.
 
 ## Licence

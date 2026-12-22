@@ -20,7 +20,8 @@
   const BEREICHE = [["wirtschaft", "Wirtschaftsleistung (BIP) und Abgaben", "Wirtschaft", "fabrik"], ["staat", "Gesamtstaat", "Staat", "landmark"],
     ["sozial", "Sozialschutz", null, "umbrella"]];
   const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
-    ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
+    ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"],
+    ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
   const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
   const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
 
@@ -29,7 +30,7 @@
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
-    thema: null, sprache: "en", sicht: {}, details: true, legende: true,
+    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {},
   });
   let Z = STANDARD();
 
@@ -74,6 +75,7 @@
     if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
     for (const id of Object.keys(z.sicht)) if (!P.datensaetze.some((d) => d.id === id)) delete z.sicht[id];
     for (const ds of P.datensaetze) if (z.sicht[ds.id]) z.sicht[ds.id] = pruefeSicht(ds, z.sicht[ds.id]);
+    z.sz = FF.szenarien.pruefe(z.sz);
     return z;
   }
   function standardSicht(ds) {
@@ -194,8 +196,14 @@
     const ueb = Z.ansicht === "ueberleitung";
     for (const b of $("s-bereich").children) b.disabled = ueb;
     $("s-bereich").title = ueb ? t("Überleitungen verbinden alle drei Bereiche") : "";
+    // Szenarien rechnen den Staatshaushalt eines festen Basisjahrs
+    const sz = Z.ansicht === "szenarien";
+    if (sz) {
+      for (const b of $("s-bereich").children) b.disabled = true;
+      $("s-bereich").title = t("Szenarien rechnen den Staatshaushalt");
+    }
     $("f-kette").hidden = ueb;
-    $("z-einstellungen").hidden = Z.ansicht === "quellen";
+    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -873,6 +881,21 @@
 
   /* ───────── Überleitungen ───────── */
   const uebEinheit = () => (Z.einheit === "anteil" ? "mrd" : Z.einheit);
+  function szenarien() {
+    FF.szenarien.zeichne($("ansicht-szenarien"), {
+      land: Z.land,
+      werte: Z.sz,
+      beiAenderung: (land, werte) => {
+        if (Object.keys(werte).length) Z.sz[land] = werte; else delete Z.sz[land];
+        speichere();
+        merke();
+      },
+      beiZuruecksetzen: () => {
+        for (const l of Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land]) delete Z.sz[l];
+        alles();
+      },
+    });
+  }
   function ueberleitungen() {
     FF.ueberleitung.zeichne($("ansicht-ueberleitung"), {
       laender: Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land], landName, ji: J.indexOf(Z.jahr), vgl: Z.vgl ? J.indexOf(Z.vgl) : null,
@@ -945,9 +968,10 @@
     $("ansicht-fluss").hidden = Z.ansicht !== "fluss";
     $("ansicht-zeit").hidden = Z.ansicht !== "zeit";
     $("ansicht-ueberleitung").hidden = Z.ansicht !== "ueberleitung";
+    $("ansicht-szenarien").hidden = Z.ansicht !== "szenarien";
     $("ansicht-quellen").hidden = Z.ansicht !== "quellen";
     FF.vergleich.kennzahlen($("kennzahlen"), aktiveDs(), Z.jahr, Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit);
-    $("kennzahlen").hidden = Z.ansicht === "quellen" || Z.ansicht === "ueberleitung";
+    $("kennzahlen").hidden = Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
     baueGraphen();
     hinweiseAnzeigen();
     // „Zurücksetzen“ nur anbieten, wenn die Ansicht vom Standard abweicht
@@ -962,6 +986,8 @@
       zeitansicht();
     } else if (Z.ansicht === "ueberleitung") {
       ueberleitungen();
+    } else if (Z.ansicht === "szenarien") {
+      szenarien();
     } else {
       FF.panel.quellenSeite($("ansicht-quellen"), aktiveDs());
     }

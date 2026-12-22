@@ -553,6 +553,142 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kz { min-width: 0; flex: 1 1 140px; }
   .kz-gruppe { flex: 1 1 100%; }
 }
+/* ───── Smartphone hoch: Auswahl, Kennzahlen und Werkzeuge verdichtet, damit das Diagramm früher beginnt ───── */
+@media (max-width: 700px) and (min-height: 521px) {
+  .kopfzeile { padding-top: 6px; padding-bottom: 6px; }
+  .steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .steuerung .zeile { display: contents; }
+  .steuerung .zeile > #s-bereich { order: 0; flex: 1 1 100%; }
+  .steuerung .zeile > #s-land { order: 1; flex: 1 1 auto; flex-wrap: nowrap; }
+  .steuerung #f-jahr { order: 2; flex: 0 0 auto; }
+  .steuerung #s-jahr .seg-b { padding: 0 6px; min-width: 42px; }
+  .steuerung .zeile > #s-ansicht { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
+  .steuerung #s-ansicht .seg-b { flex: 1 0 auto; padding: 0 4px; font-size: .76rem; }
+  .steuerung #f-kette { order: 4; flex: 1 1 100%; }
+  .steuerung .feld.option { order: 5; }
+  .steuerung #s-land .seg-b { flex: 1 0 auto; min-width: 36px; white-space: nowrap; }
+  /* Abspielen nur bei geöffneten Einstellungen (oder solange es läuft), sonst passt Land + Jahr nicht in eine Zeile */
+  .steuerung:not(.optionen-offen) #b-abspielen[aria-pressed="false"] { display: none; }
+  main { padding-top: 8px; }
+  .kennzahlen { gap: 6px; margin-bottom: 6px; }
+  .kz-gruppe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .kz-land { grid-column: 1 / -1; justify-self: start; }
+  .kz { padding: 4px 8px; display: flex; flex-direction: column; justify-content: space-between; }
+  .kz-t, .kz-d { font-size: .72rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .kz-w { font-size: 1rem; }
+  .kz-status { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 6px; background: none; padding: 0 2px; }
+  .kz-status .kz-s { font-size: .72rem; padding-top: 0; }
+  /* Werkzeuge in zwei Zeilen: Suche, Details, Vollbild – darunter Ebenen, Tabelle, Zoom, Zurücksetzen */
+  body:not(.vollbild) .werkzeug { gap: 6px; }
+  body:not(.vollbild) .werkzeug-rechts { display: contents; }
+  body:not(.vollbild) .werkzeug .suche { order: 0; flex: 1 1 calc(100% - 2 * var(--hoehe) - 12px); min-width: 0; }
+  body:not(.vollbild) #b-details { order: 1; }
+  body:not(.vollbild) #b-vollbild { order: 2; }
+  body:not(.vollbild) #b-ebenen, body:not(.vollbild) #b-tabelle, body:not(.vollbild) .gruppe-knoepfe.zoom { order: 3; }
+  body:not(.vollbild) #b-zuruecksetzen { order: 4; margin-left: auto; }
+}
+/* Smartphone quer: Auswahl in zwei Zeilen, flache Kennzahlen, eine Werkzeugzeile */
+@media (max-height: 520px) and (orientation: landscape) {
+  .kopfzeile { position: static; padding-top: 4px; padding-bottom: 4px; }
+  .unterzeile { display: none; }
+  .steuerung { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 6px; }
+  .steuerung .zeile { display: contents; }
+  .steuerung .zeile > #s-land { order: 0; flex: 0 0 auto; flex-wrap: nowrap; }
+  .steuerung .zeile > #s-bereich { order: 1; flex: 1 1 auto; }
+  .steuerung .zeile > #s-ansicht { order: 2; flex: 1 1 auto; }
+  .steuerung .zeile > .seg .seg-b { flex: 1 1 auto; padding: 0 6px; }
+  .steuerung .zeile > #s-land .seg-b { min-width: 36px; white-space: nowrap; }
+  #s-bereich .ic, #s-ansicht .ic { display: none; }
+  .steuerung::after { content: ""; order: 3; flex: 0 0 100%; height: 0; margin-top: -6px; }
+  .steuerung #f-kette { order: 4; flex: 1 1 220px; min-width: 0; }
+  .steuerung #f-jahr { order: 5; flex: 0 0 auto; }
+  .steuerung .feld.breit select { min-width: 0; width: 100%; }
+  .steuerung .feld.breit .feld-l, #l-jahr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #b-optionen { display: inline-flex; }
+  .steuerung .feld.option { display: none; order: 6; }
+  .steuerung.optionen-offen .feld.option:not([hidden]) { display: inline-flex; flex: 0 1 auto; flex-direction: row; align-items: center; }
+  .steuerung.optionen-offen .feld.option select { width: auto; }
+  main { padding-top: 6px; }
+  .kennzahlen { gap: 6px 12px; margin-bottom: 6px; }
+  .kz-gruppe { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; }
+  .kz { padding: 3px 8px; min-width: 0; flex: 1 1 0; }
+  .kz-t, .kz-d, .kz-status .kz-s { font-size: .72rem; line-height: 1.3; padding-top: 0; }
+  .kz-w { font-size: .95rem; }
+  body:not(.vollbild) .werkzeug { gap: 6px; margin-bottom: 6px; }
+  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
+  body:not(.vollbild) .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
+  body:not(.vollbild) .werkzeug .trenner { display: none; }
+  body:not(.vollbild) .werkzeug .suche { flex: 1 1 140px; min-width: 0; }
+}
+/* Sehr schmale Geräte: Kopf darf umbrechen, Kennzahlen zweispaltig */
+@media (max-width: 360px) {
+  .kopfzeile { flex-wrap: wrap; row-gap: 4px; }
+  .kopf-rechts { margin-left: auto; }
+  .kz-gruppe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ───────── Szenarien ───────── */
+.szenarien { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.sz-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.sz-kopf p { margin: 0; max-width: 85ch; }
+.sz-laender { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.sz-land { min-width: 0; }
+.sz-land > h2 { margin: 0 0 8px; }
+.sz-spalten { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.sz-hebel { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sz-ergebnis { min-width: 0; margin: 0; }
+.sz-ergebnis h3 { margin-top: 0; }
+.sz-ergebnis h4 { margin: 16px 0 4px; font-size: .85rem; }
+.sz-mini { position: sticky; top: calc(var(--kopf-h, 52px) - 1px); z-index: 4; margin: 0 0 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--linie); font-weight: 600; font-size: .85rem; }
+.sz-gruppe { border: 1px solid var(--linie); border-radius: var(--rund); min-width: 0; }
+.sz-gruppe > summary { cursor: pointer; padding: 10px 12px; font-weight: 600; min-height: 40px; }
+.sz-gruppe-inhalt { display: grid; gap: 10px; padding: 0 12px 12px; }
+.sz-gruppe-inhalt p { margin: 0; }
+.sz-regler-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: .85rem; }
+.sz-regler-kopf output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sz-regler input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); }
+.sz-haken { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; min-height: 32px; cursor: pointer; font-size: .85rem; }
+.sz-haken input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
+.sz-haken > span > span, .sz-haken > span > strong { display: block; }
+.sz-vorlagen { display: flex; flex-wrap: wrap; gap: 6px; }
+.sz-vorlagen .btn { height: auto; min-height: 32px; white-space: normal; text-align: left; padding-block: 4px; }
+.sz-gruppe-inhalt .feld { display: grid; gap: 4px; }
+.sz-gruppe-inhalt .feld select { max-width: 100%; min-width: 0; }
+.sz-q { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: .75rem; color: var(--text-2); }
+.sz-q a { display: inline-flex; align-items: center; min-height: 32px; min-width: 0; overflow-wrap: anywhere; }
+table.sz-tab { width: 100%; table-layout: auto; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+table.sz-tab th, table.sz-tab td { padding: 4px 3px; text-align: right; border-bottom: 1px solid var(--linie); vertical-align: top; }
+table.sz-tab thead th { position: static; background: none; }
+table.sz-tab th:first-child { text-align: left; font-weight: 400; }
+.sz-neu { font-weight: 600; }
+.sz-ref { font-size: .85rem; font-weight: 600; margin: 8px 0 0; }
+.sz-ref.gut { color: var(--pos); }
+.sz-ref.schlecht { color: var(--neg); }
+.sz-posten { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .8rem; }
+.sz-posten li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+.sz-posten progress { grid-column: 1 / -1; width: 100%; height: 6px; appearance: none; border: 0; background: var(--surface-3); }
+.sz-posten progress::-webkit-progress-bar { background: var(--surface-3); }
+.sz-posten progress.gut::-webkit-progress-value { background: var(--pos); }
+.sz-posten progress.schlecht::-webkit-progress-value { background: var(--neg); }
+.sz-posten progress.gut::-moz-progress-bar { background: var(--pos); }
+.sz-posten progress.schlecht::-moz-progress-bar { background: var(--neg); }
+.sz-reihe { display: grid; gap: 16px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.sz-reihe > div { min-width: 0; }
+.sz-fakten { padding-left: 18px; font-size: .85rem; }
+.sz-kosten { margin: 0 0 8px; display: grid; gap: 8px; }
+.sz-kosten > div { display: flex; flex-direction: column-reverse; border-bottom: 1px solid var(--linie); padding-bottom: 6px; }
+.sz-kosten dt { font-size: .8rem; color: var(--text-2); }
+.sz-kosten dd { margin: 0; font-weight: 600; }
+@media (min-width: 900px) {
+  .sz-laender:not(.zwei) .sz-spalten { grid-template-columns: minmax(0, 1fr) minmax(360px, 560px); align-items: start; }
+  .sz-laender:not(.zwei) .sz-ergebnis { position: sticky; top: calc(var(--kopf-h, 52px) + 8px); max-height: calc(100vh - var(--kopf-h, 52px) - 24px); overflow: auto; }
+  .sz-laender:not(.zwei) .sz-mini { display: none; }
+}
+@media (min-width: 1100px) {
+  .sz-laender.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sz-laender.zwei .sz-ergebnis { order: -1; }
+  .sz-laender.zwei .sz-mini { position: static; }
+}
+
 @media (forced-colors: active) {
   .sankey .fl { fill-opacity: 1; forced-color-adjust: none; }
 }
