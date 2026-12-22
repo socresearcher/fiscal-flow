@@ -26,6 +26,16 @@
     "an andere Empfänger": "to other recipients",
     "Bereiche verbinden: nur für ein Land": "Combining areas works for one country only",
     "Wieder nur einen Bereich zeigen": "Show a single area again",
+    "Handelsströme": "Trade flows",
+    "gewähltes Land": "selected country",
+    "alle Länder zugleich": "all countries at once",
+    "Umfang": "Extent",
+    "alle Verbindungen": "all links",
+    "die 500 größten": "500 largest",
+    "die 100 größten": "100 largest",
+    "{n} Handelsverbindungen (Waren): je Land die größten Partner laut Datengrundlage. Stärke nach Exporten plus Importen; Werte aus Eurostat (€) und IMF (US-$) sind nicht umgerechnet, die Stärken daher nur ungefähr vergleichbar. Zeiger oder Antippen hebt die Verbindungen eines Landes hervor.": "{n} trade links (goods): each country's largest partners in the data. Width by exports plus imports; Eurostat (€) and IMF (US$) values are not converted, so widths are only roughly comparable. Pointing at or tapping a country highlights its links.",
+    "{jahr}: keine Daten": "{jahr}: no data",
+    "Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.": "So far this view exists only for Austria and Germany. For {land}, ‘Flows’, ‘Over time’ and ‘Sources’ show the available data.",
     "Bereiche verbinden: mehrere gemeinsam zeigen": "Combine areas: show several together",
     "Zu einem Teil springen": "Jump to part",
     "Wirtschaft und Staat": "Economy and government",
@@ -268,7 +278,7 @@
     "Ergebnisse einzelner Studien mit unterschiedlichen Abgrenzungen und Preisständen. Sie überschneiden sich, werden nicht addiert und sind nicht Teil der Rechnung oben.": "Results of individual studies with different definitions and price bases. They overlap, are not added up and are not part of the calculation above.",
     // Kopf, Steuerleiste
     "Zum Inhalt springen": "Skip to content",
-    "Wirtschaft, Staat und Sozialschutz · Österreich und Deutschland · 2023–2025": "Economy, government and social protection · Austria and Germany · 2023–2025",
+    "Wirtschaft, Staat und Sozialschutz · 30 europäische Staaten · 2023–2025": "Economy, government and social protection · 30 European states · 2023–2025",
     "Allgemeine Funktionen": "General functions",
     "Rückgängig": "Undo", "Wiederholen": "Redo",
     "Rückgängig (Strg + Z)": "Undo (Ctrl + Z)", "Wiederholen (Strg + Y)": "Redo (Ctrl + Y)",
@@ -540,10 +550,10 @@
   };
   const DATEN = window.FISKAL_EN || {};
   const TITEL = {
-    de: ["Fiscal Flow – Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in Österreich und Deutschland 2023–2025",
-      "Interaktives Flussdiagramm zu Wirtschaftsleistung, Steuern, Staatsausgaben und Sozialschutz in Österreich und Deutschland 2023 bis 2025, mit Quellen und Gegenproben."],
-    en: ["Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025",
-      "Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks."],
+    de: ["Fiscal Flow – Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in der EU, Norwegen, Island und der Schweiz 2023–2025",
+      "Interaktives Flussdiagramm zu Wirtschaftsleistung, Steuern, Staatsausgaben und Sozialschutz in der EU, Norwegen, Island und der Schweiz 2023 bis 2025, mit Quellen und Gegenproben."],
+    en: ["Fiscal Flow – economic output, public finances and social protection in the EU, Norway, Iceland and Switzerland 2023–2025",
+      "Interactive flow diagram of economic output, taxes, government expenditure and social protection in the EU, Norway, Iceland and Switzerland from 2023 to 2025, with sources and cross-checks."],
   };
   let sprache = null;
   const fehlend = new Set();

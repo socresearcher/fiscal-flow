@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
-  <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
+  <title>Fiscal Flow – economic output, public finances and social protection in the EU, Norway, Iceland and Switzerland 2023–2025</title>
+  <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in the EU, Norway, Iceland and Switzerland from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/app.css?v=1.9.2">
+  <link rel="stylesheet" href="css/app.css?v=2.0.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -26,7 +26,7 @@
       <img class="logo" src="icon.svg" alt="" width="28" height="28">
       <div class="marke-t">
         <h1>Fiscal Flow</h1>
-        <p class="unterzeile" data-t="Wirtschaft, Staat und Sozialschutz · Österreich und Deutschland · 2023–2025">Economy, government and social protection · Austria and Germany · 2023–2025</p>
+        <p class="unterzeile" data-t="Wirtschaft, Staat und Sozialschutz · 30 europäische Staaten · 2023–2025">Economy, government and social protection · 30 European states · 2023–2025</p>
       </div>
     </div>
     <div class="kopf-rechts" role="group" aria-label="General functions" data-t-label="Allgemeine Funktionen">
@@ -47,7 +47,7 @@
   </nav>
   <div class="steuerung" role="group" aria-label="Selection" data-t-label="Auswahl">
     <div class="zeile">
-      <div class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land"></div>
+      <select id="w-land" class="land" aria-label="Country" data-t-label="Land"></select>
       <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
       <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
     </div>
@@ -143,6 +143,7 @@
 
     <div class="ueberleitungen" id="ansicht-ueberleitung" hidden></div>
     <div class="szenarien" id="ansicht-szenarien" hidden></div>
+    <p id="ansicht-fehlt" class="fehlt-hinweis" hidden></p>
     <div class="quellenansicht" id="ansicht-quellen" hidden></div>
     <div class="weltansicht" id="ansicht-welt" hidden></div>
     <div class="kettenansicht" id="ansicht-kette" hidden></div>
@@ -306,29 +307,29 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.9.2"></script>
-  <script src="daten/texte-en.js?v=1.9.2"></script>
-  <script src="daten/szenarien.js?v=1.9.2"></script>
-  <script src="daten/umwelt.js?v=1.9.2"></script>
-  <script src="js/icons.js?v=1.9.2"></script>
-  <script src="js/symbole.js?v=1.9.2"></script>
-  <script src="js/sprache.js?v=1.9.2"></script>
-  <script src="js/adresse.js?v=1.9.2"></script>
-  <script src="js/format.js?v=1.9.2"></script>
-  <script src="js/modell.js?v=1.9.2"></script>
-  <script src="js/simulation.js?v=1.9.2"></script>
-  <script src="js/gesten.js?v=1.9.2"></script>
-  <script src="js/verbund.js?v=1.9.2"></script>
-  <script src="js/layout.js?v=1.9.2"></script>
-  <script src="js/sankey.js?v=1.9.2"></script>
-  <script src="js/vergleich.js?v=1.9.2"></script>
-  <script src="js/panel.js?v=1.9.2"></script>
-  <script src="js/ueberleitung.js?v=1.9.2"></script>
-  <script src="js/szenarien.js?v=1.9.2"></script>
-  <script src="js/welt.js?v=1.9.2"></script>
-  <script src="js/kettenmodell.js?v=1.9.2"></script>
-  <script src="js/kette.js?v=1.9.2"></script>
-  <script src="js/umwelt.js?v=1.9.2"></script>
-  <script src="js/app.js?v=1.9.2"></script>
+  <script src="daten/fiskaldaten.js?v=2.0.0"></script>
+  <script src="daten/texte-en.js?v=2.0.0"></script>
+  <script src="daten/szenarien.js?v=2.0.0"></script>
+  <script src="daten/umwelt.js?v=2.0.0"></script>
+  <script src="js/icons.js?v=2.0.0"></script>
+  <script src="js/symbole.js?v=2.0.0"></script>
+  <script src="js/sprache.js?v=2.0.0"></script>
+  <script src="js/adresse.js?v=2.0.0"></script>
+  <script src="js/format.js?v=2.0.0"></script>
+  <script src="js/modell.js?v=2.0.0"></script>
+  <script src="js/simulation.js?v=2.0.0"></script>
+  <script src="js/gesten.js?v=2.0.0"></script>
+  <script src="js/verbund.js?v=2.0.0"></script>
+  <script src="js/layout.js?v=2.0.0"></script>
+  <script src="js/sankey.js?v=2.0.0"></script>
+  <script src="js/vergleich.js?v=2.0.0"></script>
+  <script src="js/panel.js?v=2.0.0"></script>
+  <script src="js/ueberleitung.js?v=2.0.0"></script>
+  <script src="js/szenarien.js?v=2.0.0"></script>
+  <script src="js/welt.js?v=2.0.0"></script>
+  <script src="js/kettenmodell.js?v=2.0.0"></script>
+  <script src="js/kette.js?v=2.0.0"></script>
+  <script src="js/umwelt.js?v=2.0.0"></script>
+  <script src="js/app.js?v=2.0.0"></script>
 </body>
 </html>

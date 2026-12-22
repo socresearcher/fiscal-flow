@@ -473,6 +473,56 @@ MUSTER = [
     (r"^Keine Aufgliederung: Einzelwerte übersteigen die Summe in S\.13 \((\d{4}): (-?[\d.]+) Mio\. €\)\.$",
      lambda m: f"No breakdown: individual values exceed the S.13 total ({m[1]}: {m[2]} € m)."),
 ]
+
+# EU-Erweiterung
+TEXTE.update({
+    'Eurostat: General government expenditure by function (gov_10a_exp)': 'Eurostat: General government expenditure by function (gov_10a_exp)',
+    'Eurostat: Government revenue, expenditure and main aggregates (gov_10a_main)': 'Eurostat: Government revenue, expenditure and main aggregates (gov_10a_main)',
+    'Eurostat: Gross value added by industry (nama_10_a10)': 'Eurostat: Gross value added by industry (nama_10_a10)',
+    'Ausfuhrabgaben (D.214K)': 'Export duties (D.214K)',
+    'Kopfsteuern (D.59B)': 'Poll taxes (D.59B)',
+    'MwSt-Unterkompensation, Pauschalierung (D.29G)': 'Under-compensation of VAT, flat-rate system (D.29G)',
+    'Eurostat: ESSPROS expenditure (spr_exp_func)': 'Eurostat: ESSPROS expenditure (spr_exp_func)',
+    'Eurostat: ESSPROS receipts (spr_rec_sumt)': 'Eurostat: ESSPROS receipts (spr_rec_sumt)',
+    'Eurostat: GDP and main components (nama_10_gdp)': 'Eurostat: GDP and main components (nama_10_gdp)',
+    'Eurostat: Main national accounts tax aggregates (gov_10a_taxag)': 'Eurostat: Main national accounts tax aggregates (gov_10a_taxag)',
+    'Eurostat: Non-financial transactions by sector (nasa_10_nf_tr)': 'Eurostat: Non-financial transactions by sector (nasa_10_nf_tr)',
+    'abgerufen 22.12.2026': 'retrieved 22 December 2026',
+    'Allgemeine Transfers zwischen verschiedenen staatlichen Ebenen (01.8)': 'Transfers of a general character between levels of government (01.8)',
+    'Gewerbe- und Berufszulassungen (D.29E)': 'Business and professional licences (D.29E)',
+    'Grundsteuern (D.29A)': 'Taxes on land and buildings (D.29A)',
+    'Kapitalabgaben (D.91B)': 'Capital levies (D.91B)',
+    'Lohnsummensteuern (D.29C)': 'Payroll taxes (D.29C)',
+    'Pensionsbeiträge (D.6111)': 'Pension contributions (D.6111)',
+    'Sonstige Beiträge (D.6112)': 'Other contributions (D.6112)',
+    'Sonstige Produktionsabgaben a.n.g. (D.29H)': 'Other taxes on production n.e.c. (D.29H)',
+    'Sonstige vermögenswirksame Steuern (D.91C)': 'Other capital taxes (D.91C)',
+    'Steuern auf Lotterie- und Spielgewinne (D.51D)': 'Taxes on lottery and gambling winnings (D.51D)',
+    'Steuern auf die Nutzung von Anlagegütern (D.29B)': 'Taxes on the use of fixed assets (D.29B)',
+    'Umweltabgaben (D.29F)': 'Taxes on pollution (D.29F)',
+    'Zuschläge abzüglich Dienstleistungsentgelte (D.614 − D.61SC)': 'Supplements less service charges (D.614 − D.61SC)',
+    'übrige Beiträge der Haushalte': 'other household contributions',
+    'übriges Arbeitnehmerentgelt': 'other compensation of employees',
+    'Differenz aus Originalwerten: Arbeitnehmerentgelt (D.1) abzüglich der ausgewiesenen Unterpositionen.': 'Difference of original values: Compensation of employees (D.1) less the published sub-items.',
+    'Differenz aus Originalwerten: Empfangene Vermögenstransfers (D.92, D.99) abzüglich der ausgewiesenen Unterpositionen.': 'Difference of original values: Capital transfers received (D.92, D.99) less the published sub-items.',
+    'Differenz aus Originalwerten: Sozialbeiträge (D.61) abzüglich der ausgewiesenen Unterpositionen.': 'Difference of original values: Social contributions (D.61) less the published sub-items.',
+    'Differenz aus Originalwerten: Tatsächliche Sozialbeiträge der privaten Haushalte (D.613) abzüglich der ausgewiesenen Unterpositionen.': "Difference of original values: Households' actual social contributions (D.613) less the published sub-items.",
+})
+
+MUSTER += [
+    (r"^Keine Aufgliederung: Einzelwerte übersteigen die Summe in S\.13 \((.+) Mio\. €\)\.$",
+     lambda m: f"No breakdown: individual values exceed the S.13 total ({m[1]} € m)."),
+    (r"^(\w+): Aufgliederung entfällt – Einzelwerte übersteigen die Summe in S\.13 \((.+) Mio\. €\)$",
+     lambda m: f"{m[1]}: breakdown omitted – individual values exceed the S.13 total ({m[2]} € m)"),
+    (r"^Keine Aufgliederung: (.+?)\. Für (.+) kein Wert in der Quelle\.$", lambda m: f"{pruef_en('Keine Aufgliederung: ' + m[1] + '.')} No value in the source for {m[2]}."),
+    (r"^Für (.+) kein Wert in der Quelle\.$", lambda m: f"No value in the source for {m[1]}."),
+    (r"^COFOG insgesamt \(Eurostat\) = TE$", lambda m: "COFOG total (Eurostat) = TE"),
+    (r"^(\w+): Aufgliederung entfällt – Wert fehlt in der Quelle$", lambda m: f"{m[1]}: breakdown omitted – value missing in the source"),
+    (r"^COFOG-Blätter = COFOG insgesamt$", lambda m: "COFOG sheets = COFOG total"),
+    (r"^ESSPROS Summe der Einnahmenarten = Einnahmen insgesamt$", lambda m: "ESSPROS sum of receipt types = total receipts"),
+    (r"^ESSPROS Summe der Funktionen = Sozialleistungen$", lambda m: "ESSPROS sum of functions = social benefits"),
+    (r"^ESSPROS Leistungen, Verwaltung und Sonstiges = Ausgaben insgesamt$", lambda m: "ESSPROS benefits, administration and other = total expenditure"),
+]
 MUSTER = [(re.compile(a), b) for a, b in MUSTER]
 
 

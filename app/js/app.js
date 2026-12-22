@@ -16,7 +16,6 @@
   const t = FF.t;
   const SPEICHER = "fiscalflow.state.v1", SPEICHER_ALT = "fiskalfluss.zustand.v1";
   // [Kennung, voller Name, kurzer Name, Symbol]; die Namen übersetzt erst die Steuerleiste
-  const LAENDER = [["AT", "Österreich", "AT"], ["DE", "Deutschland", "DE"], ["AT-DE", "Österreich und Deutschland nebeneinander", "AT | DE"]];
   const BEREICHE = [["wirtschaft", "Wirtschaftsleistung (BIP) und Abgaben", "Wirtschaft", "fabrik"], ["staat", "Gesamtstaat", "Staat", "landmark"],
     ["sozial", "Sozialschutz", null, "umbrella"]];
   const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
@@ -25,11 +24,13 @@
     ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"],
     ["kette", "Gesamtkette: vom Wirtschaftsbereich bis zur Staatsausgabe", "Kette", "flows"], ["umwelt", "Klima: Emissionen, Wirtschaft und Transformationspfade", "Klima", "globus"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
   const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
-  const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
+  // Ländernamen stehen im Datenpaket und wechseln dort mit der Sprache
+  const landName = (l) => (P.laender.find((x) => x.id === l) || { name: l }).name;
+  const laenderListe = () => P.laender.map((x) => [x.id, x.name]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell()));
 
   /* ───────── Zustand ───────── */
   const STANDARD = () => ({
-    land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
+    land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: J[J.length - 1], jahrAuto: true, vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
     thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, szp: false,
@@ -61,13 +62,15 @@
     const z = Object.assign(s, roh);
     delete z.genau;
     z.kette = Object.assign(STANDARD().kette, roh.kette || {});
-    if (!LAENDER.some((l) => l[0] === z.land)) z.land = "AT";
+    if (!P.laender.some((l) => l.id === z.land)) z.land = "AT"; // auch frühere Stände mit „AT-DE“
     if (!BEREICHE.some((b) => b[0] === z.bereich)) z.bereich = "staat";
     if (!ANSICHTEN.some((a) => a[0] === z.ansicht)) z.ansicht = "fluss";
     if (!["de", "en"].includes(z.sprache)) z.sprache = "en";
     if (!["hell", "dunkel"].includes(z.thema)) z.thema = null;
     if (z.simFarbe !== "effekt") z.simFarbe = "kategorie";
-    if (!J.includes(z.jahr)) z.jahr = "2024";
+    if (!J.includes(z.jahr)) z.jahrAuto = true;
+    z.jahrAuto = z.jahrAuto !== false;
+    if (z.jahrAuto || !J.includes(z.jahr)) z.jahr = J[J.length - 1];
     if (z.vgl != null && !J.includes(z.vgl)) z.vgl = null;
     if (!J.includes(z.von)) z.von = J[0];
     if (!J.includes(z.bis)) z.bis = J[J.length - 1];
@@ -76,13 +79,15 @@
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
     for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
-    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "globus", l: ["AUT"], d: null, h: true }, z.welt);
+    const w = Object.assign({ k: "bip_kopf_kkp", j: "neu", p: "globus", l: ["AUT"], d: null, h: true }, z.welt);
     if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
-    if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "2024";
+    if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "neu";
     if (!["karte", "globus"].includes(w.p)) w.p = "globus";
     w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : [];
     if (w.d != null && w.d !== "" && !/^[A-Z0-9]{2,4}$/.test(w.d)) w.d = null;
     w.h = w.h !== false;
+    w.g = w.g === true;
+    w.n = [100, 500].includes(+w.n) ? +w.n : 0;
     z.welt = w;
     const gk = Object.assign({ k: null, a: "cofog" }, z.gk);
     if (!["cofog", "esvg"].includes(gk.a)) gk.a = "cofog";
@@ -96,7 +101,7 @@
       if (ds) z.sicht[id] = pruefeSicht(ds, z.sicht[id]); else delete z.sicht[id];
     }
     // Mehrere Bereiche gemeinsam: nur je Land; der erste Teil bestimmt Gliederung und Adresse
-    z.kombi = z.land === "AT-DE" ? null : FF.verbund.pruefe(z.kombi);
+    z.kombi = FF.verbund.pruefe(z.kombi);
     if (z.kombi) z.bereich = z.kombi.includes("staat") ? "staat" : z.kombi[0];
     z.sz = FF.szenarien.pruefe(z.sz);
     z.szp = z.szp === true;
@@ -148,10 +153,12 @@
 
   /* ───────── Datensätze und Ketten ───────── */
   const dsVon = (land, bereich) => P.datensaetze.find((d) => d.land === land && d.bereich === bereich);
+  const NUR_AT_DE = ["ueberleitung", "szenarien", "kette", "umwelt"];
+  const mitNationalenQuellen = () => Z.land === "AT" || Z.land === "DE";
   const verbunden = () => !!Z.kombi && Z.ansicht === "fluss";
   function aktiveDs() {
     if (verbunden()) return FF.verbund.teile(Z.land, Z.kombi);
-    return Z.land === "AT-DE" ? [dsVon("AT", Z.bereich), dsVon("DE", Z.bereich)] : [dsVon(Z.land, Z.bereich)];
+    return [dsVon(Z.land, Z.bereich)];
   }
   /* Datensätze, für die Gliederung, Ebenen und Suche gemeinsam gelten: verbunden nur der erste Teil */
   const leitDs = () => (verbunden() ? aktiveDs().slice(0, 1) : aktiveDs());
@@ -173,7 +180,7 @@
       sim: amtlich ? null : simMit(ds) };
   }
   /* Szenarien neben dem Diagramm: ihre Prozentregler wirken zusätzlich zu den eigenen Änderungen je Position */
-  const szenarioFaktoren = (ds) => (Z.szp && Z.ansicht === "fluss" && /-staat$/.test(simVon(ds)) ? FF.szenarien.faktoren(Z.sz[ds.land]) : {});
+  const szenarioFaktoren = (ds) => (Z.szp && Z.ansicht === "fluss" && mitNationalenQuellen() && /-staat$/.test(simVon(ds)) ? FF.szenarien.faktoren(Z.sz[ds.land]) : {});
   function simMit(ds) {
     const eigene = FF.sim.fuer(simVon(ds)), dazu = Object.entries(szenarioFaktoren(ds));
     if (!dazu.length) return eigene;
@@ -244,8 +251,27 @@
       if (v === wert) o.selected = true;
     }
   }
+  /* Jahre, für die die gezeigte Gliederung Werte hat: je Stufenpaar irgendeine Tabelle, über alle Paare zugleich.
+     „irgend“ genügt für die Auswahl, „alle“ (Voreinstellung) verlangt jedes Paar vollständig. */
+  function jahreMitDaten() {
+    const je = aktiveDs().map((ds) => {
+      if (Z.ansicht !== "fluss") return J.filter((j) => ds.fakten.some((f) => f.jahre.includes(j)));
+      const k = ds.ketten.find((x) => x.id === ketteFuer(ds));
+      const paare = k.dims.slice(1).map((d, i) => [k.dims[i], d]);
+      const jahre = paare.map(([a, b]) => ds.fakten.filter((f) => f.dims.includes(a) && f.dims.includes(b)))
+        .filter((fs) => fs.length).map((fs) => J.filter((j) => fs.some((f) => f.jahre.includes(j))));
+      return J.filter((j) => jahre.every((x) => x.includes(j)));
+    });
+    return J.filter((j) => je.some((x) => x.includes(j)));
+  }
+  /* Ohne eigene Wahl gilt das neueste Jahr, das alle gezeigten Teile vollständig haben; eine Wahl ohne Daten wird ersetzt */
+  function jahrPruefen() {
+    const mit = jahreMitDaten();
+    if (mit.length && (Z.jahrAuto || !mit.includes(Z.jahr))) Z.jahr = mit[mit.length - 1];
+    if (Z.vgl === Z.jahr || (Z.vgl && !mit.includes(Z.vgl))) Z.vgl = null;
+  }
   function steuerleiste() {
-    for (const id of ["s-land"]) segment($(id), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
+    optionen($("w-land"), laenderListe(), Z.land);
     for (const id of ["s-bereich"]) {
       segment($(id), uebersetzt(BEREICHE), Z.bereich, waehleBereich);
       for (const b of $(id).children) {
@@ -259,12 +285,10 @@
     for (const b of [$("b-kombi")]) {
       b.hidden = Z.ansicht !== "fluss";
       b.setAttribute("aria-pressed", String(!!Z.kombi));
-      b.disabled = Z.land === "AT-DE";
-      const titel = t(Z.land === "AT-DE" ? "Bereiche verbinden: nur für ein Land" : Z.kombi ? "Wieder nur einen Bereich zeigen" : "Bereiche verbinden: mehrere gemeinsam zeigen");
+      const titel = t(Z.kombi ? "Wieder nur einen Bereich zeigen" : "Bereiche verbinden: mehrere gemeinsam zeigen");
       b.title = titel;
       b.setAttribute("aria-label", titel);
     }
-    for (const id of ["s-land"]) for (const b of $(id).children) b.disabled = verbunden() && b.dataset.v === "AT-DE";
     segment($("s-ansicht"), uebersetzt(ANSICHTEN), Z.ansicht, (v) => { Z.ansicht = v; alles(); });
     // Schmale Fenster: Die Ansichtsleiste rollt seitlich; der gewählte Reiter bleibt sichtbar
     requestAnimationFrame(() => {
@@ -274,9 +298,14 @@
       if (a.right > l.right) leiste.scrollLeft += a.right - l.right + 4;
       else if (a.left < l.left) leiste.scrollLeft -= l.left - a.left + 4;
     });
-    for (const id of ["s-jahr"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
+    for (const id of ["s-jahr"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; Z.jahrAuto = false; alles(true); }, true);
+    const mit = jahreMitDaten();
+    for (const b of $("s-jahr").children) {
+      b.disabled = Z.ansicht !== "szenarien" && !mit.includes(b.dataset.v);
+      b.title = b.disabled ? t("{jahr}: keine Daten", { jahr: b.dataset.v }) : "";
+    }
     optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
-    optionen($("w-vgl"), [["", t("keines")]].concat(J.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
+    optionen($("w-vgl"), [["", t("keines")]].concat(mit.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
     // Überleitungen verbinden alle Bereiche: Bereich, Gliederung und „% der Summe“ haben dort keine Bedeutung
     const ueb = Z.ansicht === "ueberleitung";
     for (const b of $("s-bereich").children) b.disabled = ueb;
@@ -293,13 +322,12 @@
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Der Weltvergleich hat eigene Auswahlfelder");
     }
-    for (const id of ["s-land"]) for (const b of $(id).children) if (welt) b.disabled = true;
+    $("w-land").disabled = welt;
     // Die Gesamtkette umfasst alle Bereiche eines Landes
     const gesamt = Z.ansicht === "kette";
     if (gesamt) {
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Die Kette umfasst alle Bereiche");
-      for (const id of ["s-land"]) for (const b of $(id).children) if (b.dataset.v === "AT-DE") b.disabled = true;
     }
     // Die Klimaansicht hat eigene Auswahlfelder; nur das Land gilt von oben
     const klima = Z.ansicht === "umwelt";
@@ -310,9 +338,10 @@
     $("f-kette").hidden = ueb;
     $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
     // Nur zeigen, was in dieser Ansicht wirkt: vollständig ausgegraute Auswahlen kosten sonst Platz
-    for (const id of ["s-land", "s-bereich"]) $(id).hidden = [...$(id).children].every((b) => b.disabled);
+    $("w-land").hidden = $("w-land").disabled;
+    $("s-bereich").hidden = [...$("s-bereich").children].every((b) => b.disabled);
     $("b-kombi").hidden = $("s-bereich").hidden;
-    document.querySelector(".steuerung").hidden = $("s-land").hidden && $("s-bereich").hidden && $("z-einstellungen").hidden;
+    document.querySelector(".steuerung").hidden = $("w-land").hidden && $("s-bereich").hidden && $("z-einstellungen").hidden;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -875,8 +904,10 @@
       anfang("offen", t("Nahtstelle zum Sozialschutz: keine belegte Verbindung"));
       h("p", "klein", t("Die Sozialschutzstatistik grenzt anders ab als der Staatshaushalt. Kein veröffentlichter Wert führt von einer Position des Staates in dieses Diagramm, deshalb gibt es kein Band. Die Werte nicht addieren."), box);
       const u = FF.daten.ueberleitungen.find((x) => x.id === "sozial" && x.land === g.ds.land);
-      zahlen([t("Zum Vergleich, keine Rechnung"), Z.jahr], u.schritte.slice(0, 5).map((s) => [s.name, s.werte[ji]]));
-      knopf(t("Warum? Zur Überleitung"), "bruecke", () => oeffneUeberleitung("sozial"));
+      if (u) { // Überleitungen gibt es bisher nur für Österreich und Deutschland
+        zahlen([t("Zum Vergleich, keine Rechnung"), Z.jahr], u.schritte.slice(0, 5).map((s) => [s.name, s.werte[ji]]));
+        knopf(t("Warum? Zur Überleitung"), "bruecke", () => oeffneUeberleitung("sozial"));
+      }
       const lab = h("label", "feld gliederung-teil");
       h("span", null, t("Gliederung Sozialschutz"), lab);
       const sel = h("select", null, null, lab);
@@ -1072,7 +1103,7 @@
   /* Änderung der amtlichen Summen eines Datensatzes durch die Simulation, je Summe als [unten, oben]; null = keine */
   function simDelta(ds) {
     const sim = simMit(ds);
-    const szen = Z.szp && Z.ansicht === "fluss" && /-staat$/.test(simVon(ds)) ? FF.szenarien.ohnePosition(ds.land, Z.sz[ds.land] || {}) : null;
+    const szen = Z.szp && Z.ansicht === "fluss" && mitNationalenQuellen() && /-staat$/.test(simVon(ds)) ? FF.szenarien.ohnePosition(ds.land, Z.sz[ds.land] || {}) : null;
     const extra = szen && szen.jahr === Z.jahr ? szen : null;
     if (!sim && !extra) return null;
     const d = {};
@@ -1275,7 +1306,8 @@
   let szStand = "";
   const szSchluessel = () => JSON.stringify([Z.land, Z.sprache, FF.sprache.aktuell(), Z.sz, Z.kette.staat]);
   function szSeitenleiste() {
-    const offen = Z.szp && Z.ansicht === "fluss";
+    $("b-szenarien").hidden = !mitNationalenQuellen();
+    const offen = Z.szp && Z.ansicht === "fluss" && mitNationalenQuellen();
     const box = $("szpanel");
     document.body.classList.toggle("mit-sz", offen);
     box.hidden = !offen;
@@ -1397,6 +1429,7 @@
   /* ───────── Gesamtablauf ───────── */
   function alles(animiert) {
     spracheAnwenden();
+    jahrPruefen();
     if (Z.thema) document.documentElement.dataset.thema = Z.thema; else delete document.documentElement.dataset.thema;
     steuerleiste();
     $("ansicht-fluss").hidden = Z.ansicht !== "fluss";
@@ -1407,6 +1440,13 @@
     $("ansicht-welt").hidden = Z.ansicht !== "welt";
     $("ansicht-kette").hidden = Z.ansicht !== "kette";
     $("ansicht-umwelt").hidden = Z.ansicht !== "umwelt";
+    // Überleitungen, Szenarien, Kette und Klima beruhen auf Quellen, die es bisher nur für Österreich und Deutschland gibt
+    const fehlt = !mitNationalenQuellen() && NUR_AT_DE.includes(Z.ansicht);
+    $("ansicht-fehlt").hidden = !fehlt;
+    if (fehlt) {
+      $("ansicht-" + Z.ansicht).hidden = true;
+      $("ansicht-fehlt").textContent = t("Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.", { land: landName(Z.land) });
+    }
     vollbildKlassen();
     kennzahlenZeigen();
     farbModusKnopf();
@@ -1428,6 +1468,8 @@
       zeigeDetail(false);
     } else if (Z.ansicht === "zeit") {
       zeitansicht();
+    } else if (fehlt) {
+      $("kennzahlen").hidden = true;
     } else if (Z.ansicht === "ueberleitung") {
       ueberleitungen();
     } else if (Z.ansicht === "szenarien") {
@@ -1618,6 +1660,7 @@
 
   /* ───────── Ereignisse ───────── */
   function verdrahten() {
+    $("w-land").addEventListener("change", (ev) => { Z.land = ev.target.value; auswahl.clear(); detail = null; alles(); });
     $("w-kette").addEventListener("change", (ev) => { Z.kette[Z.bereich] = ev.target.value; detail = null; auswahl.clear(); alles(); });
     $("w-vgl").addEventListener("change", (ev) => { Z.vgl = ev.target.value || null; alles(false); });
     $("w-einheit").addEventListener("change", (ev) => { Z.einheit = ev.target.value; alles(false); });

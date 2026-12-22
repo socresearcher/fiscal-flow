@@ -12,7 +12,8 @@
     de: { wirtschaft: "wirtschaft", staat: "staat", sozial: "sozialschutz", ueberleitung: "ueberleitungen" },
   };
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
-  const LAND = { AT: "at", DE: "de", "AT-DE": "at-de" };
+  // Eurostat-Kürzel der EU-Staaten, in der Adresse klein geschrieben
+  const LAND = Object.fromEntries("AT BE BG HR CY CZ DK DE EE FI FR EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH".split(" ").map((l) => [l, l.toLowerCase()]));
   const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate" };
   // Felder der Klimaansicht → Parameter; der Standard wird nicht geschrieben
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
@@ -74,14 +75,16 @@
     wenn(kombi, "combine", kombi ? kombi.join(",") : "");
     if (Z.ansicht === "welt" && Z.welt) {
       wenn(Z.welt.k !== "bip_kopf_kkp", "indicator", Z.welt.k);
-      wenn(Z.welt.j !== "2024", "period", Z.welt.j);
+      wenn(Z.welt.j !== "neu", "period", Z.welt.j);
+      wenn(Z.welt.g, "trade", "all");
+      wenn(Z.welt.g && Z.welt.n, "links", Z.welt.n);
       wenn(Z.welt.p !== "globus", "globe", "0");
       wenn(Z.welt.l.join() !== "AUT", "countries", Z.welt.l.join(",") || "-");
       wenn(Z.welt.d != null, "detail", Z.welt.d || "-");
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
     if (Z.ansicht === "kette" && Z.gk) {
-      wenn(Z.jahr !== S.jahr, "year", Z.jahr);
+      wenn(!Z.jahrAuto, "year", Z.jahr);
       wenn(Z.gk.a !== "cofog", "expenditure", Z.gk.a);
       wenn(Z.gk.k, "item", Z.gk.k);
     }
@@ -92,7 +95,7 @@
         wenn(Z.von !== S.von, "from", Z.von);
         wenn(Z.bis !== S.bis, "to", Z.bis);
       }
-      wenn(Z.jahr !== S.jahr, "year", Z.jahr);
+      wenn(!Z.jahrAuto, "year", Z.jahr);
       wenn(Z.vgl, "compare", Z.vgl);
       wenn(Z.einheit !== S.einheit, "unit", EINHEIT[Z.einheit]);
       if (!ueb) {
@@ -129,7 +132,7 @@
     if (feld !== "ueberleitung") nimm("view", (v) => { z.ansicht = rueck(ANSICHT, v); });
     nimm("breakdown", (v) => { z.kette = { [z.bereich]: v }; });
     nimm("stage", (v) => { z.zeitDim = { [z.bereich]: v }; });
-    for (const [name, f] of [["from", "von"], ["to", "bis"], ["year", "jahr"], ["compare", "vgl"], ["bundle", "schwelle"]]) nimm(name, (v) => { z[f] = v; });
+    for (const [name, f] of [["from", "von"], ["to", "bis"], ["year", "jahr"], ["compare", "vgl"], ["bundle", "schwelle"]]) nimm(name, (v) => { z[f] = v; if (f === "jahr") z.jahrAuto = false; });
     nimm("s", (v) => { z.sz = FF.szenarien.ausText(v); });
     if (z.ansicht === "kette") {
       z.gk = {};
@@ -144,6 +147,8 @@
       z.welt = {};
       nimm("indicator", (v) => { z.welt.k = v; });
       nimm("period", (v) => { z.welt.j = v; });
+      nimm("trade", (v) => { z.welt.g = v === "all"; });
+      nimm("links", (v) => { z.welt.n = +v; });
       nimm("globe", (v) => { z.welt.p = v === "0" ? "karte" : "globus"; });
       nimm("countries", (v) => { z.welt.l = v.split(","); });
       nimm("detail", (v) => { z.welt.d = v === "-" ? "" : v; });

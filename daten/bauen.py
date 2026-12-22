@@ -33,7 +33,9 @@ from pathlib import Path
 
 import openpyxl
 
-DATENSTAND = "2026-12-19"   # letzter Abruf einer Quelldatei; bei neuen Quelldateien anpassen (kein Baudatum, damit das Ergebnis gleich bleiben)
+import bau_eu
+
+DATENSTAND = "2026-12-22"   # letzter Abruf einer Quelldatei; bei neuen Quelldateien anpassen (kein Baudatum, damit das Ergebnis gleich bleiben)
 
 HIER = Path(__file__).resolve().parent
 PROJEKT = HIER.parent
@@ -161,6 +163,31 @@ QUELLEN = {
 
 
 # ════════════════════════════════════════ Hilfen ════════════════════════════════════════
+_STAND27 = "abgerufen 22.12.2026"
+for _k, _t, _ds, _datei in [
+        ("EU27_MAIN", "Government revenue, expenditure and main aggregates", "gov_10a_main", "gov_10a_main"),
+        ("EU27_TAX", "Main national accounts tax aggregates", "gov_10a_taxag", "gov_10a_taxag"),
+        ("EU27_EXP", "General government expenditure by function", "gov_10a_exp", "gov_10a_exp"),
+        ("EU27_NAMA", "GDP and main components", "nama_10_gdp", "nama_10_gdp_komponenten"),
+        ("EU27_NAMA_A10", "Gross value added by industry", "nama_10_a10", "nama_10_a10"),
+        ("EU27_NASA", "Non-financial transactions by sector", "nasa_10_nf_tr", "nasa_10_nf_tr"),
+        ("EU27_ESSPROS_AUS", "ESSPROS expenditure", "spr_exp_func", "spr_exp_func"),
+        ("EU27_ESSPROS_EIN", "ESSPROS receipts", "spr_rec_sumt", "spr_rec_sumt")]:
+    QUELLEN[_k] = dict(titel=f"Eurostat: {_t} ({_ds})", url=f"https://ec.europa.eu/eurostat/databrowser/view/{_ds}/default/table",
+                       stand=_STAND27, datei=f"Original/Staat/EU27/{_datei}_EU27.json")
+
+
+def auf_eu27(ds):
+    """Eurostat-Staaten: Quellenkennungen auf die EU27-Auszüge umschreiben."""
+    def lauf(o):
+        if isinstance(o, dict):
+            return {k: lauf(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [lauf(v) for v in o]
+        return "EU27_" + o[3:] if isinstance(o, str) and o.startswith("EU_") else o
+    return lauf(ds)
+
+
 class Baum:
     """Knotenliste in Baumreihenfolge (Eltern vor Kindern)."""
 
@@ -234,11 +261,11 @@ def eurostat(pfad, mit_status=False):
 
 
 class EU:
-    def __init__(self, deg):
-        e = deg / "Original" / "Staat" / "EU"
-        self.m = self._index(*eurostat(e / "gov_10a_main_AT_DE.json"), "na_item")
-        self.t = self._index(*eurostat(e / "gov_10a_taxag_AT_DE.json"), "na_item")
-        self.x = self._index(*eurostat(e / "gov_10a_exp_AT_DE.json"), "cofog99")
+    def __init__(self, deg, ordner="EU", zusatz="AT_DE"):
+        e = deg / "Original" / "Staat" / ordner
+        self.m = self._index(*eurostat(e / f"gov_10a_main_{zusatz}.json"), "na_item")
+        self.t = self._index(*eurostat(e / f"gov_10a_taxag_{zusatz}.json"), "na_item")
+        self.x = self._index(*eurostat(e / f"gov_10a_exp_{zusatz}.json"), "cofog99")
 
     @staticmethod
     def _index(ids, daten, schluessel):
@@ -462,18 +489,23 @@ def cofog_de(deg):
     return w, namen
 
 
-def staat(land, eu, deg, bip):
+def staat(land, eu, deg, bip, vgr_eu=None):
     ds = f"{land}-staat"
     tol = 0.2 if land == "AT" else 1.0
+    national = land in bau_eu.NATIONAL
     dims = {}
     # Einnahmen
     be, we = Baum(), {}
     esvg_baum(EIN_SPEC, land, eu, ds, tol, be, we)
     be.ordne()
     tr = {j: eu.wert("M", land, "TR", j) for j in JAHRE}
+    if not national:  # ohne Gesamteinnahmen wäre die Einnahmenseite unvollständig (Dänemark): Jahr bleibt leer
+        we = {k: {j: x for j, x in v.items() if tr[j] is not None} for k, v in we.items()}
     te = {j: eu.wert("M", land, "TE", j) for j in JAHRE}
     b9 = {j: eu.wert("M", land, "B9", j) for j in JAHRE}
     for j in JAHRE:
+        if tr[j] is None and not national:
+            continue
         pruefe(ds, f"{j}: Summe der Einnahmenblätter = Gesamteinnahmen TR (Eurostat)", tr[j], sum(v.get(j, 0) for v in we.values()), tol * 2)
         pruefe(ds, f"{j}: Finanzierungssaldo B.9 = TR − TE", b9[j], tr[j] - te[j], tol)
     # Ausgaben nach Art
@@ -483,28 +515,47 @@ def staat(land, eu, deg, bip):
     for j in JAHRE:
         pruefe(ds, f"{j}: Summe der Ausgabenarten (ESVG) = Gesamtausgaben TE", te[j], sum(v.get(j, 0) for v in wa.values()), tol * 3)
     # COFOG (national)
-    cof, namen = cofog_at(deg) if land == "AT" else cofog_de(deg)
-    at_namen = cofog_at(deg)[1] if land == "DE" else namen
+    if national:
+        cof, namen = cofog_at(deg) if land == "AT" else cofog_de(deg)
+        cjahre = JAHRE
+        cquelle = "SA_COFOG" if land == "AT" else "DESTATIS_COFOG"
+    else:
+        cof, namen = bau_eu.cofog(eu, land, JAHRE), {}
+        cjahre = [j for j in JAHRE if all((f"{i:02d}", j) in cof for i in range(1, 11))]
+        cquelle = "EU_EXP"
+    at_namen = cofog_at(deg)[1] if land != "AT" else namen
     bc, wc = Baum(), {}
     for a in sorted(COFOG_ABT):
-        bc.add("C" + a, f"{COFOG_ABT[a]} ({a})", code=f"COFOG {a}", quelle="SA_COFOG" if land == "AT" else "DESTATIS_COFOG")
+        bc.add("C" + a, f"{COFOG_ABT[a]} ({a})", code=f"COFOG {a}", quelle=cquelle)
         gruppen = sorted({c for (c, _) in cof if c.startswith(a + ".") and len(c) == 4})
-        summe_g = {j: sum(cof[(g, j)] for g in gruppen) for j in JAHRE}
-        for j in JAHRE:
+        # Eurostat: Gruppen nur, wenn sie für alle Jahre vorliegen und keine negativ ist
+        if not national and any(cof.get((g, j), -1) < 0 for g in gruppen for j in cjahre):
+            gruppen = []
+            bc.ix["C" + a]["hinweis"] = en("Keine Aufgliederung in Gruppen: bei Eurostat unvollständig oder mit negativen Einzelwerten.",
+                                           "No breakdown into groups: incomplete at Eurostat or with negative individual values.")
+        if not national and not gruppen:
+            wc["C" + a] = {j: max(cof[(a, j)], 0.0) for j in cjahre}
+        summe_g = {j: sum(cof[(g, j)] for g in gruppen) if gruppen else cof[(a, j)] for j in cjahre}
+        for j in cjahre:
             pruefe(ds, f"{j}: COFOG {a} = Summe der Gruppen", cof[(a, j)], summe_g[j], 0.5 if land == "AT" else 3.5)
         for g in gruppen:
-            if all(abs(cof[(g, j)]) < 1e-9 for j in JAHRE):
+            if all(abs(cof[(g, j)]) < 1e-9 for j in cjahre):
                 continue
-            if any(cof[(g, j)] < 0 for j in JAHRE):
+            if any(cof[(g, j)] < 0 for j in cjahre):
                 raise SystemExit(f"negativer COFOG-Wert {land} {g}")
             nm = at_namen.get(g) or namen.get(g) or g
             bc.add("C" + g, f"{nm} ({g})", "C" + a, code=f"COFOG {g}")
-            wc["C" + g] = {j: cof[(g, j)] for j in JAHRE}
-        rest = {j: cof[(a, j)] - summe_g[j] for j in JAHRE}
-        if any(abs(rest[j]) > 0.5 for j in JAHRE):  # Rundung der Gruppen (Destatis: drei Nachkommastellen in Mrd. €)
+            wc["C" + g] = {j: cof[(g, j)] for j in cjahre}
+        rest = {j: cof[(a, j)] - summe_g[j] for j in cjahre}
+        if any(abs(rest[j]) > 0.5 for j in cjahre):  # Rundung der Gruppen (Destatis: drei Nachkommastellen in Mrd. €)
             bc.add("C" + a + "_REST", f"Rundungsdifferenz ({a})", "C" + a, rest=True, hinweis="Abteilung minus Summe der Gruppen (Rundung der Originaltabelle).")
-            wc["C" + a + "_REST"] = {j: max(rest[j], 0.0) for j in JAHRE}
-    for j in JAHRE:
+            wc["C" + a + "_REST"] = {j: max(rest[j], 0.0) for j in cjahre}
+    if not national:
+        for j in cjahre:
+            pruefe(ds, f"{j}: COFOG insgesamt (Eurostat) = TE", te[j], cof[("TOTAL", j)], 1.0)
+            pruefe(ds, f"{j}: COFOG-Blätter = TE", te[j], sum(v.get(j, 0) for v in wc.values()), 4.0)
+            pruefe(ds, f"{j}: COFOG-Blätter = COFOG insgesamt", cof[("TOTAL", j)], sum(v.get(j, 0) for v in wc.values()), 4.0)
+    for j in JAHRE if national else []:
         pruefe(ds, f"{j}: COFOG insgesamt (national) = Summe der Abteilungen", cof[("TOTAL", j)], sum(cof[(f"{i:02d}", j)] for i in range(1, 11)), 0.5 if land == "AT" else 2.0)
         pruefe(ds, f"{j}: COFOG insgesamt (national) = TE (Eurostat)", te[j], cof[("TOTAL", j)], 0.5 if land == "AT" else 1.0)
         pruefe(ds, f"{j}: COFOG-Blätter = TE", te[j], sum(v.get(j, 0) for v in wc.values()), 0.6 if land == "AT" else 4.0)
@@ -533,10 +584,10 @@ def staat(land, eu, deg, bip):
     }
     fakten = [
         fakt("ein_staat", ["ein", "staat"], ["EU_MAIN", "EU_TAX"], {(k, "S13"): v for k, v in we.items()}),
-        fakt("staat_cofog", ["staat", "cofog"], ["SA_COFOG" if land == "AT" else "DESTATIS_COFOG"], {("S13", k): v for k, v in wc.items()}),
+        fakt("staat_cofog", ["staat", "cofog"], [cquelle], {("S13", k): v for k, v in wc.items()}),
         fakt("staat_ausart", ["staat", "ausart"], ["EU_MAIN"], {("S13", k): v for k, v in wa.items()}),
     ]
-    status = {"AT": {"2023": "endgültig", "2024": "endgültig", "2025": "vorläufig"},
+    status = vgr_eu.jahr_status(land) if not national else {"AT": {"2023": "endgültig", "2024": "endgültig", "2025": "vorläufig"},
               "DE": {"2023": "vorläufig", "2024": "vorläufig", "2025": "vorläufig"}}[land]
     return dict(
         id=ds, land=land, bereich="staat", titel="Gesamtstaat (S.13, ESVG 2010)", einheit="Mio. €",
@@ -549,12 +600,14 @@ def staat(land, eu, deg, bip):
                          hinweis="Differenz von Gesamtausgaben (TE) und Gesamteinnahmen (TR) = amtlicher Finanzierungssaldo B.9."),
         summen={j: dict(einnahmen=r3(tr[j]), ausgaben=r3(te[j]), saldo=r3(b9[j])) for j in JAHRE},
         summenNamen=dict(einnahmen="Gesamteinnahmen (TR)", ausgaben="Gesamtausgaben (TE)", saldo="Finanzierungssaldo (B.9)"),
-        bip=bip, summenBasis="ausgaben", quellenListe=["EU_MAIN", "EU_TAX", "EU_EXP", "SA_COFOG" if land == "AT" else "DESTATIS_COFOG"] + (["SA_STRUKTUR", "SA_STEUERN"] if land == "AT" else []),
+        bip=bip, summenBasis="ausgaben", quellenListe=["EU_MAIN", "EU_TAX", "EU_EXP"] + ([cquelle] if national else []) + (["SA_STRUKTUR", "SA_STEUERN"] if land == "AT" else []),
         hinweise=[
             "Konsolidiert: Zahlungen zwischen Bund, Ländern, Gemeinden und Sozialversicherung sind herausgerechnet.",
             "Einzelsteuern stammen aus gov_10a_taxag; wo deren Abgrenzung (einschließlich EU-Abgaben) von S.13 abweicht, steht die Differenz als eigener Knoten oder die Aufgliederung entfällt.",
-            "Aufgabenbereiche: nationale COFOG-Tabellen; Ausgabenarten: Eurostat. Beide gliedern dieselbe Gesamtsumme TE, sind aber nicht miteinander gekreuzt.",
-        ] + (["Deutschland: 2023–2025 laut Statistischem Bundesamt vorläufig."] if land == "DE" else ["Österreich: 2025 vorläufig (Stand 30.09.2026)."]),
+            ("Aufgabenbereiche: nationale COFOG-Tabellen; Ausgabenarten: Eurostat. Beide gliedern dieselbe Gesamtsumme TE, sind aber nicht miteinander gekreuzt." if national else
+             en("Aufgabenbereiche und Ausgabenarten: Eurostat. Beide gliedern dieselbe Gesamtsumme TE, sind aber nicht miteinander gekreuzt. Aufgabenbereiche erscheinen erst, wenn Eurostat das Jahr veröffentlicht hat.",
+                "Functions and types of expenditure: Eurostat. Both break down the same total TE but are not cross-tabulated. Functions appear only once Eurostat has published the year.")),
+        ] + (["Deutschland: 2023–2025 laut Statistischem Bundesamt vorläufig."] if land == "DE" else ["Österreich: 2025 vorläufig (Stand 30.09.2026)."] if land == "AT" else []),
     )
 
 
@@ -1083,10 +1136,10 @@ def bip_staat(deg, land, de_sozial, vgr):
 class VGR:
     """Volkswirtschaftliche Gesamtrechnungen (Eurostat): BIP-Komponenten, Wertschöpfung nach NACE, Sektorkonten."""
 
-    def __init__(self, deg):
-        e = deg / "Original" / "Staat" / "EU"
+    def __init__(self, deg, ordner="EU", zusatz="AT_DE"):
+        e = deg / "Original" / "Staat" / ordner
         self.g, self.status = {}, {}
-        ids, w, st = eurostat(e / "nama_10_gdp_komponenten_AT_DE.json", True)
+        ids, w, st = eurostat(e / f"nama_10_gdp_komponenten_{zusatz}.json", True)
         for k, v in w.items():
             c = dict(zip(ids, k))
             if c["unit"] == "CP_MEUR":
@@ -1094,13 +1147,13 @@ class VGR:
         for k, x in st.items():
             c = dict(zip(ids, k))
             self.status.setdefault((c["geo"], c["time"]), set()).add(x)
-        ids, w = eurostat(e / "nama_10_a10_AT_DE.json")
+        ids, w = eurostat(e / f"nama_10_a10_{zusatz}.json")
         self.a = {}
         for k, v in w.items():
             c = dict(zip(ids, k))
             if c["unit"] == "CP_MEUR" and c["na_item"] == "B1G":
                 self.a[(c["geo"], c["nace_r2"], c["time"])] = v
-        ids, w = eurostat(e / "nasa_10_nf_tr_AT_DE.json")
+        ids, w = eurostat(e / f"nasa_10_nf_tr_{zusatz}.json")
         self.s = {}
         for k, v in w.items():
             c = dict(zip(ids, k))
@@ -1203,20 +1256,21 @@ def wirtschaft(land, vgr, eu):
     for id_, name, hinweis in ABG:
         ba.add(id_, name, code=id_[0] + "." + id_[1:], quelle="EU_NASA", hinweis=hinweis)
     wp, wr = {}, {}
+    sj = [j for j in JAHRE if all(S("PAID", a, "S1", j) is not None and S("RECV", a, "S13", j) is not None for a, _, _ in ABG)]
     for a, _, _ in ABG:
         for sek in [x[0] for x in SEKTOREN] + ["S2"]:
-            w = {j: S("PAID", a, sek, j) for j in JAHRE}
-            if any(w[j] for j in JAHRE):
-                wp[(sek, a)] = {j: w[j] or 0.0 for j in JAHRE}
-            w = {j: S("RECV", a, sek, j) for j in JAHRE}
-            if any(w[j] for j in JAHRE):
-                wr[(a, sek)] = {j: w[j] or 0.0 for j in JAHRE}
-        nz = {j: (S("PAID", a, "S1", j) or 0.0) - sum(wp.get((sek, a), {}).get(j, 0.0) for sek, _, _ in SEKTOREN) for j in JAHRE}
-        if any(abs(nz[j]) > 1 for j in JAHRE):
-            if a != "D2" or any(nz[j] < 0 for j in JAHRE):
+            w = {j: S("PAID", a, sek, j) for j in sj}
+            if any(w[j] for j in sj):
+                wp[(sek, a)] = {j: w[j] or 0.0 for j in sj}
+            w = {j: S("RECV", a, sek, j) for j in sj}
+            if any(w[j] for j in sj):
+                wr[(a, sek)] = {j: w[j] or 0.0 for j in sj}
+        nz = {j: (S("PAID", a, "S1", j) or 0.0) - sum(wp.get((sek, a), {}).get(j, 0.0) for sek, _, _ in SEKTOREN) for j in sj}
+        if any(abs(nz[j]) > 1 for j in sj):
+            if a != "D2" or any(nz[j] < 0 for j in sj):
                 raise SystemExit(f"{ds}: {a} gezahlt – Sektoren ergeben nicht S.1 ({nz})")
             wp[("S1NZ", a)] = nz
-        for j in JAHRE:
+        for j in sj:
             gez = sum(v[j] for (sek, x), v in wp.items() if x == a)
             erh = sum(v[j] for (x, sek), v in wr.items() if x == a)
             pruefe(ds, f"{j}: {a} gezahlt (alle Sektoren und übrige Welt) = erhalten", gez, erh, 1.5)
@@ -1225,7 +1279,7 @@ def wirtschaft(land, vgr, eu):
             pruefe(ds, f"{j}: {a} erhalten vom Staat (Sektorkonten) = gov_10a_main {a}REC", eu.wert("M", land, a + "REC", j), S("RECV", a, "S13", j), 0.6 if land == "AT" else 1.0)
     bs.ordne()
     bem.ordne()
-    staat = {j: sum(S("RECV", a, "S13", j) for a, _, _ in ABG) for j in JAHRE}
+    staat = {j: sum(S("RECV", a, "S13", j) for a, _, _ in ABG) if j in sj else None for j in JAHRE}
     dims = {
         "entstehung": dict(name="Entstehung: Wirtschaftsbereiche (NACE)", kurz="Wirtschaftsbereich", seite="links", knoten=be.knoten, offen=["PROD", "DLGN", "DLOU"]),
         "bip": dict(name="Bruttoinlandsprodukt", kurz="BIP", seite="mitte", knoten=bb.knoten),
@@ -1240,7 +1294,7 @@ def wirtschaft(land, vgr, eu):
         fakt("sektor_abgabe", ["sektor", "abgabe"], ["EU_NASA"], wp, hinweis="Gezahlt (Ausgabenseite der Sektorkonten)."),
         fakt("abgabe_empfaenger", ["abgabe", "empfaenger"], ["EU_NASA"], wr, hinweis="Erhalten (Einnahmenseite der Sektorkonten)."),
     ]
-    return dict(
+    d = dict(
         id=ds, land=land, bereich="wirtschaft", titel="Wirtschaftsleistung und Abgaben (ESVG 2010)", einheit="Mio. €",
         jahrStatus=vgr.jahr_status(land), dims=dims, fakten=fakten,
         ketten=[
@@ -1267,8 +1321,16 @@ def wirtschaft(land, vgr, eu):
             "(Verkäufe, Vermögenseinkommen, Transfers) fehlen in dieser Sicht.",
             "Gütersteuern ordnen die Sektorkonten keinem zahlenden Sektor zu; sie stehen als eigener Knoten.",
         ] + (["Deutschland: alle Jahre laut Eurostat vorläufig."] if land == "DE" else
-             ["Österreich: Eurostat führt für 2023–2025 kein Kennzeichen; Statistik Austria bezeichnet die jüngsten Jahre als vorläufig."]),
+             ["Österreich: Eurostat führt für 2023–2025 kein Kennzeichen; Statistik Austria bezeichnet die jüngsten Jahre als vorläufig."] if land == "AT" else []),
     )
+    if not wp:  # Eurostat führt keine Sektorkonten für die Jahre (Bulgarien): Gliederung entfällt
+        d["fakten"] = [f for f in d["fakten"] if f["id"] not in ("sektor_abgabe", "abgabe_empfaenger")]
+        d["ketten"] = [k for k in d["ketten"] if k["id"] != "abgaben"]
+        for k in ("sektor", "abgabe", "empfaenger"):
+            del d["dims"][k]
+        d["hinweise"].append(en("Die Gliederung nach zahlendem und empfangendem Sektor fehlt: Eurostat führt dafür keine Werte.",
+                                "The breakdown by paying and receiving sector is missing: Eurostat publishes no values for it."))
+    return d
 
 
 # ════════════════════════════════════════ Begriffe, Übersetzung ════════════════════════════════════════
@@ -1370,6 +1432,29 @@ def main():
     at_s = sozial_at(deg)
     ds = [staat("AT", eu, deg, bip_staat(deg, "AT", de_s, vgr)), staat("DE", eu, deg, bip_staat(deg, "DE", de_s, vgr)), at_s, de_s,
           wirtschaft("AT", vgr, eu), wirtschaft("DE", vgr, eu)]
+    # Übrige EU-Staaten vollständig aus Eurostat
+    eu27, vgr27 = EU(deg, "EU27", "EU27"), VGR(deg, "EU27", "EU27")
+    ess = bau_eu.Esspros(deg / "Original" / "Staat" / "EU27", eurostat)
+    ohne = []
+    for land, name, name_en in bau_eu.LAENDER:
+        en(name, name_en)
+        if land in bau_eu.NATIONAL:
+            continue
+        bip27 = dict(werte={j: r3(vgr27.g.get((land, "B1GQ", j))) for j in JAHRE}, quelle="EU_NAMA")
+        for bereich, bau in (("staat", lambda: staat(land, eu27, deg, bip27, vgr27)), ("wirtschaft", lambda: wirtschaft(land, vgr27, eu27)),
+                             ("sozial", lambda: bau_eu.sozial(land, ess, vgr27, sys.modules[__name__]))):
+            vorher = len(PRUEF)
+            try:
+                d = bau()
+            except (SystemExit, KeyError, TypeError) as e:
+                d = None
+                ohne.append(f"{land}-{bereich}: {type(e).__name__} {e}")
+                del PRUEF[vorher:]
+            bau_eu.querhinweise(d, PRUEF[vorher:], en)
+            bau_eu.bip_differenz(d, PRUEF[vorher:], en)
+            if d:
+                ds.append(auf_eu27(d))
+    print("nicht gebaut:", ohne)
     # Konsistenz der Datensätze: jede Faktenzeile verweist auf vorhandene Knoten
     for d in ds:
         for f in d["fakten"]:
@@ -1408,7 +1493,8 @@ def main():
         raise SystemExit(1)
     quellen = {k: {a: b for a, b in q.items() if a != "datei"} for k, q in QUELLEN.items()}
     paket = dict(
-        version="1.9.2", erstellt=DATENSTAND, jahre=JAHRE, quellen=quellen, datensaetze=ds,
+        version="2.0.0", erstellt=DATENSTAND, jahre=JAHRE,
+        laender=[dict(id=l, name=n) for l, n, _ in bau_eu.LAENDER], quellen=quellen, datensaetze=ds,
         ueberleitungen=ueb, begriffe=begriffe,
         pruefungen=dict(anzahl=len(PRUEF), abweichungen=0, liste=PRUEF),
         grundsaetze=[

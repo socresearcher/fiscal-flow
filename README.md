@@ -1,6 +1,6 @@
 # Fiscal Flow
 
-Interactive flow diagrams of economic output, public finances and social protection in Austria and Germany, 2023–2025.
+Interactive flow diagrams of economic output, public finances and social protection in the 27 EU member states, Norway, Iceland and Switzerland, 2023–2025.
 
 The app shows where public money comes from and what it is used for, and what changes to it would mean.
 The diagrams and tables rest on official statistics only: every figure is a published value or a sum or difference of
@@ -13,9 +13,9 @@ assumptions from named studies.
 |---|---|
 | Economy | GDP by industry and by type of income; taxes and social contributions by paying and receiving sector (ESA 2010) |
 | Government | Revenue and expenditure of general government by type and by function (ESA 2010, COFOG) |
-| Social protection | Receipts, schemes and benefits (ESSPROS for Austria, Sozialbudget for Germany) |
+| Social protection | Receipts, schemes and benefits (ESSPROS; Sozialbudget for Germany) |
 | Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type |
-| Map | World comparison of countries on a map or globe: GDP, social protection, government finances and more |
+| Map | World comparison of countries on a map or globe, with trade links of one or all countries: GDP, social protection, government finances and more |
 | Scenarios | Policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
@@ -29,7 +29,7 @@ Offline: open `app/index.html` in a browser. No installation, no server, no inte
 
 - Click an item for its meaning, values, calculation and sources.
 - Use the circle next to an item to expand or collapse it.
-- Compare both countries, two years, or values in billion euros, % of the total and % of GDP.
+- Pick a country, compare two years, or values in billion euros, % of the total and % of GDP.
 - Copy a short link to the current view, such as `/en/economy?country=de`, or switch to a table.
 - The interface is available in English and German, with a light and a dark theme.
 

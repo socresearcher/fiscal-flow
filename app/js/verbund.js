@@ -73,12 +73,13 @@
     if (!cache.has(key)) cache.set(key, bauen(land));
     return cache.get(key);
   }
-  const finde = (id) => FF.daten.datensaetze.find((d) => d.id === id) || (/^(AT|DE)-verbund$/.test(id) ? datensatz(id.slice(0, 2)) : undefined);
+  const finde = (id) => FF.daten.datensaetze.find((d) => d.id === id) || (/^[A-Z]{2}-verbund$/.test(id) ? datensatz(id.slice(0, 2)) : undefined);
 
   /* Gewählte Bereiche → anzuzeigende Datensätze */
   function teile(land, kombi) {
     const out = [];
-    if (kombi.includes("wirtschaft") && kombi.includes("staat")) out.push(datensatz(land));
+    // ohne Sektorkonten (Bulgarien) lassen sich die Bereiche nicht verketten, sie stehen dann nebeneinander
+    if (kombi.includes("wirtschaft") && kombi.includes("staat") && original(land, "wirtschaft").dims.sektor) out.push(datensatz(land));
     else for (const b of ["wirtschaft", "staat"]) if (kombi.includes(b)) out.push(original(land, b));
     if (kombi.includes("sozial")) out.push(original(land, "sozial"));
     return out;

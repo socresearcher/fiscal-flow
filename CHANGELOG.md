@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
+### Added
+
+- Government finances, economic output and social protection for all 27 EU member states, Norway, Iceland and
+  Switzerland from Eurostat, with cross-checks and notes on differences between datasets
+- Map: all trade links at once (all, 500 or 100 largest), with highlighting by country
+
+### Changed
+
+- One country menu replaces the switch Austria / Germany / both; the side-by-side comparison is gone
+- The newest year with complete data is preselected for each country and breakdown; years without data are disabled
+
+
 ## [1.9.2] - 2026-12-22
 
 ### Added

@@ -98,7 +98,7 @@
   /* Begriff eines Knotens; im Sozialschutz (nationale Gliederungen ohne ESVG-Code) die Statistik selbst */
   function begriffFuer(ds, t) {
     if (t && t.begriff) return begriff(t.begriff);
-    return ds.bereich === "sozial" ? begriff(ds.land === "AT" ? "ESSOSS" : "Sozialbudget") : null;
+    return ds.bereich === "sozial" ? begriff(ds.land === "DE" ? "Sozialbudget" : "ESSOSS") : null;
   }
   const begriffTitel = (b) => (b.kennung && b.kennung !== b.name ? b.kennung + " – " : "") + b.name;
   function bedeutung(ziel, ds, k, D) {

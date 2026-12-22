@@ -40,6 +40,8 @@
   const kennzahl = (id) => D().kennzahlen.find((k) => k.id === id);
   const name = (k) => (de() ? k.de : k.en);
   let namen = null;
+  const EU_ISO = { AUT: "AT", BEL: "BE", BGR: "BG", HRV: "HR", CYP: "CY", CZE: "CZ", DNK: "DK", DEU: "DE", EST: "EE", FIN: "FI", FRA: "FR", GRC: "EL", HUN: "HU", IRL: "IE",
+    ITA: "IT", LVA: "LV", LTU: "LT", LUX: "LU", MLT: "MT", NLD: "NL", POL: "PL", PRT: "PT", ROU: "RO", SVK: "SK", SVN: "SI", ESP: "ES", SWE: "SE", NOR: "NO", ISL: "IS", CHE: "CH" };
   function landName(iso) {
     if (iso === "EU27") return t("Europäische Union (27)");
     const sp = FF.sprache.aktuell();
@@ -169,7 +171,7 @@
   }
   const handelVon = (iso) => (D().handel || {})[iso] || null;
   /* Flugbahn über der Erde: Großkreis, je weiter das Ziel, desto höher; von der Kugel verdeckte Teile werden ausgelassen */
-  function bogen(a, b, globus) {
+  function bogen(a, b, globus, schritte = 56) {
     if (!globus) {
       const p = flach(a[0], a[1]), q = flach(b[0], b[1]);
       return { d: `M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2 - Math.hypot(q[0] - p[0], q[1] - p[1]) * 0.22).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`, von: p, nach: q };
@@ -178,8 +180,8 @@
     const u = vek(a), v = vek(b), w = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])));
     if (w < 1e-3) return { d: "" };
     let d = "", an = false, von = null, nach = null;
-    for (let i = 0; i <= 56; i++) {
-      const t = i / 56, p = u.map((x, k) => (x * Math.sin((1 - t) * w) + v[k] * Math.sin(t * w)) / Math.sin(w));
+    for (let i = 0; i <= schritte; i++) {
+      const t = i / schritte, p = u.map((x, k) => (x * Math.sin((1 - t) * w) + v[k] * Math.sin(t * w)) / Math.sin(w));
       const lon = Math.atan2(p[1], p[0]) / RAD, lat = Math.asin(Math.max(-1, Math.min(1, p[2]))) / RAD;
       const h2 = 1 + (0.04 + 0.12 * Math.min(1.6, w)) * Math.sin(Math.PI * t);
       const f = lat * RAD, f0 = sicht.lat * RAD, dl = (lon - sicht.lon) * RAD;
@@ -192,7 +194,7 @@
       d += (an ? "L" : "M") + (500 + 245 * x).toFixed(1) + " " + (250 - 245 * y).toFixed(1);
       an = true;
       if (i === 0) von = [500 + 245 * x, 250 - 245 * y];
-      if (i === 56) nach = [500 + 245 * x, 250 - 245 * y];
+      if (i === schritte) nach = [500 + 245 * x, 250 - 245 * y];
     }
     return { d, von, nach };
   }
@@ -263,6 +265,54 @@
     };
   }
 
+  /* ───────── Alle Ströme zugleich ─────────
+     Je Länderpaar eine Verbindung. Gemeldet wird von beiden Seiten; verwendet wird die Eurostat-Meldung (€), sonst die
+     des IMF (US-$), ohne Umrechnung. Die Bahnen einer Größenklasse liegen in einem gemeinsamen Pfad, damit auch
+     mehr als zweitausend Verbindungen flüssig bleiben. */
+  const KLASSEN = [[0.02, 2.4, 0.85], [0.08, 1.5, 0.65], [0.2, 1, 0.5], [0.45, 0.75, 0.36], [1, 0.55, 0.24]]; // Anteil, Breite, Deckkraft
+  let paareMerk = null;
+  function paare() {
+    if (paareMerk) return paareMerk;
+    const m = new Map();
+    for (const [iso, hd] of Object.entries(D().handel || {})) {
+      for (const [p, ex, im] of hd.partner) {
+        const k = iso < p ? iso + p : p + iso, alt = m.get(k);
+        if (alt && !(hd.q === "EU" && alt.hd.q !== "EU")) continue;
+        m.set(k, { a: iso, b: p, ex, im, hd, v: (ex || 0) + (im || 0) });
+      }
+    }
+    paareMerk = [...m.values()].filter((x) => x.v > 0 && mitte(x.a) && mitte(x.b)).sort((x, y) => y.v - x.v);
+    return paareMerk;
+  }
+  function alleStroeme(g, globus) {
+    const liste = paare().slice(0, zust().n || undefined);
+    const ebene = s("g", { class: "welt-alle", "aria-hidden": "true" }, g);
+    const bahnen = KLASSEN.map(([, breite, deck]) => s("path", { class: "welt-netzstrom", "stroke-width": breite, opacity: deck }, ebene));
+    const hervor = s("path", { class: "welt-netzstrom hervor", "stroke-width": 1.6 }, ebene);
+    let unter = null, einheit = 1;
+    const weg = (x) => bogen(mitte(x.a), mitte(x.b), globus, 14).d;
+    const zeigeHervor = () => {
+      const iso = unter || zust().d; // nur ein selbst gewähltes Land hervorheben
+      hervor.setAttribute("d", iso ? liste.filter((x) => x.a === iso || x.b === iso).map(weg).join("") : "");
+      ebene.classList.toggle("gedimmt", !!iso);
+    };
+    return {
+      zeige(e) {
+        einheit = e;
+        const d = KLASSEN.map(() => []);
+        let k = 0;
+        // schwächste zuerst gezeichnet (unten), starke obenauf
+        liste.forEach((x, i) => { while (i >= KLASSEN[k][0] * liste.length) k++; d[k].push(weg(x)); });
+        bahnen.forEach((p, i) => p.setAttribute("d", d[i].join("")));
+        for (let i = 0; i < bahnen.length; i++) bahnen[i].setAttribute("stroke-width", (KLASSEN[i][1] * einheit).toFixed(2));
+        for (let i = bahnen.length - 1; i >= 0; i--) ebene.insertBefore(bahnen[i], hervor);
+        hervor.setAttribute("stroke-width", (1.6 * einheit).toFixed(2));
+        zeigeHervor();
+      },
+      unter(iso) { if (iso !== unter) { unter = iso; zeigeHervor(); } },
+    };
+  }
+
   /* ───────── Eigendrehung ───────── */
   function drehe(zeit) {
     lauf = 0;
@@ -271,7 +321,7 @@
     // etwa 30 Bilder je Sekunde genügen für die langsame Drehung
     if (dt >= 0.03) {
       zuletzt = zeit;
-      if (sicht.dreht && !sicht.ueber && Date.now() > sicht.ruhtBis) { sicht.lon = (sicht.lon - TEMPO * dt) % 360; male.zeige(); }
+      if (sicht.dreht && !zust().g && !sicht.ueber && Date.now() > sicht.ruhtBis) { sicht.lon = (sicht.lon - TEMPO * dt) % 360; male.zeige(); }
     }
     lauf = requestAnimationFrame(drehe);
   }
@@ -324,10 +374,11 @@
       if (e.pointerType !== "mouse") return;
       const iso = e.target.dataset && e.target.dataset.iso;
       const land = (iso && window.FF_KARTE.find((l) => l.i === iso)) || null;
-      if (land !== unter) { unter = land; zeigeUnter(); }
+      if (land !== unter) { unter = land; zeigeUnter(); if (netzAlle) netzAlle.unter(land && land.i); }
     });
-    svg.addEventListener("pointerleave", () => { unter = null; zeigeUnter(); });
-    const handel = stroeme(g, globus);
+    svg.addEventListener("pointerleave", () => { unter = null; zeigeUnter(); if (netzAlle) netzAlle.unter(null); });
+    const netzAlle = zust().g ? alleStroeme(g, globus) : null;
+    const handel = netzAlle ? null : stroeme(g, globus);
     const zeige = () => {
       gitter.setAttribute("d", netz(globus));
       for (const [p, land] of flaechen) p.setAttribute("d", pfad(land.r, globus));
@@ -343,9 +394,10 @@
       }
       huelle.classList.toggle("ziehbar", globus || sicht.z > 1);
       // Punkte und Beschriftungen bleiben in jeder Zoomstufe gleich groß auf dem Bildschirm
-      if (handel) {
+      if (handel || netzAlle) {
         const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
-        handel.zeige(r.width && r.height ? Math.max(vb.width / r.width, vb.height / r.height) : 1 / sicht.z);
+        const einheit = r.width && r.height ? Math.max(vb.width / r.width, vb.height / r.height) : 1 / sicht.z;
+        if (handel) handel.zeige(einheit); else netzAlle.zeige(einheit);
       }
     };
     zeige();
@@ -418,7 +470,7 @@
     };
     taste("−", t("Verkleinern"), () => zoom(1 / 1.6));
     taste("+", t("Vergrößern"), () => zoom(1.6));
-    if (globus) {
+    if (globus && !zust().g) {
       const dreh = h("button", "btn", sicht.dreht && sicht.ruhtBis !== Infinity ? t("Drehung anhalten") : t("Drehen"), tasten);
       dreh.type = "button";
       dreh.id = "welt-drehen";
@@ -427,6 +479,8 @@
         sicht.ruhtBis = 0;
         dreh.textContent = sicht.dreht ? t("Drehung anhalten") : t("Drehen");
       });
+    }
+    if (globus) {
       taste("←", t("Nach Westen drehen"), () => { sicht.lon -= 30; zeige(); });
       taste("→", t("Nach Osten drehen"), () => { sicht.lon += 30; zeige(); });
     }
@@ -467,10 +521,10 @@
     const knoepfe = h("div", "welt-chips", null, aside);
     const knopf = (text, fn) => { const b = h("button", "btn", text, knoepfe); b.type = "button"; b.addEventListener("click", fn); };
     if (D().laender[iso]) knopf(zust().l.includes(iso) ? t("Aus dem Vergleich") : t("In den Vergleich"), () => umschaltenLand(iso));
-    const eigen = { AUT: "AT", DEU: "DE" }[iso];
+    const eigen = EU_ISO[iso];
     if (eigen) {
       knopf(t("Flussdiagramm öffnen"), () => { Z.land = eigen; Z.ansicht = "fluss"; aendern(); });
-      knopf(t("Klima öffnen"), () => { Z.land = eigen; Z.ansicht = "umwelt"; aendern(); });
+      if (eigen === "AT" || eigen === "DE") knopf(t("Klima öffnen"), () => { Z.land = eigen; Z.ansicht = "umwelt"; aendern(); });
     }
     for (const [gid, gname] of GRUPPEN) {
       const zeilen = D().kennzahlen.filter((x) => x.gruppe === gid).map((x) => [x, wert(x.id, iso, zust().j) || wert(x.id, iso, "neu")]).filter((x) => x[1]);
@@ -633,6 +687,12 @@
       (v) => { zust().j = v; aendern(); });
     auswahl(leiste, t("Ansicht"), { id: "p", liste: [[null, [["karte", t("Karte")], ["globus", t("Globus")]]]] }, zust().p,
       (v) => { zust().p = v; sicht.z = 1; sicht.x = sicht.y = 0; aendern(); });
+    auswahl(leiste, t("Handelsströme"), { id: "g", liste: [[null, [["land", t("gewähltes Land")], ["alle", t("alle Länder zugleich")]]]] }, zust().g ? "alle" : "land",
+      (v) => { zust().g = v === "alle"; aendern(); });
+    if (zust().g) {
+      auswahl(leiste, t("Umfang"), { id: "n", liste: [[null, [["0", t("alle Verbindungen")], ["500", t("die 500 größten")], ["100", t("die 100 größten")]]]] }, String(zust().n || 0),
+        (v) => { zust().n = +v; aendern(); });
+    }
     const alle = Object.keys(D().laender).map((i) => [i, landName(i)]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell()));
     auswahl(leiste, t("Land hinzufügen"), { id: "l", liste: [[null, [["", t("wählen …")]].concat(alle.filter((x) => !zust().l.includes(x[0])))]] }, "",
       (v) => { if (v) umschaltenLand(v); });
@@ -651,6 +711,8 @@
     const buehne = h("div", "welt-buehne" + (offen ? " mit-detail" : ""), null, ziel), haupt = h("div", "welt-haupt", null, buehne);
     karte(haupt, kl);
     legende(haupt, k, liste, kl);
+    if (zust().g) h("p", "klein", t("{n} Handelsverbindungen (Waren): je Land die größten Partner laut Datengrundlage. Stärke nach Exporten plus Importen; Werte aus Eurostat (€) und IMF (US-$) sind nicht umgerechnet, die Stärken daher nur ungefähr vergleichbar. Zeiger oder Antippen hebt die Verbindungen eines Landes hervor.",
+      { n: (zust().n ? Math.min(zust().n, paare().length) : paare().length).toLocaleString(de() ? "de-AT" : "en-GB") }), haupt);
     if (k.hinweis) h("p", "klein", k.hinweis[de() ? 0 : 1], haupt);
     if (offen) detail(buehne, offen);
     h("p", "klein", t("Grenzen: Natural Earth (gemeinfrei), vereinfacht; keine Aussage zu völkerrechtlichen Ansprüchen. Kleinstaaten fehlen auf der Karte, stehen aber in Auswahl und Rangliste."), ziel);

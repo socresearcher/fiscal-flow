@@ -569,7 +569,8 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .jahr-reihe .seg-b { flex: 1 1 auto; }
   .steuerung .zeile > .seg { flex: 1 1 100%; }
   .steuerung .zeile > .seg .seg-b { flex: 1 1 auto; }
-  #s-bereich .seg-b, #s-land .seg-b { flex: 1 1 0; padding: 0 4px; }
+  #s-bereich .seg-b { flex: 1 1 0; padding: 0 4px; }
+  .steuerung .zeile > #w-land { width: 100%; max-width: 100%; }
   #s-bereich .ic, #s-ansicht .ic { display: none; }
   #s-ansicht .seg-b { padding: 0 6px; }
   .werkzeug .trenner { display: none; }
@@ -612,13 +613,12 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .steuerung .zeile > #s-bereich { order: 0; flex: 1 1 calc(100% - var(--hoehe) - 8px); }
   .steuerung .zeile > #b-kombi { order: 0; width: var(--hoehe); padding: 0; }
   .steuerung #b-kombi .ic + span { display: none; }
-  .steuerung .zeile > #s-land { order: 1; flex: 1 1 auto; }
+  .steuerung .zeile > #w-land { order: 1; flex: 1 1 90px; width: auto; min-width: 0; }
   .steuerung #f-jahr { order: 2; flex: 0 0 auto; }
   .steuerung #s-jahr .seg-b { padding: 0 6px; }
   .steuerung #f-kette { order: 4; flex: 1 1 100%; }
   .steuerung:not(.optionen-offen) #f-kette { display: none; }
   .steuerung .feld.option { order: 5; }
-  .steuerung #s-land .seg-b { flex: 1 0 auto; min-width: 32px; padding: 0 4px; }
   .ansichten .seg { flex: 1 1 auto; }
   .ansichten .seg-b { flex: 1 0 auto; padding: 0 8px; font-size: .78rem; }
   /* Abspielen nur bei geöffneten Einstellungen (oder solange es läuft), sonst passt Land + Jahr nicht in eine Zeile */
@@ -663,10 +663,9 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .unterzeile { display: none; }
   .steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .steuerung .zeile { display: contents; }
-  .steuerung .zeile > #s-land { order: 0; flex: 0 0 auto; flex-wrap: nowrap; }
+  .steuerung .zeile > #w-land { order: 0; flex: 0 1 170px; min-width: 0; }
   .steuerung .zeile > #s-bereich { order: 1; flex: 1 1 auto; }
   .steuerung .zeile > .seg .seg-b { flex: 1 1 auto; padding: 0 6px; }
-  .steuerung .zeile > #s-land .seg-b { min-width: 36px; white-space: nowrap; }
   #s-bereich .ic, #s-ansicht .ic { display: none; }
   .steuerung #f-kette { order: 6; flex: 1 1 220px; min-width: 0; }
   .steuerung:not(.optionen-offen) #f-kette { display: none; }
@@ -1216,3 +1215,9 @@ details.um-quellen > summary, .umweltansicht details > summary { height: var(--h
   details > summary { font-size: .74rem; line-height: 1.1; max-height: var(--hoehe); overflow: hidden; }
 }
 @media (max-width: 700px), (max-height: 520px) { .sim-kopf > span:not(.sim-schluessel) { display: none; } }
+
+.fehlt-hinweis { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; text-align: center; color: var(--text2, inherit); }
+
+.welt-netzstrom { fill: none; stroke: var(--k1); stroke-linecap: round; pointer-events: none; }
+.welt-alle.gedimmt .welt-netzstrom:not(.hervor) { opacity: .07; }
+.welt-netzstrom.hervor { stroke: var(--k2); opacity: .9; }

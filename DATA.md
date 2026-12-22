@@ -14,6 +14,26 @@ subject to the terms of the offices below. The offices are not involved in this 
 
 Title, link, data status and notes for every table are shown in the app under “Sources”.
 
+## Other countries (since 2.0.0)
+
+For the other 25 EU member states, Norway, Iceland and Switzerland every value comes from Eurostat (CC BY 4.0, retrieved
+22 December 2026): `gov_10a_main`, `gov_10a_taxag`, `gov_10a_exp`, `nama_10_gdp`, `nama_10_a10`, `nasa_10_nf_tr`,
+`spr_exp_func`, `spr_exp_type`, `spr_rec_sumt`. `python daten/eu27.py --laden` fetches the extracts
+(`daten/quellen/Original/Staat/EU27/`). Austria and Germany keep their national sources.
+
+Definitions and comparability:
+
+- Government: ESA 2010, sector S.13; functions by COFOG. Economy: national accounts, NACE A*10.
+- Social protection: ESSPROS. It is **not** the same as COFOG 10, and for Austria (national ESSPROS tables) and Germany
+  (social budget) the app shows finer national breakdowns that are not directly comparable item by item.
+- Values are in euros as converted by Eurostat for countries with other currencies; exchange rate movements therefore
+  affect comparisons over time.
+- Eurostat datasets have different vintages. Differences between them are kept, listed in the check log and named in the
+  notes of the country. Ireland publishes a statistical discrepancy between the GDP approaches.
+- Gaps stay gaps: functions of government mostly end in 2024, social protection ends in 2024, Denmark has total revenue
+  only for 2023, Bulgaria has no sector accounts.
+- Bridges, scenarios, the full chain and the climate view exist only for Austria and Germany.
+
 ## Full chain (since 1.7.0)
 
 Sources: Eurostat `nama_10_a64` (value added B.1g, D.1, D.11 and D.29−D.39 by industry) and `nasa_10_nf_tr` (D.1 and
