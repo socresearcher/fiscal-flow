@@ -4,6 +4,39 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.7.0] - 2026-12-22
+
+### Added
+
+- Full chain (view "Chain"): industries (NACE, up to A*64) → value added, GDP and generation of income → income by
+  institutional sector → levies paid → government revenue → government expenditure (by function or by type), with social
+  protection for comparison. Selecting an item shows its parts, totals and links in both directions; every link states
+  its type (accounting identity, recorded payment, assigned by definition, indirect, not available)
+- Data: Eurostat `nama_10_a64` and further items of `nasa_10_nf_tr`; `daten/kette.py` and `tools/check-kette.js`
+  recompute every link that carries an amount
+- Scenario levers next to the flow diagram; the percentage levers change the affected items
+- Legend entries highlight their flows and follow the selection in the diagram; a click on the background clears both
+- Single or marked items and flows can be dragged (mouse, touch, Shift + arrow keys), up to the edge of the diagram;
+  a flow is touched and held first
+- Clicking a flow opens the same detail and simulation view as clicking its item
+
+### Changed
+
+- The diagram uses the full window width and narrows or widens with the details, also in the country comparison and
+  in full screen
+- The diagram tools, including zoom, and the official totals stay at the top while scrolling
+- Theme switch and language button follow the design of the author's other tools
+- World map: rotatable globe by default; the flat map now uses the Natural Earth projection
+- Percentage levers show the official base value in euros and the resulting amount
+
+### Fixed
+
+- The chain view stayed at "Loading data" on a first visit
+- Focus ring around the diagram after a click on its background (the SVG had become focusable)
+- Focus frame around the content area after a key press
+
 ## [1.6.0] - 2026-12-22
 
 ### Added

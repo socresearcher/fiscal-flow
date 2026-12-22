@@ -14,6 +14,30 @@ subject to the terms of the offices below. The offices are not involved in this 
 
 Title, link, data status and notes for every table are shown in the app under “Sources”.
 
+## Full chain (since 1.7.0)
+
+Sources: Eurostat `nama_10_a64` (value added B.1g, D.1, D.11 and D.29−D.39 by industry) and `nasa_10_nf_tr` (D.1 and
+B.2a3g by sector), retrieved 22 December 2026, CC BY 4.0; all government and social protection values are the same as in
+the diagrams. `python daten/kette.py` (568 checks) and `node tools/check-kette.js` recompute the structure.
+
+| Link | Type | Amount shown |
+|---|---|---|
+| Industry → value added, D.1, D.29−D.39 | identity | published |
+| Industry → B.2g + B.3g | identity | calculated: B.1g − D.1 − (D.29 − D.39) |
+| D.21 − D.31 → GDP | identity | published; not allocated to industries |
+| Operating surplus → sectors | identity (sector accounts) | published per sector |
+| D.1 → households and rest of the world | recorded payment | by residence, so not equal to domestic D.1 |
+| Industry → sector | not available | none |
+| Income of a sector → levies it pays | indirect | none |
+| Levy paid → government | recorded payment | government's receipts per levy; not per paying sector |
+| Households → D.51A+C1, D.61; corporations → D.51B+C2 | assigned by definition | none |
+| Revenue → expenditure | not available (universality of the budget) | none |
+| Government expenditure → social protection | not available (different scope) | none |
+
+Sums over industries are checked wherever all parts are published; 104 sums are not checkable (mostly Germany 2025,
+where the fine breakdown is not yet published). The stages are not one amount of money passing through and must not be
+added up.
+
 ## World comparison (since 1.6.0)
 
 | Office | Data | Licence and attribution |

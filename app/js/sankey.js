@@ -133,6 +133,81 @@
     return a === b ? null : [a, b];
   }
 
+  /* ───────── Hervorheben über die Legende ───────── */
+  const legWahl = new Set();
+  function legTags(l, graph, opt) {
+    if (l.art === "saldo") return ["saldo"];
+    if (l.qk.intern || l.zk.intern) return ["intern"];
+    if (opt.faerbung !== "kategorie") return l.art === "kontext" ? ["kontext", l.seite] : [l.seite];
+    const k = farbEnde(l, graph);
+    let tag = "neutral";
+    if (k) {
+      const top = FF.modell.vorbereiten(graph.ds).dims[k.dim].pfad(k.id)[0];
+      tag = "kat:" + k.dim + ":" + (katSlots(graph.ds.bereich, k.dim).has(top) ? top : "~");
+    }
+    return l.art === "kontext" ? ["kontext", tag] : [tag];
+  }
+  const diagramme = () => [...document.querySelectorAll("#diagramme svg.sankey")];
+  /* Kategorien der im Diagramm gewählten Position bzw. des Flusses, sonst null */
+  const ausDiagramm = () => diagramme().map((s) => s._auswahlTags && s._auswahlTags()).find(Boolean) || null;
+  /* Gleicht Legende und Diagramm ab: Eine Auswahl im Diagramm bestimmt die Legende, sonst die Legende das Diagramm */
+  function legAnwenden() {
+    const knoepfe = [...document.querySelectorAll("#legende [data-leg]")];
+    const aktiv = ausDiagramm() || new Set(knoepfe.map((b) => b.dataset.leg).filter((x) => legWahl.has(x)));
+    for (const b of knoepfe) {
+      const an = aktiv.has(b.dataset.leg);
+      b.setAttribute("aria-pressed", String(an));
+      b.classList.toggle("leg-matt", aktiv.size > 0 && !an);
+    }
+    for (const svg of diagramme()) if (svg._zeig) svg._zeig();
+  }
+  function legKlick(tag) {
+    const vonDiagramm = ausDiagramm();
+    if (!vonDiagramm) {
+      if (!legWahl.delete(tag)) legWahl.add(tag);
+      legAnwenden();
+      return;
+    }
+    // Die Legende übernimmt: Auswahl im Diagramm aufheben, ihre Kategorien ab- oder die neue anwählen
+    legWahl.clear();
+    if (!vonDiagramm.has(tag)) legWahl.add(tag);
+    else for (const x of vonDiagramm) if (x !== tag) legWahl.add(x);
+    if (FF.sankey.beiAbwahl) FF.sankey.beiAbwahl();
+    legAnwenden();
+  }
+  /* Ein Fluss steht für die Position an seinem äußeren Ende (weiter vom Mittelpunkt weg) */
+  function endKnoten(graph, l) {
+    const q = graph.knoten.find((k) => k.key === l.q), z = graph.knoten.find((k) => k.key === l.z);
+    const mitte = (graph.knoten.find((k) => k.stufe === graph.hub) || q).col;
+    const dq = Math.abs(q.col - mitte), dz = Math.abs(z.col - mitte);
+    return dq > dz ? q : dz > dq ? z : l.seite === "ein" ? q : z;
+  }
+
+  /* ───────── Frei verschobene Positionen (nur für die Sitzung) ─────────
+     Versatz je Datensatz und Position als Anteil der Zeichenfläche, damit er andere Fenstergrößen übersteht. */
+  const versatz = new Map();
+  const versatzVon = (id) => { if (!versatz.has(id)) versatz.set(id, new Map()); return versatz.get(id); };
+  const verschoben = (id) => (versatz.get(id) || new Map()).size > 0;
+  const ordne = (id) => versatz.delete(id);
+  function versetze(L, graph) {
+    const v = versatz.get(graph.ds.id);
+    if (!v || !v.size) return;
+    const d = new Map();
+    for (const k of L.knoten) {
+      const x = v.get(k.key);
+      if (!x) continue;
+      const dx = Math.max(-k.x0, Math.min(L.breite - k.x1, x[0] * L.breite));
+      const dy = Math.max(20 - k.y0, Math.min(L.hoehe * 1.6 - k.y1, x[1] * L.hoehe));
+      k.x0 += dx; k.x1 += dx; k.y0 += dy; k.y1 += dy;
+      d.set(k.key, dy);
+    }
+    for (const l of L.links) {
+      const q = d.get(l.q) || 0, z = d.get(l.z) || 0;
+      l.sy0 += q; l.sy1 += q; l.ty0 += z; l.ty1 += z;
+      l.x0 = l.qk.x1; l.x1 = l.zk.x0;
+    }
+  }
+
   /**
    * zeichne(huelle, graph, opt)
    * opt: { ji, vgl, faerbung, einheit, basis(k)→Basis für Prozent, hoehe, zoom, auswahl:Set, fokusKey,
@@ -141,13 +216,20 @@
   function zeichne(huelle, graph, opt) {
     const C = farben();
     const flaeche = huelle.querySelector(".zf") || huelle;
-    const minSp = opt.minSpalte || (window.innerWidth < 700 ? 150 : 190);
+    // So eng wie lesbar: Die Fläche staucht und dehnt sich mit dem Fenster und den Details, statt zu rollen
+    const minSp = opt.minSpalte || (window.innerWidth < 700 ? 150 : 110);
     const ncol = Math.max(1, graph.spalten.length + (graph.knoten.some((k) => k.col < 0) ? 1 : 0));
     const Wbasis = Math.max(huelle.clientWidth - 2, ncol * minSp);
     const W = Wbasis;
     const H = opt.hoehe;
-    const randRechts = Math.round(Math.min(260, Math.max(opt.minSpalte ? 120 : 140, W * 0.2)));
+    // Rechts nur so viel freihalten, wie die Beschriftung der letzten Spalte wirklich braucht
+    const messe = textmesser();
+    const spalteMax = Math.max(...graph.knoten.map((k) => k.col));
+    const bedarf = Math.max(0, ...graph.knoten.filter((k) => k.col === spalteMax)
+      .map((k) => Math.max(messe(k.name), messe(FF.fmt.wert(k.werte[opt.ji], opt.einheit, opt.basis(k))) + (opt.vgl != null && opt.vgl !== opt.ji ? 70 : 0)))) + 60;
+    const randRechts = Math.round(Math.max(110, Math.min(bedarf, 260, W * 0.24)));
     const L = FF.layout.berechne(graph, { breite: W, hoehe: H, ji: opt.ji, ky: opt.ky, massstabJahre: opt.massstabJahre, knotenBreite: 12, randRechts });
+    versetze(L, graph);
     const vorher = huelle._geom || null;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: Math.round(W * opt.zoom), height: Math.round(H * opt.zoom), class: "sankey", role: "img",
       "aria-label": FF.t("Flussdiagramm {land} {jahr}: {name}", { land: graph.ds.land, jahr: graph.jahr, name: graph.kette.name }) });
@@ -205,6 +287,7 @@
       if (l.art === "saldo") p.style.stroke = opt.saldoFarbe;
       p._l = l;
       p._grad = grad;
+      p._tags = legTags(l, graph, opt);
       linkEls.push(p);
     });
     const basis = opt.basis;
@@ -242,7 +325,7 @@
       el("rect", { x: k.x0, y: k.y0, width: L.nb, height: Math.max(k.h, 1), rx: Math.min(2, k.h / 2), fill: knotenFarbe(k, graph, C, opt), class: "balken" }, g);
       if (opt.vgl != null && opt.vgl !== opt.ji && k.werte[opt.vgl] && k.art !== "saldo") {
         const hv = Math.max(1, k.werte[opt.vgl] * L.ky);
-        el("rect", { x: k.x0 - 3, y: k.y0, width: L.nb + 6, height: hv, class: "geist" }, gV);
+        el("rect", { x: k.x0 - 3, y: k.y0, width: L.nb + 6, height: hv, class: "geist", "data-key": k.key }, gV);
       }
       g._k = k;
       knotEls.push(g);
@@ -254,17 +337,20 @@
       const mitKnopf = istKlappbar(k) && md > 0;
       const links = knopfSpalten.has(k.col) ? 28 : 7;
       const einzug = links + (symbolSpalten.has(k.col) ? SYMBOL + 5 : 0);
+      // Bis an den rechten Rand gezogen: Beschriftung auf die linke Seite spiegeln, damit die ganze Breite nutzbar bleibt
+      const gespiegelt = !!(versatz.get(graph.ds.id) || new Map()).has(k.key) && W - k.x1 < randRechts - 30 && k.x0 > W - k.x1;
+      const richtung = gespiegelt ? -1 : 1, anker = gespiegelt ? k.x0 : k.x1;
       const symbol = symbolSpalten.has(k.col) ? symbolVon(k) : null;
       if (symbol) {
         const s = el("g", { class: "lab-sym" + (md ? "" : " lab-aus"), "data-key": k.key,
-          transform: `translate(${k.x1 + links} ${(md === 2 ? ty - 6.5 : ty) - SYMBOL / 2}) scale(${SYMBOL / 24})` }, gT);
+          transform: `translate(${gespiegelt ? k.x0 - links - SYMBOL : k.x1 + links} ${(md === 2 ? ty - 6.5 : ty) - SYMBOL / 2}) scale(${SYMBOL / 24})` }, gT);
         for (const d of FF.icons.pfade(symbol)) { el("path", { d, class: "hof" }, s); }
         for (const d of FF.icons.pfade(symbol)) el("path", { d }, s);
       }
       if (mitKnopf) {
         const zu = !k.kannAuf;
         const titel = k.name + ": " + FF.t(k.art === "gruppe" ? "Gruppe auftrennen" : zu ? "zuklappen" : "Unterpositionen aufklappen");
-        const cx = k.x1 + 16, cy = md === 2 ? ty - 6.5 : ty;
+        const cx = anker + 16 * richtung, cy = md === 2 ? ty - 6.5 : ty;
         const b = el("g", { class: "auf-b" + (zu ? " zu" : ""), tabindex: "0", role: "button", "aria-label": titel, "data-key": k.key }, gA);
         el("title", {}, b).textContent = titel;
         el("rect", { x: cx - 13, y: cy - 13, width: 26, height: 26, class: "auf-treffer" }, b);
@@ -272,9 +358,9 @@
         el("path", { d: zu || k.art === "gruppe" ? `M${cx - 3.5} ${cy}h7` : `M${cx - 3.5} ${cy}h7M${cx} ${cy - 3.5}v7`, class: "auf-zeichen" }, b);
         b._k = k;
       }
-      const platz = (k.col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - einzug;
-      const tx = k.x1 + einzug;
-      const t = el("text", { x: tx, y: md === 2 ? ty - 6.5 : ty, class: "lab" + (md ? "" : " lab-aus") + (k.art === "saldo" ? " lab-saldo" : ""), "dominant-baseline": "middle", "data-key": k.key }, gT);
+      const platz = (gespiegelt ? Math.min(260, k.x0 - 8) : k.col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - einzug;
+      const tx = anker + einzug * richtung;
+      const t = el("text", { x: tx, "text-anchor": gespiegelt ? "end" : "start", y: md === 2 ? ty - 6.5 : ty, class: "lab" + (md ? "" : " lab-aus") + (k.art === "saldo" ? " lab-saldo" : ""), "dominant-baseline": "middle", "data-key": k.key }, gT);
       const zeichen = mitKnopf ? "" : k.art === "zwischen" ? "− " : k.kannAuf ? "+ " : "";
       const wertText = FF.fmt.wert(k.werte[opt.ji], opt.einheit, basis(k));
       let deltaText = "";
@@ -309,6 +395,114 @@
     }
 
     flaeche.replaceChildren(svg);
+    // Unter das Diagramm verschobene Positionen vergrößern die Zeichenfläche
+    function hoeheAnpassen() {
+      const hv = Math.max(H, Math.ceil(Math.max(...L.knoten.map((k) => k.y1)) + 10));
+      const zoom = (+svg.getAttribute("width") || W) / W;
+      svg.setAttribute("viewBox", `0 0 ${W} ${hv}`);
+      svg.setAttribute("height", Math.round(hv * zoom));
+    }
+    hoeheAnpassen();
+
+    /* Positionen verschieben: eine, oder alle gemeinsam markierten */
+    const roh = new Map(); // Verschiebung seit dem Zeichnen, je Position
+    const gruppeVon = (key) => (opt.auswahl && opt.auswahl.has(key) && opt.auswahl.size > 1 ? L.knoten.filter((k) => opt.auswahl.has(k.key)) : L.knoten.filter((k) => k.key === key));
+    function bewege(knoten, dx, dy) {
+      // Gemeinsam begrenzen, damit die Gruppe ihre Form behält
+      for (const k of knoten) {
+        dx = Math.max(-k.x0, Math.min(W - k.x1, dx));
+        dy = Math.max(20 - k.y0, Math.min(H * 1.6 - k.y1, dy));
+      }
+      const keys = new Set(knoten.map((k) => k.key));
+      // Quelle bleibt links vom Ziel, sonst würden sich die Bänder überschlagen
+      for (const l of L.links) {
+        const q = keys.has(l.q), z = keys.has(l.z);
+        const luft = Math.max(0, l.zk.x0 - l.qk.x1 - 8);
+        if (q && !z) dx = Math.min(dx, luft);
+        if (z && !q) dx = Math.max(dx, -luft);
+      }
+      for (const k of knoten) {
+        k.x0 += dx; k.x1 += dx; k.y0 += dy; k.y1 += dy;
+        const r = roh.get(k.key) || [0, 0];
+        roh.set(k.key, [r[0] + dx, r[1] + dy]);
+        versatzVon(graph.ds.id).set(k.key, [((versatzVon(graph.ds.id).get(k.key) || [0, 0])[0]) + dx / W, ((versatzVon(graph.ds.id).get(k.key) || [0, 0])[1]) + dy / H]);
+      }
+      for (const e of svg.querySelectorAll(".kn, .vergleich rect, .beschriftung > *, .auf-b")) {
+        const key = e.getAttribute("data-key");
+        if (!keys.has(key)) continue;
+        if (e._basis == null) e._basis = e.getAttribute("transform") || "";
+        const r = roh.get(key);
+        e.setAttribute("transform", `translate(${r[0]} ${r[1]}) ${e._basis}`);
+      }
+      for (const p of linkEls) {
+        const l = p._l;
+        if (!keys.has(l.q) && !keys.has(l.z)) continue;
+        if (keys.has(l.q)) { l.sy0 += dy; l.sy1 += dy; }
+        if (keys.has(l.z)) { l.ty0 += dy; l.ty1 += dy; }
+        l.x0 = l.qk.x1; l.x1 = l.zk.x0;
+        p.setAttribute("d", FF.layout.band(l));
+        if (p._grad) { p._grad.setAttribute("x1", l.x0); p._grad.setAttribute("x2", l.x1); }
+        neuGeom.l.set(l.key, { x0: l.x0, x1: l.x1, sy0: l.sy0, sy1: l.sy1, ty0: l.ty0, ty1: l.ty1 });
+      }
+      for (const k of knoten) neuGeom.k.set(k.key, { x0: k.x0, y0: k.y0, h: k.h });
+      gR.replaceChildren();
+      hoeheAnpassen();
+    }
+    let zug = null, sperre = 0;
+    const fertig = () => { if (zug) clearTimeout(zug.warten); zug = null; svg.classList.remove("verschiebt"); };
+    svg.addEventListener("pointerdown", (ev) => {
+      const g = ev.target.closest(".kn"), p = g ? null : ev.target.closest(".fl");
+      if ((!g && !p) || ev.button !== 0 || !ev.isPrimary) return;
+      fertig();
+      zug = { id: ev.pointerId, key: g ? g._k.key : endKnoten(graph, p._l).key, x: ev.clientX, y: ev.clientY, zieht: false, bereit: true };
+      // Mit dem Finger auf einem Fluss erst nach kurzem Halten: sonst ließe sich die Seite dort nicht rollen
+      if (p && ev.pointerType === "touch") {
+        zug.bereit = false;
+        zug.warten = setTimeout(() => { if (zug) { zug.bereit = true; svg.classList.add("verschiebt"); } }, 350);
+      }
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      if (!zug || ev.pointerId !== zug.id) return;
+      if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { fertig(); return; }
+      const weit = Math.hypot(ev.clientX - zug.x, ev.clientY - zug.y);
+      if (!zug.bereit) { if (weit > 8) fertig(); return; }
+      const f = W / (svg.getBoundingClientRect().width || W);
+      const dx = (ev.clientX - zug.x) * f, dy = (ev.clientY - zug.y) * f;
+      if (!zug.zieht) {
+        if (weit < 5) return;
+        zug.zieht = true;
+        zug.knoten = gruppeVon(zug.key);
+        svg.classList.add("verschiebt");
+        try { svg.setPointerCapture(zug.id); } catch (e) { /* Zeiger schon weg */ }
+        opt.tooltip.weg();
+      }
+      bewege(zug.knoten, dx, dy);
+      zug.x = ev.clientX; zug.y = ev.clientY;
+    });
+    svg.addEventListener("contextmenu", (ev) => { if (zug) ev.preventDefault(); });
+    const losgelassen = () => {
+      if (zug && zug.zieht) {
+        sperre = Date.now() + 250;
+        if (opt.beiVerschieben) opt.beiVerschieben();
+        // Neu zeichnen ordnet die Beschriftungen an der neuen Stelle; erst nach dem Klick-Ereignis
+        if (opt.nachZug) setTimeout(opt.nachZug, 0);
+      }
+      fertig();
+    };
+    svg.addEventListener("pointerup", losgelassen);
+    svg.addEventListener("pointercancel", losgelassen);
+    // Auf Touch-Geräten darf der Browser nicht rollen, solange eine Position gezogen wird
+    svg.addEventListener("touchstart", (ev) => { if (ev.touches.length > 1) fertig(); }, { passive: true });
+    svg.addEventListener("touchmove", (ev) => { if (zug && zug.bereit && ev.touches.length === 1 && ev.cancelable) ev.preventDefault(); }, { passive: false });
+    for (const art of ["click", "dblclick"]) svg.addEventListener(art, (ev) => { if (Date.now() < sperre) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+    svg.addEventListener("keydown", (ev) => {
+      const g = ev.target.closest(".kn");
+      const r = { ArrowUp: [0, -10], ArrowDown: [0, 10], ArrowLeft: [-10, 0], ArrowRight: [10, 0] }[ev.key];
+      if (!g || !ev.shiftKey || !r) return;
+      ev.preventDefault();
+      bewege(gruppeVon(g._k.key), r[0], r[1]);
+      if (opt.beiVerschieben) opt.beiVerschieben();
+    });
 
     /* Interaktion */
     // Ruhezustand: die im Detail gewählte Position bleibt hervorgehoben, bis sie geschlossen wird
@@ -360,10 +554,28 @@
       }
     };
     const leer = { direkt: new Set(), mittel: new Set(), knoten: new Set() };
+    // Kategorien der Legende: dieselbe Verfolgung wie beim Antippen jedes ihrer Flüsse
+    const ausLegende = () => {
+      const alle = { direkt: new Set(), mittel: new Set(), knoten: new Set() };
+      for (const p of linkEls) {
+        if (!p._tags.some((x) => legWahl.has(x))) continue;
+        const k = kette(p._l.key);
+        for (const art of ["direkt", "mittel", "knoten"]) for (const x of k[art]) alle[art].add(x);
+      }
+      return alle;
+    };
+    const vorhanden = (key) => L.knoten.some((k) => k.key === key) || L.links.some((l) => l.key === key);
+    const tagsVon = (key) => {
+      const direkt = kette(key).direkt, tags = new Set(), alle = new Set();
+      for (const p of linkEls) for (const x of p._tags) { alle.add(x); if (direkt.has(p._l.key)) tags.add(x); }
+      return tags.size < alle.size ? tags : new Set(); // der Mittelpunkt berührt alles: nichts ausgrauen
+    };
     const hervor = (key) => {
       key = key || ruhe;
-      svg.classList.toggle("hat-hover", !!key);
-      const k = key ? kette(key) : leer;
+      const legende = !key && legWahl.size ? ausLegende() : null;
+      const an = !!key || !!(legende && legende.direkt.size);
+      svg.classList.toggle("hat-hover", an);
+      const k = key ? kette(key) : legende || leer;
       for (const p of linkEls) { p.classList.toggle("an", k.direkt.has(p._l.key)); p.classList.toggle("an2", k.mittel.has(p._l.key)); }
       for (const g of knotEls) {
         g.classList.toggle("an", !!key && g._k.key === key);
@@ -377,8 +589,10 @@
       }
       richtungZeigen(k.direkt);
     };
-    svg._ruhe = (key) => { ruhe = key; hervor(null); };
-    if (ruhe) hervor(null);
+    if (ruhe && !vorhanden(ruhe)) ruhe = null;
+    svg._ruhe = (key) => { ruhe = key && vorhanden(key) ? key : null; legAnwenden(); };
+    svg._zeig = () => hervor(null);
+    svg._auswahlTags = () => (ruhe ? tagsVon(ruhe) : null);
     const tip = opt.tooltip;
     const tipKnoten = (k, ev) => {
       const v = k.werte[opt.ji];
@@ -423,9 +637,13 @@
       const ab = ev.target.closest(".auf-b");
       if (ab) { tip.weg(); opt.beiAuf(ab._k); return; }
       const g = ev.target.closest(".kn");
-      if (g) { opt.beiKlick(g._k, ev); return; }
+      if (g) { legWahl.clear(); opt.beiKlick(g._k, ev); return; }
       const p = ev.target.closest(".fl");
-      if (p && opt.beiLinkKlick) opt.beiLinkKlick(p._l, ev);
+      if (p) { legWahl.clear(); if (opt.beiLinkKlick) opt.beiLinkKlick(p._l, ev); return; }
+      // Klick auf den Hintergrund hebt jede Auswahl auf
+      legWahl.clear();
+      if (FF.sankey.beiAbwahl) FF.sankey.beiAbwahl();
+      legAnwenden();
     });
     svg.addEventListener("dblclick", (ev) => {
       const g = ev.target.closest(".kn");
@@ -439,8 +657,10 @@
       if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); opt.beiKlick(g._k, ev); }
       else if (ev.key === "+" || ev.key === "-" || ev.key === "ArrowRight" && ev.altKey) { ev.preventDefault(); opt.beiDoppel(g._k); }
     });
-    svg.addEventListener("focusin", (ev) => { const g = ev.target.closest(".kn, .auf-b"); if (g) hervor(g._k.key); });
-    svg.addEventListener("focusout", () => hervor(null));
+    // Am HTML-Behälter, nicht am SVG: Mit Fokus-Lauschern macht Chrome das SVG selbst fokussierbar und zeichnet beim
+    // Klick auf den Hintergrund seinen Fokusring darum, vom Behälter rundum beschnitten
+    flaeche.onfocusin = (ev) => { const g = ev.target.closest(".kn, .auf-b"); if (g) hervor(g._k.key); };
+    flaeche.onfocusout = () => hervor(null);
 
     /* Übergang von der vorherigen Geometrie */
     const neuGeom = { k: new Map(), l: new Map() };
@@ -488,6 +708,7 @@
       };
       requestAnimationFrame(schritt);
     }
+    legAnwenden();
     return { layout: L, svg };
   }
 
@@ -495,9 +716,16 @@
   function legende(ziel, graph, opt) {
     const C = farben();
     ziel.replaceChildren();
-    const eintrag = (farbe, text, form, symbol) => {
-      const s = document.createElement("span");
+    const eintrag = (farbe, text, form, symbol, tag) => {
+      // Einträge mit Flüssen sind Schalter: Klick hebt die Flüsse hervor, erneuter Klick hebt es auf
+      const s = document.createElement(tag ? "button" : "span");
       s.className = "leg";
+      if (tag) {
+        s.type = "button";
+        s.dataset.leg = tag;
+        s.title = FF.t("Flüsse dieser Kategorie hervorheben");
+        s.addEventListener("click", () => legKlick(tag));
+      }
       const m = document.createElement("i");
       m.className = "leg-m" + (form ? " leg-" + form : "");
       if (farbe !== "transparent") m.style.background = farbe;
@@ -537,23 +765,24 @@
         const im = FF.sprache.aktuell() === "en" ? name[0].toLowerCase() + name.slice(1) : name;
         kopf.textContent = kopfText ? `${kopfText}:` : `${vorsatz} ${im}:`;
         ziel.appendChild(kopf);
-        for (const [id, sl] of slots) if (vorhanden.has(id)) eintrag(C.kat[sl], D.map.get(id).name, null, FF.symbol(graph.ds, dim, id));
-        if ([...vorhanden].some((id) => !slots.has(id))) eintrag(C.intern, FF.t("übrige"));
+        for (const [id, sl] of slots) if (vorhanden.has(id)) eintrag(C.kat[sl], D.map.get(id).name, null, FF.symbol(graph.ds, dim, id), "kat:" + dim + ":" + id);
+        if ([...vorhanden].some((id) => !slots.has(id))) eintrag(C.intern, FF.t("übrige"), null, null, "kat:" + dim + ":~");
       };
       gruppe(fs.ein, FF.t("Einnahmen nach"), lg.ein);
       gruppe(fs.aus, FF.t("Ausgaben nach"), lg.aus);
       const neutral = graph.stufen.filter((_, i) => i !== fs.ein && i !== fs.aus).map((d) => graph.ds.dims[d].kurz);
-      if (neutral.length) eintrag(C.hub, FF.t("neutral: {namen}", { namen: neutral.join(", ") }));
+      if (neutral.length) eintrag(C.hub, FF.t("neutral: {namen}", { namen: neutral.join(", ") }), null, null, "neutral");
     } else {
       const lg = graph.kette.legende || {};
-      eintrag(C.ein, lg.richtungEin || FF.t("Einnahmen, Finanzierung (fließt zum Mittelpunkt)"));
-      eintrag(C.aus, lg.richtungAus || FF.t("Ausgaben, Leistungen (fließt vom Mittelpunkt weg)"));
+      eintrag(C.ein, lg.richtungEin || FF.t("Einnahmen, Finanzierung (fließt zum Mittelpunkt)"), null, null, "ein");
+      eintrag(C.aus, lg.richtungAus || FF.t("Ausgaben, Leistungen (fließt vom Mittelpunkt weg)"), null, null, "aus");
     }
-    if (hatSaldo) eintrag("transparent", FF.t("schraffiert, unten abgesetzt: Saldo, kein Zahlungsstrom – {a} / {b}", { a: graph.ds.bilanzNamen.zu.split(" (")[0], b: graph.ds.bilanzNamen.ab.split(" (")[0] }), opt.faerbung === "kategorie" ? "saldo-neutral" : "saldo");
-    if (graph.knoten.some((k) => k.intern)) eintrag(C.intern, FF.t("intern (nicht additiv)"));
-    if (graph.links.some((l) => l.art === "kontext")) eintrag(C.intern, FF.t("Kontext: nicht nach dem Fokus aufteilbar"), "blass");
+    if (hatSaldo) eintrag("transparent", FF.t("schraffiert, unten abgesetzt: Saldo, kein Zahlungsstrom – {a} / {b}", { a: graph.ds.bilanzNamen.zu.split(" (")[0], b: graph.ds.bilanzNamen.ab.split(" (")[0] }), opt.faerbung === "kategorie" ? "saldo-neutral" : "saldo", null, "saldo");
+    if (graph.knoten.some((k) => k.intern)) eintrag(C.intern, FF.t("intern (nicht additiv)"), null, null, "intern");
+    if (graph.links.some((l) => l.art === "kontext")) eintrag(C.intern, FF.t("Kontext: nicht nach dem Fokus aufteilbar"), "blass", null, "kontext");
     if (opt.vgl != null && opt.vgl !== opt.ji) eintrag("transparent", FF.t("Rahmen: Wert {jahr}", { jahr: FF.daten.jahre[opt.vgl] }), "geist");
+    legAnwenden();
   }
 
-  FF.sankey = { zeichne, legende, farben, _katSlots: katSlots };
+  FF.sankey = { zeichne, legende, farben, verschoben, ordne, endKnoten, _katSlots: katSlots };
 })(window.FF = window.FF || {});

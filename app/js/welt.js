@@ -68,10 +68,29 @@
 
   /* ───────── Projektionen ───────── */
   const RAD = Math.PI / 180;
-  function gleicheFlaeche(lon, lat) { // Equal Earth (Šavrič, Patterson, Jenny 2018)
-    const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
-    const th = Math.asin(M * Math.sin(lat * RAD)), t2 = th * th, t6 = t2 * t2 * t2;
-    return [500 + 184.7 * (lon * RAD * Math.cos(th)) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))), 250 - 184.7 * th * (A1 + A2 * t2 + t6 * (A3 + A4 * t2))];
+  // Flache Weltkarte: Natural Earth (Šavrič u. a. 2011), ein Kompromiss, der Formen wenig verzerrt
+  function flach(lon, lat) {
+    const f = lat * RAD, f2 = f * f, f4 = f2 * f2;
+    const x = lon * RAD * (0.8707 - 0.131979 * f2 + f4 * (-0.013791 + f4 * (0.003971 * f2 - 0.001529 * f4)));
+    const y = f * (1.007226 + f2 * (0.015085 + f4 * (-0.044475 + 0.028874 * f2 - 0.005916 * f4)));
+    return [500 + 172 * x, 250 - 172 * y];
+  }
+  // Gradnetz alle 30°, als Linienzüge in Grad
+  const NETZ = [];
+  for (let lon = -180; lon < 180; lon += 30) { const l = []; for (let lat = -80; lat <= 80; lat += 4) l.push(lon, lat); NETZ.push(l); }
+  for (let lat = -60; lat <= 60; lat += 30) { const l = []; for (let lon = -180; lon <= 180; lon += 4) l.push(lon, lat); NETZ.push(l); }
+  function netz(globus) {
+    let d = "";
+    for (const l of NETZ) {
+      let an = false;
+      for (let i = 0; i < l.length; i += 2) {
+        const p = globus ? kugel(l[i], l[i + 1]) : flach(l[i], l[i + 1]);
+        if (globus && !p[2]) { an = false; continue; } // Rückseite nicht zeichnen
+        d += (an ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+        an = true;
+      }
+    }
+    return d;
   }
   function kugel(lon, lat) {
     const f = lat * RAD, f0 = sicht.lat * RAD, dl = (lon - sicht.lon) * RAD;
@@ -85,7 +104,7 @@
     for (const ring of ringe) {
       let teil = "", sichtbar = !globus;
       for (let i = 0; i < ring.length; i += 2) {
-        const p = globus ? kugel(ring[i], ring[i + 1]) : gleicheFlaeche(ring[i], ring[i + 1]);
+        const p = globus ? kugel(ring[i], ring[i + 1]) : flach(ring[i], ring[i + 1]);
         if (p[2]) sichtbar = true;
         teil += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
       }
@@ -110,7 +129,19 @@
     const huelle = h("div", "welt-karte", null, box);
     const svg = s("svg", { role: "img", "aria-label": t("Weltkarte: {name}. Die Werte stehen auch in der Rangliste darunter.", { name: name(k) }) }, huelle);
     const g = s("g", null, svg);
-    if (globus) s("circle", { cx: 500, cy: 250, r: 245, class: "welt-meer" }, g);
+    if (globus) {
+      huelle.classList.add("globus");
+      // Kugelwirkung: Licht von links oben, Schatten zum Rand
+      const defs = s("defs", null, svg);
+      const lauf = (id, stopps) => {
+        const v = s("radialGradient", { id, cx: "38%", cy: "34%", r: "70%" }, defs);
+        for (const [o, k2] of stopps) s("stop", { offset: o, class: k2 }, v);
+      };
+      lauf("welt-ozean", [["0%", "welt-licht"], ["100%", "welt-tief"]]);
+      lauf("welt-schatten", [["55%", "welt-s0"], ["100%", "welt-s1"]]);
+      s("circle", { cx: 500, cy: 250, r: 245, class: "welt-meer", fill: "url(#welt-ozean)" }, g);
+    }
+    const gitter = s("path", { class: "welt-netz" }, g);
     const flaechen = window.FF_KARTE.map((land) => {
       const w = D().laender[land.i] ? wert(k.id, land.i, zust().j) : null;
       const p = s("path", { class: "welt-land w" + (w ? kl.von(w.v) : 0) + (zust().l.includes(land.i) ? " gewaehlt" : ""), "data-iso": land.i }, g);
@@ -118,9 +149,12 @@
       s("title", null, p).textContent = `${text}: ${w ? zahl(w.v, k) + " " + t(EINHEITEN[k.einheit]) + " (" + w.jahr + ")" : t("keine Daten")}`;
       return [p, land];
     });
+    if (globus) s("circle", { cx: 500, cy: 250, r: 245, class: "welt-glanz", fill: "url(#welt-schatten)" }, g);
     const zeige = () => {
+      gitter.setAttribute("d", netz(globus));
       for (const [p, land] of flaechen) p.setAttribute("d", pfad(land.r, globus));
-      const b = 1000 / sicht.z, ho = 500 / sicht.z;
+      // Der Globus füllt ein Quadrat, die flache Karte ein Rechteck 2 : 1
+      const b = (globus ? 500 : 1000) / sicht.z, ho = 500 / sicht.z;
       if (globus) svg.setAttribute("viewBox", `${500 - b / 2} ${250 - ho / 2} ${b} ${ho}`);
       else {
         sicht.x = Math.max(0, Math.min(1000 - b, sicht.x));
@@ -141,7 +175,7 @@
       zug.bewegt += Math.abs(dx) + Math.abs(dy);
       if (zug.bewegt < 5 || !huelle.classList.contains("ziehbar")) return;
       if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId);
-      const f = 1000 / sicht.z / (svg.clientWidth || 1000);
+      const f = (globus ? 500 : 1000) / sicht.z / ((globus ? Math.min(svg.clientWidth, svg.clientHeight) : svg.clientWidth) || 500);
       if (globus) { sicht.lon = (sicht.lon - dx * f * 0.3) % 360; sicht.lat = Math.max(-80, Math.min(80, sicht.lat + dy * f * 0.3)); }
       else { sicht.x -= dx * f; sicht.y -= dy * f; }
       zeige();
@@ -175,7 +209,7 @@
     }
     taste(t("Europa"), t("Auf Europa zoomen"), () => {
       sicht.z = globus ? 2.2 : 4.5; sicht.lon = 12; sicht.lat = 50;
-      const [x, y] = gleicheFlaeche(14, 52);
+      const [x, y] = flach(14, 52);
       sicht.x = x - 500 / sicht.z; sicht.y = y - 250 / sicht.z;
       zeige();
     });

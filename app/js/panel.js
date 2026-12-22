@@ -148,6 +148,13 @@
       const deutsch = FF.sprache.deutsch(ds.dims[k.dim].knoten.find((x) => x.id === k.id));
       if (deutsch) h("div", "klein original", `Deutsch: ${deutsch}`, kopf).lang = "de";
     }
+    // Über einen Fluss geöffnet: ihn nennen; Werte und Regler darunter gelten für die Position
+    const l = ctx.fluss;
+    if (l) {
+      h("p", "fluss-hinweis", FF.t("Gewählter Fluss: {von} → {nach}: {wert}", { von: l.qk.name, nach: l.zk.name, wert: FF.fmt.wert(l.werte[graph.ji], "mrd") }), ziel);
+      if (l.art === "kontext") h("p", "hinweis", FF.t("Kontext: Diese Tabelle lässt sich nicht nach dem Fokus aufteilen."), ziel);
+      if (l.art === "ebene") h("p", "hinweis", FF.t("Zusammenfassung innerhalb derselben Gliederung (kein Zahlungsstrom)."), ziel);
+    }
     if (k.hinweis) h("p", "hinweis", k.hinweis, ziel);
     if (k.art === "zwischen") h("p", "hinweis", FF.t("Zwischenebene: Die angrenzende Tabelle gliedert hier nicht feiner, oder Zwischenebenen sind eingeschaltet. Der Knoten fasst seine sichtbaren Unterpositionen zusammen."), ziel);
     if (k.art === "auto") h("p", "hinweis", FF.t("Automatisch gebündelt, weil jede Position unter der eingestellten Schwelle liegt."), ziel);
@@ -241,38 +248,6 @@
   }
 
   /* ───── Flussdetails ───── */
-  function fluss(ziel, ctx) {
-    const { ds, graph, l, einheit } = ctx;
-    const J = FF.daten.jahre;
-    ziel.replaceChildren();
-    kopfZeile(ziel, ctx, `${ds.land} · ${ds.titel} · ${FF.t("Fluss")}`, `${l.qk.name} → ${l.zk.name}`);
-    if (l.art === "ebene") h("p", "hinweis", FF.t("Zusammenfassung innerhalb derselben Gliederung (kein Zahlungsstrom)."), ziel);
-    if (l.art === "saldo") h("p", "hinweis", ds.bilanzNamen.hinweis, ziel);
-    if (l.art === "kontext") h("p", "hinweis", FF.t("Kontext: Diese Tabelle lässt sich nicht nach dem Fokus aufteilen."), ziel);
-    const t = h("table", "daten kompakt", null, ziel);
-    const th = h("tr", null, null, h("thead", null, null, t));
-    for (const s of ["Jahr", "Wert", "Anteil am Ausgangsknoten", "Δ Vorjahr"]) h("th", s === "Jahr" ? null : "zahl", FF.t(s), th).scope = "col";
-    const tb = h("tbody", null, null, t);
-    J.forEach((j, ji) => {
-      const v = l.werte[ji];
-      const tr = h("tr", ji === graph.ji ? "aktuell" : null, null, tb);
-      h("th", null, j, tr).scope = "row";
-      h("td", "zahl", FF.fmt.wert(v, einheit, einheit === "bip" ? ds.bip.werte[j] : einheit === "anteil" ? l.qk.werte[ji] : null), tr);
-      h("td", "zahl", v != null && l.qk.werte[ji] ? FF.fmt.prozent((v / l.qk.werte[ji]) * 100) : "–", tr);
-      const p = ji > 0 ? FF.fmt.aenderung(v, l.werte[ji - 1]) : null;
-      h("td", "zahl", p == null ? "–" : FF.fmt.prozent(p, true), tr);
-    });
-    if (l.quelle) {
-      const f = ds.fakten.find((x) => x.id === l.quelle);
-      if (f) {
-        h("h3", null, FF.t("Quelle"), ziel);
-        if (f.hinweis) h("p", "klein", f.hinweis, ziel);
-        const ul = h("ul", "quellen", null, ziel);
-        for (const q of f.quellen) quelleEintrag(q, ul);
-      }
-    }
-    huellen(ziel);
-  }
 
   /* ───── Startinhalt des Panels ───── */
   function start(ziel, graphen) {
@@ -375,5 +350,5 @@
     huellen(ziel);
   }
 
-  FF.panel = { tooltip, knoten, fluss, start, quellenSeite, begriff, begriffFuer, begriffTitel, begriffListe, begriffDl, quelleEintrag };
+  FF.panel = { tooltip, knoten, start, quellenSeite, begriff, begriffFuer, begriffTitel, begriffListe, begriffDl, quelleEintrag };
 })(window.FF = window.FF || {});

@@ -2,7 +2,8 @@
    - Ein Finger rollt nativ (mit Schwung), Seite bzw. Vollbildfläche inbegriffen.
    - Zwei Finger zoomen und verschieben: über Touch-Ereignisse, weil der Browser Zeiger-Ereignisse abbricht, sobald er
      selbst rollt. Während der Geste wird nur transformiert (ruckelfrei), die Größe erst am Ende neu gesetzt.
-   - Maus: Ziehen verschiebt, auch auf Bändern und Knoten; ein Klick ohne Bewegung bleibt ein Klick.
+   - Maus: Ziehen auf freier Fläche verschiebt die Ansicht (Positionen und Flüsse verschiebt sankey.js);
+     ein Klick ohne Bewegung bleibt ein Klick.
    - Strg/⌘ + Mausrad bzw. Trackpad-Pinch zoomt stufenlos um den Zeiger. */
 (function (FF) {
   "use strict";
@@ -78,7 +79,7 @@
 
     /* ───── Maus ───── */
     huelle.addEventListener("pointerdown", (ev) => {
-      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      if (ev.pointerType !== "mouse" || ev.button !== 0 || ev.target.closest(".kn, .fl")) return; // Positionen und Flüsse verschiebt das Diagramm selbst
       maus = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, zieht: false };
     });
     huelle.addEventListener("pointermove", (ev) => {

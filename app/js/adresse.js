@@ -13,7 +13,7 @@
   };
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   const LAND = { AT: "at", DE: "de", "AT-DE": "at-de" };
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale", gleicherMassstab: "samescale", synchron: "sync" };
@@ -64,15 +64,24 @@
     wenn(Z.land !== S.land, "country", LAND[Z.land]);
     wenn(!ueb && Z.ansicht !== S.ansicht, "view", ANSICHT[Z.ansicht]);
     if (Z.ansicht === "szenarien") wenn(FF.szenarien.alsText(Z.sz), "s", FF.szenarien.alsText(Z.sz));
+    if (Z.ansicht === "fluss" && Z.szp) {
+      p.push(["levers", "1"]);
+      wenn(FF.szenarien.alsText(Z.sz), "s", FF.szenarien.alsText(Z.sz));
+    }
     const kombi = Z.ansicht === "fluss" && Z.kombi;
     wenn(kombi, "combine", kombi ? kombi.join(",") : "");
     if (Z.ansicht === "welt" && Z.welt) {
       wenn(Z.welt.k !== "bip_kopf_kkp", "indicator", Z.welt.k);
       wenn(Z.welt.j !== "2024", "period", Z.welt.j);
-      wenn(Z.welt.p !== "karte", "globe", "1");
+      wenn(Z.welt.p !== "globus", "globe", "0");
       wenn(Z.welt.l.join() !== "AUT,DEU", "countries", Z.welt.l.join(",") || "-");
     }
-    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt") {
+    if (Z.ansicht === "kette" && Z.gk) {
+      wenn(Z.jahr !== S.jahr, "year", Z.jahr);
+      wenn(Z.gk.a !== "cofog", "expenditure", Z.gk.a);
+      wenn(Z.gk.k, "item", Z.gk.k);
+    }
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -118,13 +127,19 @@
     nimm("stage", (v) => { z.zeitDim = { [z.bereich]: v }; });
     for (const [name, f] of [["from", "von"], ["to", "bis"], ["year", "jahr"], ["compare", "vgl"], ["bundle", "schwelle"]]) nimm(name, (v) => { z[f] = v; });
     nimm("s", (v) => { z.sz = FF.szenarien.ausText(v); });
+    if (z.ansicht === "kette") {
+      z.gk = {};
+      nimm("expenditure", (v) => { z.gk.a = v; });
+      nimm("item", (v) => { z.gk.k = v; });
+    }
     if (z.ansicht === "welt") {
       z.welt = {};
       nimm("indicator", (v) => { z.welt.k = v; });
       nimm("period", (v) => { z.welt.j = v; });
-      nimm("globe", (v) => { if (v === "1") z.welt.p = "globus"; });
+      nimm("globe", (v) => { z.welt.p = v === "0" ? "karte" : "globus"; });
       nimm("countries", (v) => { z.welt.l = v.split(","); });
     }
+    nimm("levers", (v) => { z.szp = v === "1"; });
     nimm("unit", (v) => { z.einheit = rueck(EINHEIT, v); });
     nimm("colour", (v) => { z.faerbung = rueck(FAERBUNG, v); });
     for (const [f, name] of Object.entries(SCHALTER)) nimm(name, (v) => { z[f] = v === "1"; });

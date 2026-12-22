@@ -67,6 +67,18 @@
     return out;
   }
 
+  /* Prozentregler als Faktoren auf die Positionen des Staatsdatensatzes, für das Flussdiagramm.
+     Die übrigen Stellschrauben haben keine eigene Position und werden bewusst nicht verteilt. */
+  function faktoren(werte) {
+    const out = {};
+    for (const p of PROZENT) {
+      const v = werte && werte[p.id];
+      if (!v) continue;
+      for (const id of p.codes || [p.cofog]) out[(p.codes ? "ein:" : "cofog:") + id] = 1 + v / 100;
+    }
+    return out;
+  }
+
   /* ───────── Basiswerte ───────── */
   const datensatz = (land) => FF.daten.datensaetze.find((d) => d.land === land && d.bereich === "staat");
   const datenJahre = () => FF.daten.jahre.map(String);
@@ -243,11 +255,17 @@
     };
     const fertig = () => opt.beiAenderung(land, Object.assign({}, werte));
     const uid = (id) => "sz-" + land + "-" + id;
-    const prozentRegler = (inhalt, p) => schieber(inhalt, {
-      id: uid(p.id), name: p.name(), min: -30, max: 30, step: 1, wert: werte[p.id] || 0,
-      anzeige: (v) => (v > 0 ? "+" : "") + zahl(v, 0) + " % · " + plus((basis.pos[p.id] * v) / 100),
-      beiEingabe: (v) => setze(p.id, v, 0), beiEnde: fertig,
-    });
+    const prozentRegler = (inhalt, p) => {
+      const amtlich = basis.pos[p.id];
+      const r = schieber(inhalt, {
+        id: uid(p.id), name: p.name(), min: -30, max: 30, step: 1, wert: werte[p.id] || 0,
+        anzeige: (v) => (v === 0 ? geld(amtlich) : t("{neu} ({p} %)", { neu: geld(amtlich * (1 + v / 100)), p: (v > 0 ? "+" : "") + zahl(v, 0) })),
+        beiEingabe: (v) => setze(p.id, v, 0), beiEnde: fertig,
+      });
+      h("p", "klein sz-basis", t("Ausgangswert {jahr}: {betrag} ({quote} des BIP). Regler: {von} bis {bis}.",
+        { jahr: SZ().basisjahr, betrag: geld(amtlich), quote: prozent((amtlich / basis.bip) * 100), von: geld(amtlich * 0.7), bis: geld(amtlich * 1.3) }), r.zeile);
+      return r;
+    };
     const euroRegler = (inhalt, id, titel, max, step) => schieber(inhalt, {
       id: uid(id), name: titel, min: 0, max, step, wert: werte[id] || 0,
       anzeige: (v) => t("{betrag} je Jahr", { betrag: geld(v * 1000) }),
@@ -266,7 +284,7 @@
     };
 
     /* CO2 */
-    const co2 = merkbar(links, land + "-co2", t("CO₂-Preis Verkehr und Gebäude"), true);
+    const co2 = merkbar(links, land + "-co2", t("CO₂-Preis Verkehr und Gebäude"), !opt.kompakt);
     h("p", "klein", t("Basis {jahr}: {preis} € je Tonne auf rund {menge} Mio. Tonnen.", { jahr: SZ().basisjahr, preis: L.co2.preis, menge: zahl(L.co2.menge, 0) }) + " " + x(L.co2.hinweis), co2);
     schieber(co2, { id: uid("co2"), name: t("Preis je Tonne CO₂"), min: 0, max: 200, step: 5, wert: werte.co2 == null ? L.co2.preis : werte.co2,
       anzeige: (v) => zahl(v, 0) + " €", beiEingabe: (v) => setze("co2", v, L.co2.preis), beiEnde: fertig });
@@ -281,7 +299,8 @@
     for (const p of PROZENT) if (p.seite === "ein") prozentRegler(st, p);
 
     /* Vermögen */
-    const vm = merkbar(links, land + "-vermoegen", t("Vermögen und Erbschaften"), true);
+    const vm = merkbar(links, land + "-vermoegen", t("Vermögen und Erbschaften"), !opt.kompakt);
+    h("p", "klein", t("Zusätzliches Aufkommen gegenüber heute: 0 bedeutet geltendes Recht."), vm);
     const s = euroRegler(vm, "verm", t("Aufkommen einer Vermögensteuer"), L.vermoegen.max, 0.1);
     const chips = h("div", "sz-vorlagen", null, vm);
     for (const v of L.vermoegen.vorlagen) {
@@ -298,7 +317,7 @@
       const liste = L.massnahmen.filter((m) => m.gruppe === g);
       const extra = g === "pension" && L.alter;
       if (!liste.length && !extra) continue;
-      const inhalt = merkbar(links, land + "-" + g, titel(), g !== "steuern");
+      const inhalt = merkbar(links, land + "-" + g, titel(), !opt.kompakt && g !== "steuern");
       for (const m of liste) haken(inhalt, m);
       if (g === "pension" && L.alter) {
         const lab = h("label", "feld", null, inhalt);
@@ -391,6 +410,7 @@
   function zeichne(ziel, opt) {
     ziel.replaceChildren();
     const laender = opt.land === "AT-DE" ? ["AT", "DE"] : [opt.land];
+    if (opt.kompakt) { seitenleiste(ziel, laender, opt); return; }
     const kopf = h("div", "sz-kopf", null, ziel);
     h("p", null, t("Stellschrauben drehen und sehen, was sie im Staatshaushalt {jahr} ausgemacht hätten. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Das ist eine Überschlagsrechnung, keine Prognose.", { jahr: SZ().basisjahr }), kopf);
     const zurueck = h("button", "btn", t("Stellschrauben zurücksetzen"), kopf);
@@ -407,5 +427,24 @@
     nichtstun(ziel, laender);
   }
 
-  FF.szenarien = { zeichne, pruefe, rechne, basisVon, alsText, ausText };
+  function seitenleiste(ziel, laender, opt) {
+    const kopf = h("div", "sz-kopf", null, ziel);
+    h("h2", null, t("Szenarien"), kopf);
+    const zurueck = h("button", "btn", t("Zurücksetzen"), kopf);
+    zurueck.type = "button";
+    zurueck.disabled = !laender.some((l) => opt.werte[l]);
+    zurueck.addEventListener("click", opt.beiZuruecksetzen);
+    const zu = h("button", "btn", t("Schließen"), kopf);
+    zu.type = "button";
+    zu.addEventListener("click", opt.beiSchliessen);
+    h("p", "klein", t("Die Prozentregler verändern die Positionen im Diagramm. Vermögensteuer, CO₂, Investitionen, Einzelmaßnahmen und Pensionsalter haben keine eigene Position: Sie wirken nur im Ergebnis hier. Gerechnet wird statisch auf dem Stand {jahr}.", { jahr: SZ().basisjahr }), ziel);
+    if (opt.nachArten) h("p", "klein welt-warnung", t("Das Diagramm zeigt Ausgabenarten: Die Ausgabenregler wirken darin nur in der Gliederung nach Aufgabenbereichen."), ziel);
+    for (const l of laender) {
+      landBlock(ziel, l, Object.assign({}, opt, {
+        beiAenderung: (land, werte) => { opt.beiAenderung(land, werte); zurueck.disabled = !laender.some((n) => opt.werte[n]); },
+      }));
+    }
+  }
+
+  FF.szenarien = { zeichne, pruefe, rechne, basisVon, alsText, ausText, faktoren };
 })(window.FF = window.FF || {});

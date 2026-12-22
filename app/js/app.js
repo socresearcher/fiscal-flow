@@ -22,7 +22,8 @@
   const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
     ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"],
     ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"],
-    ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
+    ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"],
+    ["kette", "Gesamtkette: vom Wirtschaftsbereich bis zur Staatsausgabe", "Kette", "flows"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
   const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
   const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
 
@@ -31,7 +32,7 @@
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
-    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null,
+    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, szp: false,
   });
   let Z = STANDARD();
 
@@ -54,7 +55,8 @@
   /* Gespeicherten Zustand mit Standardwerten zusammenführen und gegen die Daten prüfen */
   function pruefeZustand(roh) {
     const s = STANDARD();
-    if (!roh || typeof roh !== "object") return s;
+    // Auch ohne gespeicherten Zustand (Erstbesuch) durchlaufen: Sonst fehlen die Vorgaben für Karte und Kette
+    if (!roh || typeof roh !== "object") roh = {};
     const z = Object.assign(s, roh);
     delete z.genau;
     z.kette = Object.assign(STANDARD().kette, roh.kette || {});
@@ -72,12 +74,16 @@
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
     for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
-    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "karte", l: ["AUT", "DEU"] }, z.welt);
+    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "globus", l: ["AUT", "DEU"] }, z.welt);
     if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
     if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "2024";
-    if (!["karte", "globus"].includes(w.p)) w.p = "karte";
+    if (!["karte", "globus"].includes(w.p)) w.p = "globus";
     w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : [];
     z.welt = w;
+    const gk = Object.assign({ k: null, a: "cofog" }, z.gk);
+    if (!["cofog", "esvg"].includes(gk.a)) gk.a = "cofog";
+    if (typeof gk.k !== "string" || !/^[a-z]+:[A-Za-z0-9_:-]+$/.test(gk.k)) gk.k = null;
+    z.gk = gk;
     if (typeof z.zeitDim !== "object" || !z.zeitDim) z.zeitDim = {};
     if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
     for (const id of Object.keys(z.sicht)) {
@@ -88,6 +94,7 @@
     z.kombi = z.land === "AT-DE" ? null : FF.verbund.pruefe(z.kombi);
     if (z.kombi) z.bereich = z.kombi.includes("staat") ? "staat" : z.kombi[0];
     z.sz = FF.szenarien.pruefe(z.sz);
+    z.szp = z.szp === true;
     return z;
   }
   function standardSicht(ds) {
@@ -158,7 +165,16 @@
   function modellZustand(ds, amtlich) {
     const s = sicht(ds);
     return { offen: s.offen, versteckt: s.versteckt, gruppen: s.gruppen, aus: s.aus, fokus: s.fokus, zwischen: Z.zwischen, intern: Z.intern, schwelle: Z.schwelle,
-      sim: amtlich ? null : FF.sim.fuer(simVon(ds)) };
+      sim: amtlich ? null : simMit(ds) };
+  }
+  /* Szenarien neben dem Diagramm: ihre Prozentregler wirken zusätzlich zu den eigenen Änderungen je Position */
+  const szenarioFaktoren = (ds) => (Z.szp && Z.ansicht === "fluss" && /-staat$/.test(simVon(ds)) ? FF.szenarien.faktoren(Z.sz[ds.land]) : {});
+  function simMit(ds) {
+    const eigene = FF.sim.fuer(simVon(ds)), dazu = Object.entries(szenarioFaktoren(ds));
+    if (!dazu.length) return eigene;
+    const alle = Object.assign({}, eigene);
+    for (const [k, f] of dazu) alle[k] = (alle[k] || 1) * f;
+    return alle;
   }
 
   /* ───────── Steuerleiste ───────── */
@@ -265,8 +281,15 @@
       $("s-bereich").title = t("Der Weltvergleich hat eigene Auswahlfelder");
     }
     for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (welt) b.disabled = true;
+    // Die Gesamtkette umfasst alle Bereiche eines Landes
+    const gesamt = Z.ansicht === "kette";
+    if (gesamt) {
+      for (const b of $("s-bereich").children) b.disabled = true;
+      $("s-bereich").title = t("Die Kette umfasst alle Bereiche");
+      for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (b.dataset.v === "AT-DE") b.disabled = true;
+    }
     $("f-kette").hidden = ueb;
-    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt;
+    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -340,7 +363,7 @@
     const b = $("b-thema");
     const dunkel = istDunkel();
     const text = t(dunkel ? "Helles Design einschalten" : "Dunkles Design einschalten");
-    b.replaceChildren(FF.icon(dunkel ? "sun" : "moon"));
+    b.setAttribute("aria-checked", String(dunkel));
     b.title = text;
     b.setAttribute("aria-label", text);
     document.querySelector('meta[name="color-scheme"]').content = dunkel ? "dark" : "light";
@@ -667,6 +690,20 @@
     return Math.round(Math.min(3200, Math.max(klein ? 400 : 540, bedarf)));
   }
 
+  function waehlePosition(g, k, l, ev) {
+    if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { auswahlUmschalten(g.ds, k); return; }
+    detail = { dsId: g.ds.id, typ: "knoten", key: k.key, fluss: l ? l.key : null };
+    zeigeDetail(true);
+    if (Z.szp) melde(t("Ausgewählt: {name}. Die Details sind durch die Szenarien verdeckt.", { name: k.name }), false, { text: t("Details zeigen"), ic: "seitenleiste", fn: () => { setzeSzenarien(false); umschaltenDetails(true); } });
+    else if (!Z.details) melde(t("Ausgewählt: {name}. Der Detailbereich ist ausgeblendet.", { name: k.name }), false, { text: t("Einblenden"), ic: "seitenleiste", fn: () => umschaltenDetails(true) });
+  }
+  /* Abwahl über Legende oder Hintergrund */
+  FF.sankey.beiAbwahl = () => {
+    if (!detail) return;
+    detail = null;
+    zeigeDetail();
+    hervorheben(null);
+  };
   function zeichneAlle(animiert) {
     const ziel = $("diagramme");
     const gs = graphen;
@@ -721,24 +758,18 @@
       FF.sankey.zeichne(huelle, g, {
         ji, vgl, faerbung: Z.faerbung, einheit: Z.einheit, hoehe: H || hoeheFuer([g]), zoom: Z.zoom, ky: kyListe[i], massstabJahre,
         // Verbunden stehen mehr Spalten nebeneinander: nicht stauchen, sondern waagrecht rollen
-        minSpalte: g.ds.simId ? 200 : laender && window.innerWidth >= 1100 ? 140 : null,
+        minSpalte: g.ds.simId ? (window.innerWidth < 700 ? 200 : 140) : laender && window.innerWidth >= 1100 ? 110 : null,
         animiert, auswahl: auswahlKeys, tooltip,
-        geaendert: new Set(FF.sim.aenderungen(simVon(g.ds)).map((x) => x.dim + ":" + x.id)),
-        aktiv: detail && detail.dsId === g.ds.id ? detail.key : null,
+        geaendert: new Set(FF.sim.aenderungen(simVon(g.ds)).map((x) => x.dim + ":" + x.id).concat(Object.keys(szenarioFaktoren(g.ds)))),
+        beiVerschieben: () => { $("b-zuruecksetzen").disabled = false; },
+        nachZug: () => zeichneAlle(false),
+        aktiv: detail && detail.dsId === g.ds.id ? detail.fluss || detail.key : null,
         beiAuf: (k) => umschalten(g.ds, k),
         basis: (k) => (Z.einheit === "bip" ? g.ds.bip.werte[Z.jahr] : Z.einheit === "anteil" ? spaltenSumme(g, k) : null),
-        beiKlick: (k, ev) => {
-          if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) { auswahlUmschalten(g.ds, k); return; }
-          detail = { dsId: g.ds.id, typ: "knoten", key: k.key };
-          zeigeDetail(true);
-          if (!Z.details) melde(t("Ausgewählt: {name}. Der Detailbereich ist ausgeblendet.", { name: k.name }), false, { text: t("Einblenden"), ic: "seitenleiste", fn: () => umschaltenDetails(true) });
-        },
+        beiKlick: (k, ev) => waehlePosition(g, k, null, ev),
         beiDoppel: (k) => umschalten(g.ds, k),
-        beiLinkKlick: (l) => {
-          detail = { dsId: g.ds.id, typ: "fluss", key: l.key };
-          zeigeDetail(true);
-          if (!Z.details) melde(t("Fluss ausgewählt. Der Detailbereich ist ausgeblendet."), false, { text: t("Einblenden"), ic: "seitenleiste", fn: () => umschaltenDetails(true) });
-        },
+        // Ein Fluss öffnet dieselbe Detail- und Bearbeitungsansicht wie die Position, zu der er gehört
+        beiLinkKlick: (l, ev) => waehlePosition(g, FF.sankey.endKnoten(g, l), l, ev),
       });
     });
     while (ziel.children.length > gs.length) ziel.lastChild.remove();
@@ -911,7 +942,7 @@
   function hervorheben(d) {
     for (const karte of document.querySelectorAll("#diagramme .diagramm-karte")) {
       const svg = karte.querySelector("svg.sankey");
-      if (svg && svg._ruhe) svg._ruhe(d && d.dsId === karte.dataset.ds ? d.key : null);
+      if (svg && svg._ruhe) svg._ruhe(d && d.dsId === karte.dataset.ds ? d.fluss || d.key : null);
     }
   }
   function zeigeDetail(fokusPanel) {
@@ -920,13 +951,14 @@
     const g = graphen.find((x) => x && !x.fehler && x.ds.id === detail.dsId);
     if (!g) { detail = null; panelLeer(panel); return; }
     const schliessen = schliesseDetail;
-    if (detail.typ === "knoten") {
+    {
       const k = g.knoten.find((x) => x.key === detail.key);
       if (!k) { detail = null; panelLeer(panel); return; }
       const ds = g.ds;
       FF.panel.knoten(panel, {
         ds, graph: g, k, einheit: Z.einheit, intern: Z.intern, istGruppe: k.art === "gruppe", schliessen,
         sim: simRegler(g, k),
+        fluss: detail.fluss ? g.links.find((x) => x.key === detail.fluss) : null,
         inAuswahl: auswahl.has(ds.id + "|" + k.key),
         versteckbar: k.art !== "saldo" && k.art !== "auto" && g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo").length > 1,
         aktionen: {
@@ -938,10 +970,6 @@
           ueberleitung: oeffneUeberleitung,
         },
       });
-    } else {
-      const l = g.links.find((x) => x.key === detail.key);
-      if (!l || !l.qk) { detail = null; panelLeer(panel); return; }
-      FF.panel.fluss(panel, { ds: g.ds, graph: g, l, einheit: Z.einheit, schliessen });
     }
     panel.classList.remove("leer");
     document.body.classList.toggle("blatt-offen", istBlatt() && Z.details);
@@ -1014,14 +1042,16 @@
   function simLeiste() {
     const ziel = $("sim-leiste");
     ziel.replaceChildren();
-    const dsListe = aktiveDs().filter((ds) => FF.sim.aenderungen(simVon(ds)).length);
-    const sichtbar = FF.sim.anzahl() > 0 && (Z.ansicht === "fluss" || Z.ansicht === "zeit");
+    const szenario = (ds) => Object.keys(szenarioFaktoren(ds)).length > 0;
+    const dsListe = aktiveDs().filter((ds) => FF.sim.aenderungen(simVon(ds)).length || szenario(ds));
+    const sichtbar = (FF.sim.anzahl() > 0 && (Z.ansicht === "fluss" || Z.ansicht === "zeit")) || aktiveDs().some(szenario);
     ziel.hidden = !sichtbar;
     if (!sichtbar) return;
     const kopf = h("div", "sim-kopf", null, ziel);
     h("strong", null, t("Simulation aktiv"), kopf);
     h("span", null, t(Z.ansicht === "zeit" ? "Der Zeitverlauf zeigt weiterhin die amtlichen Werte." : "Das Diagramm zeigt geänderte Werte. Die amtlichen Daten bleiben unverändert."), kopf);
     const alle = h("button", "btn", null, kopf);
+    alle.hidden = !FF.sim.anzahl();
     alle.type = "button";
     alle.id = "sim-alle";
     alle.appendChild(FF.icon("undo"));
@@ -1140,6 +1170,48 @@
 
   /* ───────── Überleitungen ───────── */
   const uebEinheit = () => (Z.einheit === "anteil" ? "mrd" : Z.einheit);
+  /* Szenarien als Seitenleiste neben dem Flussdiagramm */
+  let szStand = "";
+  const szSchluessel = () => JSON.stringify([Z.land, Z.sprache, FF.sprache.aktuell(), Z.sz, Z.kette.staat]);
+  function szSeitenleiste() {
+    const offen = Z.szp && Z.ansicht === "fluss";
+    const box = $("szpanel");
+    document.body.classList.toggle("mit-sz", offen);
+    box.hidden = !offen;
+    $("b-szenarien").setAttribute("aria-pressed", String(Z.szp));
+    if (!offen) { szStand = ""; box.replaceChildren(); return; }
+    if (szStand === szSchluessel()) return; // beim Regeln nicht neu aufbauen: Fokus bleibt
+    szStand = szSchluessel();
+    const rollen = box.scrollTop;
+    FF.szenarien.zeichne(box, {
+      kompakt: true, land: Z.land, werte: Z.sz, nachArten: Z.kette.staat === "esvg",
+      beiAenderung: (land, werte) => {
+        if (Object.keys(werte).length) Z.sz[land] = werte; else delete Z.sz[land];
+        szStand = szSchluessel();
+        speichere();
+        merke();
+        baueGraphen();
+        hinweiseAnzeigen();
+        simLeiste();
+        zeichneAlle(true);
+      },
+      beiZuruecksetzen: () => {
+        for (const l of Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land]) delete Z.sz[l];
+        alles();
+      },
+      beiSchliessen: () => { setzeSzenarien(false); $("b-szenarien").focus(); },
+    });
+    box.scrollTop = rollen;
+  }
+  function setzeSzenarien(an) {
+    Z.szp = an;
+    const basis = window.FISKAL_SZ.basisjahr;
+    if (an && Z.jahr !== basis) {
+      Z.jahr = basis;
+      melde(t("Jahr auf {jahr} gestellt: Darauf beruhen die Ausgangswerte der Szenarien.", { jahr: basis }));
+    }
+    alles();
+  }
   function szenarien() {
     FF.szenarien.zeichne($("ansicht-szenarien"), {
       land: Z.land,
@@ -1196,11 +1268,10 @@
     if (!FF.sprache.setze(Z.sprache)) return;
     const b = $("b-sprache");
     const en = Z.sprache === "en";
-    b.querySelector(".lang-t").textContent = en ? "Deutsch" : "English";
-    b.querySelector(".kurz-t").textContent = en ? "DE" : "EN";
+    // Wie im Dashboard: Die Pille zeigt die geltende Sprache
+    b.querySelector(".kurz-t").textContent = en ? "EN" : "DE";
     b.title = en ? "Auf Deutsch anzeigen" : "Show in English";
     b.setAttribute("aria-label", b.title);
-    b.lang = en ? "de" : "en";
   }
 
   /* ───────── Hilfe: Anleitung, Begriffe, Über ───────── */
@@ -1231,14 +1302,20 @@
     $("ansicht-szenarien").hidden = Z.ansicht !== "szenarien";
     $("ansicht-quellen").hidden = Z.ansicht !== "quellen";
     $("ansicht-welt").hidden = Z.ansicht !== "welt";
+    $("ansicht-kette").hidden = Z.ansicht !== "kette";
     FF.vergleich.kennzahlen($("kennzahlen"), aktiveDs().map((ds) => (ds.simId ? dsVon(ds.land, "staat") : ds)), Z.jahr, Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit);
-    $("kennzahlen").hidden = Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
+    $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
+    // In der Flussansicht stehen die Summen in der feststehenden Werkzeugleiste, sonst über dem Inhalt
+    const kz = $("kennzahlen"), leiste = document.querySelector("#ansicht-fluss .werkzeug");
+    if (Z.ansicht === "fluss") { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
+    else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
+    szSeitenleiste();
     baueGraphen();
     hinweiseAnzeigen();
     simLeiste();
     // „Zurücksetzen“ nur anbieten, wenn die Ansicht vom Standard abweicht
     $("zoomleiste").hidden = Z.tabelle;
-    $("b-zuruecksetzen").disabled = aktiveDs().every((ds) => JSON.stringify(normalSicht(ds, sicht(ds))) === JSON.stringify(normalSicht(ds, standardSicht(ds))));
+    $("b-zuruecksetzen").disabled = !aktiveDs().some((ds) => FF.sankey.verschoben(ds.id)) && aktiveDs().every((ds) => JSON.stringify(normalSicht(ds, sicht(ds))) === JSON.stringify(normalSicht(ds, standardSicht(ds))));
     if (Z.ansicht === "fluss") {
       ebenenPanel();
       sprungleiste();
@@ -1252,6 +1329,8 @@
       ueberleitungen();
     } else if (Z.ansicht === "szenarien") {
       szenarien();
+    } else if (Z.ansicht === "kette") {
+      FF.kette.zeichne($("ansicht-kette"), Z, () => alles(false));
     } else if (Z.ansicht === "welt") {
       FF.welt.zeichne($("ansicht-welt"), Z, () => alles(false));
     } else {
@@ -1447,6 +1526,13 @@
       $("b-ebenen").classList.toggle("an", !e.hidden);
     });
     for (const id of ["b-kombi", "b-kombi-vb"]) $(id).addEventListener("click", umschaltenKombi);
+    // zuerst die frei verschobenen Positionen zurücklegen, dann zeichnet der Standardweg neu
+    $("b-zuruecksetzen").addEventListener("click", () => {
+      const liste = aktiveDs().filter((ds) => FF.sankey.verschoben(ds.id));
+      for (const ds of liste) FF.sankey.ordne(ds.id);
+      if (liste.length) setTimeout(() => alles(), 0);
+    }, true);
+    $("b-szenarien").addEventListener("click", () => setzeSzenarien(!Z.szp));
     $("b-zuruecksetzen").addEventListener("click", () => {
       for (const ds of aktiveDs()) Z.sicht[ds.id] = standardSicht(ds);
       auswahl.clear();
@@ -1562,9 +1648,11 @@
     const setze = () => {
       // Bruchteile behalten: gerundete Höhen ließen einen Spalt, durch den der Inhalt beim Rollen schien
       const kh = kopf.getBoundingClientRect().height;
+      // Rollt die Kopfzeile mit (Smartphone quer), beginnt der freie Bereich ganz oben
+      const kopfFest = getComputedStyle(kopf).position === "sticky";
       document.documentElement.style.setProperty("--kopf-h", kh.toFixed(2) + "px");
       const navFest = getComputedStyle(nav).position === "sticky";
-      document.documentElement.style.setProperty("--oben", (kh + (navFest ? nav.getBoundingClientRect().height - 1 : 0)).toFixed(2) + "px");
+      document.documentElement.style.setProperty("--oben", ((kopfFest ? kh : 0) + (navFest ? nav.getBoundingClientRect().height - 1 : 0)).toFixed(2) + "px");
     };
     setze();
     if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(nav); }
