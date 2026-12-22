@@ -5,10 +5,12 @@ Aufruf:  python daten/welt.py            Quelldateien: <Quellordner>/Original/We
 Nichts wird geschätzt, fortgeschrieben oder in eine andere Währung umgerechnet. Fehlt ein Wert, fehlt er.
 Neue Kennzahl: eine Zeile in KENNZAHLEN (und der Abruf in ABRUFE); neue Länder kommen mit den Quellen.
 """
+import csv
 import itertools
 import json
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -128,6 +130,46 @@ def eurostat(ordner, name, auswahl):
     return aus
 
 
+# Warenhandel je Partner vom IMF (Datensatz IMTS): Rohdatei nur lokal, weil der IMF sie mit „All Rights Reserved“
+# kennzeichnet; veröffentlicht wird nur der Auszug (Summen und größte Partner je Land, mit Quellenangabe)
+IMF_URL = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IMTS,1.0.0/.XG_FOB_USD+MG_CIF_USD..A?startPeriod=2024&endPeriod=2025"
+IMF_STAND = "2026-12-22"
+IMF_CODES = {"KOS": "XKX"}
+IMF_PARTNER = 10
+
+
+def imf_auszug(roh, ziel, bekannt):
+    """Aus der IMF-Rohdatei je Meldeland und jüngstem Jahr: Weltsumme und die größten Partner, in Mio. US-$."""
+    werte = {}
+    for _, e in ET.iterparse(roh):
+        if e.tag.split("}")[-1] != "Series":
+            continue
+        land, partner = (IMF_CODES.get(e.get(k), e.get(k)) for k in ("COUNTRY", "COUNTERPART_COUNTRY"))
+        richtung = 0 if e.get("INDICATOR") == "XG_FOB_USD" else 1
+        if land in bekannt and (partner in bekannt or partner == "G001") and partner != land:
+            for o in e:
+                if o.get("OBS_VALUE") not in (None, "", "NaN"):
+                    zelle = werte.setdefault((land, o.get("TIME_PERIOD")), {}).setdefault(partner, [None, None, 0])
+                    zelle[richtung] = float(o.get("OBS_VALUE")) / 1e6
+                    if o.get("STATUS") == "e":
+                        zelle[2] = 1
+        e.clear()
+    aus = {}
+    rund = lambda v: None if v is None else round(v, 1)
+    for land, jahr in sorted(werte, key=lambda k: (k[0], k[1]), reverse=True):
+        if land in aus:
+            continue
+        w = werte[land, jahr]
+        welt = w.pop("G001", [None, None, 0])
+        partner = [[z, rund(x[0]), rund(x[1])] + ([1] if x[2] else []) for z, x in w.items() if (x[0] or 0) + (x[1] or 0) > 0]
+        if not partner:
+            continue
+        partner.sort(key=lambda x: (-((x[1] or 0) + (x[2] or 0)), x[0]))
+        aus[land] = dict(jahr=jahr, gesamt=[rund(welt[0]), rund(welt[1])], geschaetzt=welt[2], anzahl=len(partner), partner=partner[:IMF_PARTNER])
+    ziel.write_text(json.dumps(dict(quelle=IMF_URL, stand=IMF_STAND, laender=dict(sorted(aus.items()))), ensure_ascii=False, separators=(",", ":")) + "\n",
+                    encoding="utf-8", newline="\n")
+
+
 def geometrie(ordner):
     """Ländergrenzen auf 0,1 Grad gerundet; Kennung ISO 3166-1 alpha-3, ohne Antarktis."""
     aus = []
@@ -176,6 +218,11 @@ def main():
             laender[c["id"]] = dict(a2=c["iso2Code"], en=c["name"])
             nach2[c["iso2Code"]] = c["id"]
     laender["EU27"] = dict(a2="EU", en="European Union (27)")
+    laender["TWN"] = dict(a2="TW", en="Taiwan")
+    nach2["TW"] = "TWN"
+    # Hauptstadtkoordinaten: Verbindungen und Punkte für Staaten, die in der Kartengeometrie zu klein sind
+    orte = {c["id"]: [round(float(c["longitude"]), 1), round(float(c["latitude"]), 1)]
+            for c in lies(ordner, "wb_country.json")[1] if c["region"]["id"] != "NA" and c.get("longitude")}
     nach2["EU27_2020"] = "EU27"
 
     wb = {}
@@ -249,6 +296,7 @@ def main():
             c = dict(zip(hd["id"], kombi))
             roh[c["geo"], c["time"], c["partner"], c["stk_flow"]] = v
     zoll = eurostat(ordner, "es_zoelle", {})
+    nach2_rueck = {iso: {"GR": "EL", "GB": "UK"}.get(a2, a2) for a2, iso in nach2.items()}
     SONDER = {"CN_X_HK": "CN", "EL": "GR", "UK": "GB"}
     handel = {}
     for geo in codes["geo"]:
@@ -266,11 +314,50 @@ def main():
             if len(partner) >= 10:
                 partner.sort(key=lambda x: -(x[1] + x[2]))
                 z = zoll.get((geo, j))
-                handel[iso] = dict(jahr=j, gesamt=[None if welt_e is None else round(welt_e), None if welt_i is None else round(welt_i)], partner=partner, zoelle=z[0] if z else None)
+                handel[iso] = dict(q="EU", jahr=j, gesamt=[None if welt_e is None else round(welt_e), None if welt_i is None else round(welt_i)], partner=partner, zoelle=z[0] if z else None)
                 for ziel, e, i in partner:
                     pruefe(f"{iso} {j} {ziel} Handel nicht negativ", min(e, i, 0), 0, 0.5)
                 break
     assert "AUT" in handel and "DEU" in handel, sorted(handel)
+
+    # IMF: alle übrigen Länder – und jene, bei denen Eurostat wichtige Partner nicht ausweist
+    imf_roh = quellen / "Original" / "IMF" / "imf_imts.xml"
+    auszug = ordner / "imf_handel_auszug.json"
+    bekannt = set(laender) - {"EU27"}
+    if imf_roh.exists():
+        imf_auszug(imf_roh, auszug, bekannt)
+    imf = lies(ordner, "imf_handel_auszug.json")["laender"]
+    ersetzt = {}
+    for iso, x in imf.items():
+        alt = handel.get(iso)
+        if alt:
+            vorhanden = {z[0] for z in alt["partner"]}
+            fehlt = [z[0] for z in x["partner"][:10] if z[0] not in vorhanden]
+            if len(fehlt) <= 1:
+                continue
+            ersetzt[iso] = fehlt
+        handel[iso] = dict(q="IMF", jahr=x["jahr"], gesamt=x["gesamt"], partner=x["partner"],
+                           zoelle=alt["zoelle"] if alt else (zoll.get((nach2_rueck.get(iso, ""), x["jahr"])) or [None])[0])
+        for k, gesamt in enumerate(x["gesamt"]):
+            if gesamt is not None:
+                groesster = max((z[k + 1] or 0 for z in x["partner"]), default=0)
+                pruefe(f"{iso} IMF größter Partner höchstens Weltsumme", max(groesster - gesamt * 1.005 - 1, 0), 0, 0.5)
+    if fehler:
+        raise SystemExit("Handel IMF: " + "; ".join(fehler[:10]))
+    print("Eurostat unvollständig, durch IMF ersetzt:", ", ".join(f"{i} (fehlt {' '.join(f)})" for i, f in sorted(ersetzt.items())))
+
+    # Abdeckung je Land nachvollziehbar festhalten
+    with open(HIER / "handel_abdeckung.csv", "w", encoding="utf-8", newline="") as f:
+        aus = csv.writer(f, lineterminator="\n")
+        aus.writerow(["iso3", "land", "quelle", "umfang", "jahr", "export_gesamt_mio", "import_gesamt_mio", "waehrung", "partner", "anmerkung"])
+        for iso in sorted(bekannt):
+            h = handel.get(iso)
+            if h:
+                aus.writerow([iso, laender[iso]["en"], "Eurostat bop_c6_a" if h["q"] == "EU" else "IMF IMTS",
+                              "Waren und Dienste" if h["q"] == "EU" else "Waren", h["jahr"], *h["gesamt"], "EUR" if h["q"] == "EU" else "USD", len(h["partner"]),
+                              "Eurostat lückenhaft" if iso in ersetzt else ""])
+            else:
+                aus.writerow([iso, laender[iso]["en"], "", "", "", "", "", "", 0, "keine Partnerdaten in Eurostat oder IMF IMTS"])
 
     if fehler:
         raise SystemExit("Handel: " + "; ".join(fehler[:10]))
@@ -280,12 +367,14 @@ def main():
     daten = dict(
         stand=STAND, jahre=JAHRE,
         quellen=dict(
+            IMF=dict(name="International Monetary Fund, International Trade in Goods (by partner country)", url="https://data.imf.org/en/datasets/IMF.STA:IMTS", stand=IMF_STAND),
             WB=dict(name="World Bank, World Development Indicators (CC BY 4.0)", url="https://data.worldbank.org/indicator/"),
             EU=dict(name="Eurostat", url="https://ec.europa.eu/eurostat/databrowser/")),
         kennzahlen=[dict(id=x["id"], gruppe=x["gruppe"], de=x["de"], en=x["en"], einheit=x["einheit"], stellen=x["stellen"], quelle=x["quelle"],
                          code=x["herkunft"][0], hinweis=list(x["hinweis"]) if x["hinweis"] else None) for x in K],
         laender={iso: v for iso, v in sorted(laender.items()) if iso in benutzt},
-        werte=werte, flags=flags, uneinig=sorted(uneinig), handel=handel)
+        werte=werte, flags=flags, uneinig=sorted(uneinig), handel=handel,
+        orte={i: o for i, o in sorted(orte.items()) if i in benutzt and i not in {x["i"] for x in karte}})
     # Eurostat-Dateinamen durch die Tabellencodes ersetzen (für die Quellenangabe)
     codes = {"es_pps": "nama_10_pc", "es_social": "tps00098", "es_social_mio": "spr_exp_type", "es_gov_main": "gov_10a_main",
              "es_gov_mio": "gov_10a_main", "es_gov_cofog": "gov_10a_exp"}
@@ -297,7 +386,7 @@ def main():
         print(name, len(text) // 1024, "KB")
     print("BIP und BIP pro Kopf × Bevölkerung widersprechen sich (in der App gekennzeichnet):", ", ".join(sorted(uneinig)))
     ohne = sorted(daten["laender"][i]["en"] for i in benutzt - {x["i"] for x in karte} if i != "EU27")
-    print("Handelsdaten:", len(handel), "Meldeländer; AT", handel["AUT"]["jahr"], handel["AUT"]["partner"][:4], "Zölle", handel["AUT"]["zoelle"])
+    print("Handelsdaten:", len(handel), "von", len(bekannt), "Ländern; AT", handel["AUT"]["jahr"], handel["AUT"]["partner"][:4], "Zölle", handel["AUT"]["zoelle"])
     print(f"{n} Prüfungen, 0 Abweichungen; {len(daten['laender'])} Länder, {len(K)} Kennzahlen, {len(ohne)} ohne Fläche auf der Karte")
     for x in K:
         anz = [sum(1 for i, w in werte[x["id"]].items() if w[j] is not None and i != "EU27") for j in range(len(JAHRE))]

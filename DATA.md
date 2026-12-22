@@ -44,11 +44,17 @@ added up.
 |---|---|---|
 | World Bank, World Development Indicators | `NY.GDP.MKTP.CD`, `NY.GDP.PCAP.CD`, `NY.GDP.PCAP.PP.CD`, `SP.POP.TOTL`, `SL.UEM.TOTL.ZS` (ILO modelled), `SI.POV.GINI`, `SH.XPD.CHEX.GD.ZS` (WHO), `SE.XPD.TOTL.GD.ZS` (UNESCO), `EN.GHG.ALL.MT.CE.AR5` and `EN.GHG.CO2.PC.CE.AR5` (EDGAR), `EG.FEC.RNEW.ZS`, `NE.EXP.GNFS.ZS`, `NE.IMP.GNFS.ZS`; updated 16 December 2026, retrieved 22 December 2026 | [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). Source: World Bank |
 | Eurostat | `gov_10a_main`, `gov_10a_exp`, `nama_10_pc`, `tps00098`, `spr_exp_type`, `bop_c6_a` (goods and services by partner), `gov_10a_taxag` (D.212 import duties); retrieved 22 December 2026 | CC BY 4.0. Source: Eurostat |
+| International Monetary Fund, International Trade in Goods (by partner country) | `IMF.STA:IMTS`, exports FOB and imports CIF in US dollars, 2024–2025; retrieved 22 December 2026. Only an extract is published (world total and ten largest partners per country, rounded to 0.1 million) | [IMF copyright and usage](https://www.imf.org/en/about/copyright-and-terms). Source: International Monetary Fund, International Trade in Goods (by partner country), https://data.imf.org/en/datasets/IMF.STA:IMTS |
 | Natural Earth | `ne_110m_admin_0_countries`; retrieved 22 December 2026, coordinates rounded to 0.1 degree, Antarctica removed | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
 
 The raw files are in `daten/quellen/Original/Welt/`, unchanged. `python daten/welt.py` builds `app/daten/welt.js` and
 `karte.js` (`--laden` fetches the files again). Version 1.6.0: 1,693 checks, 0 deviations (value ranges, and Austria and
 Germany government expenditure equal to the government diagram).
+
+Trade by partner: Eurostat (goods and services, euros) is used for its reporting countries where it covers the major
+partners; where two or more of a country's ten largest goods partners are missing there, and for all other countries,
+the IMF extract (goods only, US dollars) is used. The two are never combined. `daten/handel_abdeckung.csv` lists
+source, year and totals per country; countries without data are marked as such, not as zero.
 
 How to read the comparison:
 

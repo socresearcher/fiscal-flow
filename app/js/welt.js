@@ -18,7 +18,7 @@
   const gewaehlt = () => (zust().d == null ? (breit() ? "AUT" : "") : zust().d);
   // Vorausgewählt ist Österreich (Hervorhebung, Handelsströme), auch wo die Karte zunächst geschlossen bleibt
   const fokus = () => (zust().d == null ? "AUT" : zust().d);
-  let ziel, Z, aendern, laden = null, rangOffen = false;
+  let ziel, Z, aendern, laden = null, rangOffen = false, gedreht = null;
 
   const h = (tag, klasse, text, eltern) => {
     const e = document.createElement(tag);
@@ -143,7 +143,8 @@
         for (let i = 0; i < ring.length; i += 2) { x += ring[i]; y += ring[i + 1]; }
         m = [(x * 2) / ring.length, (y * 2) / ring.length];
       }
-      mitten.set(iso, m);
+      // Staaten ohne Fläche in der groben Geometrie (z. B. Malta, Singapur): Lage der Hauptstadt
+      mitten.set(iso, m || (D().orte || {})[iso] || null);
     }
     return mitten.get(iso);
   }
@@ -158,7 +159,14 @@
 
   /* ───────── Handelsströme ───────── */
   const PARTNER = 10;
-  const mrd = (mio) => FF.fmt.wert(mio, "mrd");
+  /* Betrag in der Währung der Quelle (Eurostat: Euro, IMF: US-Dollar). Kleine Beträge in Millionen,
+     damit sie nicht wie null aussehen; fehlende Werte heißen „keine Angabe“. */
+  function geld(mio, hd, vorzeichen) {
+    if (mio == null) return t("keine Angabe");
+    const klein = Math.abs(mio) < 1000, v = klein ? mio : mio / 1000, stellen = klein && Math.abs(mio) >= 10 ? 0 : 1;
+    const zahlText = v.toLocaleString(de() ? "de-AT" : "en-GB", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+    return (vorzeichen && mio > 0 ? "+" : "") + zahlText + " " + t((klein ? "Mio. " : "Mrd. ") + (hd.q === "IMF" ? "US-$" : "€"));
+  }
   const handelVon = (iso) => (D().handel || {})[iso] || null;
   /* Flugbahn über der Erde: Großkreis, je weiter das Ziel, desto höher; von der Kugel verdeckte Teile werden ausgelassen */
   function bogen(a, b, globus) {
@@ -175,7 +183,10 @@
       const lon = Math.atan2(p[1], p[0]) / RAD, lat = Math.asin(Math.max(-1, Math.min(1, p[2]))) / RAD;
       const h2 = 1 + (0.04 + 0.12 * Math.min(1.6, w)) * Math.sin(Math.PI * t);
       const f = lat * RAD, f0 = sicht.lat * RAD, dl = (lon - sicht.lon) * RAD;
-      const x = h2 * Math.cos(f) * Math.sin(dl), y = h2 * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(dl));
+      let x = h2 * Math.cos(f) * Math.sin(dl), y = h2 * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(dl));
+      // Hohe Bögen bleiben innerhalb der Zeichenfläche, statt am Rand abgeschnitten zu werden
+      const aussen = Math.hypot(x, y) / 1.015;
+      if (aussen > 1) { x /= aussen; y /= aussen; }
       const vorne = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(dl) >= 0 || Math.hypot(x, y) > 1;
       if (!vorne) { an = false; continue; }
       d += (an ? "L" : "M") + (500 + 245 * x).toFixed(1) + " " + (250 - 245 * y).toFixed(1);
@@ -191,15 +202,17 @@
     const iso = fokus(), hd = iso && zust().h !== false && handelVon(iso), von = hd && mitte(iso);
     if (!von) return null;
     const liste = hd.partner.filter((x) => mitte(x[0])).slice(0, PARTNER);
-    const max = Math.max(...liste.map((x) => x[1] + x[2]));
+    if (!liste.length) return null;
+    const volumen = (x) => (x[1] || 0) + (x[2] || 0);
+    const max = Math.max(...liste.map(volumen));
     const ebene = s("g", { class: "welt-handel" }, g);
     const start = s("circle", { class: "welt-ursprung" }, ebene);
     const puls = s("circle", { class: "welt-puls" }, ebene);
     // Schwache Verbindungen zuerst, damit die starken obenauf liegen
     const bahnen = liste.slice().reverse().map(([ziel2, ex, im]) => {
-      const anteil = Math.sqrt((ex + im) / max), ueber = ex >= im;
-      const gr = s("g", { class: "welt-strom " + (ueber ? "ueberschuss" : "defizit") }, ebene);
-      s("title", null, gr).textContent = t("{a} – {b}, {jahr}: Exporte {ex}, Importe {im}", { a: landName(iso), b: landName(ziel2), jahr: hd.jahr, ex: mrd(ex), im: mrd(im) });
+      const anteil = Math.sqrt(volumen([ziel2, ex, im]) / max), saldoBekannt = ex != null && im != null, ueber = saldoBekannt && ex >= im;
+      const gr = s("g", { class: "welt-strom " + (!saldoBekannt ? "unbekannt" : ueber ? "ueberschuss" : "defizit") }, ebene);
+      s("title", null, gr).textContent = t("{a} – {b}, {jahr}: Exporte {ex}, Importe {im}", { a: landName(iso), b: landName(ziel2), jahr: hd.jahr, ex: geld(ex, hd), im: geld(im, hd) });
       const breite = 0.8 + 3.2 * anteil;
       const schein = s("path", { class: "welt-schein", "data-iso": ziel2, "stroke-width": (breite * 4).toFixed(1) }, gr);
       const bahn = s("path", { class: "welt-bahn", "data-iso": ziel2, "stroke-width": breite.toFixed(1), opacity: (0.45 + 0.5 * anteil).toFixed(2) }, gr);
@@ -230,6 +243,14 @@
             b.text.style.fontSize = 11 * einheit + "px";
             b.text.style.strokeWidth = 3 * einheit + "px";
           }
+        }
+        // Überdecken sich Namen, bleibt der des größeren Partners stehen
+        const belegt = [];
+        for (const b of bahnen.slice().reverse()) {
+          if (!b.text || b.text.style.display === "none") continue;
+          const x = +b.text.getAttribute("x"), y = +b.text.getAttribute("y"), w = b.text.textContent.length * 6.5 * einheit, hoehe = 13 * einheit;
+          if (belegt.some((r) => x < r[0] + r[2] && x + w > r[0] && Math.abs(y - r[1]) < hoehe)) b.text.style.display = "none";
+          else belegt.push([x, y, w]);
         }
         for (const [el, r] of [[start, 4.5], [puls, 9]]) {
           el.style.display = anfang ? "" : "none";
@@ -277,17 +298,41 @@
     const gitter = s("path", { class: "welt-netz" }, g);
     const flaechen = window.FF_KARTE.map((land) => {
       const w = D().laender[land.i] ? wert(k.id, land.i, zust().j) : null;
-      const p = s("path", { class: "welt-land w" + (w ? kl.von(w.v) : 0) + (zust().l.includes(land.i) ? " gewaehlt" : ""), "data-iso": land.i }, g);
+      const p = s("path", { class: "welt-land w" + (w ? kl.von(w.v) : 0), "data-iso": land.i }, g);
       const text = D().laender[land.i] ? landName(land.i) : de() ? land.de : land.en;
       s("title", null, p).textContent = `${text}: ${w ? zahl(w.v, k) + " " + t(EINHEITEN[k.einheit]) + " (" + w.jahr + ")" : t("keine Daten")}`;
-      if (land.i === fokus()) p.classList.add("offen");
       return [p, land];
     });
     if (globus) s("circle", { cx: 500, cy: 250, r: 245, class: "welt-glanz", fill: "url(#welt-schatten)" }, g);
+    /* Hervorhebungen liegen in einer eigenen Ebene über allen Ländern: Sonst übermalen die Nachbarn sie halb
+       und dieselbe Linie wirkt mal dick, mal dünn. Drei Zustände: unter dem Zeiger, im Vergleich, ausgewählt. */
+    const ebene = s("g", { class: "welt-rahmen", "aria-hidden": "true" }, g);
+    const rahmen = [];
+    const rahme = (iso, art) => {
+      // Kleinstaaten ohne Fläche bekommen an ihrer Lage einen Ring in derselben Linienart
+      const m = mitte(iso);
+      const ring = m && [Array.from({ length: 13 }, (_, k) => [m[0] + 1.3 * Math.cos(k * Math.PI / 6), m[1] + 1.3 * Math.sin(k * Math.PI / 6)]).flat()];
+      const land = window.FF_KARTE.find((l) => l.i === iso) || (ring && { r: ring });
+      if (land) rahmen.push([s("path", { class: "welt-umriss " + art }, ebene), land]);
+    };
+    for (const iso of zust().l) if (iso !== fokus()) rahme(iso, "vergleich");
+    if (fokus()) { rahme(fokus(), "hof"); rahme(fokus(), "wahl"); }
+    const zeiger = s("path", { class: "welt-umriss zeiger" }, ebene);
+    let unter = null;
+    const zeigeUnter = () => zeiger.setAttribute("d", unter ? pfad(unter.r, globus) : "");
+    svg.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const iso = e.target.dataset && e.target.dataset.iso;
+      const land = (iso && window.FF_KARTE.find((l) => l.i === iso)) || null;
+      if (land !== unter) { unter = land; zeigeUnter(); }
+    });
+    svg.addEventListener("pointerleave", () => { unter = null; zeigeUnter(); });
     const handel = stroeme(g, globus);
     const zeige = () => {
       gitter.setAttribute("d", netz(globus));
       for (const [p, land] of flaechen) p.setAttribute("d", pfad(land.r, globus));
+      for (const [p, land] of rahmen) p.setAttribute("d", pfad(land.r, globus));
+      zeigeUnter();
       // Der Globus füllt ein Quadrat, die flache Karte ein Rechteck 2 : 1
       const b = (globus ? 500 : 1000) / sicht.z, ho = 500 / sicht.z;
       if (globus) svg.setAttribute("viewBox", `${500 - b / 2} ${250 - ho / 2} ${b} ${ho}`);
@@ -440,16 +485,17 @@
     }
     h("h3", null, t("Handelsbeziehungen"), aside);
     const hd = handelVon(iso);
-    if (!hd) h("p", "klein", t("Für dieses Land liegen keine Partnerdaten vor: Eurostat erhält sie nur von EU- und einigen weiteren Ländern."), aside);
+    if (!hd) h("p", "klein", t("Für dieses Land liegen keine Partnerdaten vor: Weder Eurostat noch der IMF weisen sie aus. Das bedeutet nicht, dass es keinen Handel gibt."), aside);
     else {
-      const [ex, im] = hd.gesamt;
-      if (ex != null && im != null) h("p", null, t("{jahr}: Exporte {ex}, Importe {im}, Saldo {saldo}.", { jahr: hd.jahr, ex: mrd(ex), im: mrd(im), saldo: (ex >= im ? "+" : "") + mrd(ex - im) }), aside);
+      const [ex, im] = hd.gesamt, imf = hd.q === "IMF";
+      h("p", null, t("{jahr}: Exporte {ex}, Importe {im}, Saldo {saldo}.", { jahr: hd.jahr, ex: geld(ex, hd), im: geld(im, hd), saldo: ex != null && im != null ? geld(ex - im, hd, true) : t("keine Angabe") }), aside);
+      h("p", "welt-umfang", imf ? t("Nur Waren, US-Dollar (IMF)") : t("Waren und Dienstleistungen, Euro (Eurostat)"), aside);
       const schalter = h("label", "schalter", null, aside), c = h("input", null, null, schalter);
       c.type = "checkbox";
       c.id = "welt-stroeme";
       c.checked = zust().h !== false;
       c.addEventListener("change", () => { zust().h = c.checked; aendern(); });
-      h("span", null, t("Ströme zu den {n} größten Partnern zeigen", { n: PARTNER }), schalter);
+      h("span", null, t("Ströme zu den {n} größten Partnern zeigen", { n: Math.min(PARTNER, hd.partner.length) }), schalter);
       const leg = h("p", "welt-stromlegende", null, aside);
       h("span", "ueberschuss", t("Exportüberschuss"), leg);
       h("span", "defizit", t("Importüberschuss"), leg);
@@ -458,16 +504,26 @@
       const tr0 = h("tr", null, null, h("thead", null, null, tab));
       for (const [text, klasse] of [[t("Partner")], [t("Exporte"), "zahl"], [t("Importe"), "zahl"]]) h("th", klasse, text, tr0).scope = "col";
       const tb = h("tbody", null, null, tab);
-      for (const [p, e, i] of hd.partner.slice(0, PARTNER)) {
+      let geschaetzt = !!hd.geschaetzt;
+      for (const [p, e, i, sch] of hd.partner.slice(0, PARTNER)) {
+        geschaetzt = geschaetzt || !!sch;
         const tr = h("tr", null, null, tb);
         const b = h("button", "welt-name", landName(p), h("td", null, null, tr));
         b.type = "button";
         b.addEventListener("click", () => oeffne(p, true));
-        h("td", "zahl", mrd(e), tr);
-        h("td", "zahl", mrd(i), tr);
+        h("td", "zahl", geld(e, hd) + (sch ? " *" : ""), tr);
+        h("td", "zahl", geld(i, hd) + (sch ? " *" : ""), tr);
       }
-      if (hd.zoelle != null) h("p", null, t("Zölle und andere Einfuhrabgaben {jahr} (Staat und EU): {wert}.", { jahr: hd.jahr, wert: mrd(hd.zoelle) }), aside);
-      h("p", "klein", t("Waren und Dienstleistungen nach Zahlungsbilanz (Eurostat bop_c6_a). Zölle gibt es nur als Summe je Land, nicht je Partner."), aside);
+      if (hd.zoelle != null) h("p", null, t("Zölle und andere Einfuhrabgaben {jahr} (Staat und EU): {wert}.", { jahr: hd.jahr, wert: geld(hd.zoelle, { q: "EU" }) }), aside);
+      if (geschaetzt) h("p", "klein", t("Summe oder * : vom IMF als Schätzung gekennzeichnet."), aside);
+      const q = D().quellen[hd.q === "IMF" ? "IMF" : "EU"];
+      h("p", "klein", imf
+        ? t("Warenhandel nach IMF, International Trade in Goods by partner country (Exporte fob, Importe cif einschließlich Fracht und Versicherung), Stand {stand}. Nicht mit den Eurostat-Werten anderer Länder vergleichbar.", { stand: new Date(q.stand).toLocaleDateString(de() ? "de-AT" : "en-GB") })
+        : t("Waren und Dienstleistungen nach Zahlungsbilanz (Eurostat bop_c6_a). Zölle gibt es nur als Summe je Land, nicht je Partner."), aside);
+      const a = h("a", null, t("Zur Datenquelle"), h("p", "klein", null, aside));
+      a.href = imf ? q.url : q.url + "bop_c6_a/default/table";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
     }
   }
 
@@ -586,6 +642,12 @@
     if (zust().j === "neu") h("p", "klein welt-warnung", t("Die Länder zeigen verschiedene Jahre. Vor einem Vergleich die Jahresangabe prüfen."), ziel);
     if (!liste.length) h("p", "leer-box", t("Für dieses Jahr sind keine Werte veröffentlicht. Anderes Jahr wählen."), ziel);
     const offen = gewaehlt();
+    // Auch ein per Link oder Rückgängig gewähltes Land dreht sich nach vorne
+    if (zust().d && zust().d !== gedreht) {
+      const m = mitte(zust().d);
+      if (m) { sicht.lon = m[0]; sicht.lat = Math.max(-60, Math.min(60, m[1])); sicht.ruhtBis = Infinity; }
+    }
+    gedreht = zust().d;
     const buehne = h("div", "welt-buehne" + (offen ? " mit-detail" : ""), null, ziel), haupt = h("div", "welt-haupt", null, buehne);
     karte(haupt, kl);
     legende(haupt, k, liste, kl);

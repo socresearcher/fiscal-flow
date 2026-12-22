@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-22
+
+### Added
+
+- Goods trade by partner from the IMF (International Trade in Goods by partner country) for countries Eurostat does not
+  cover or covers only partly: trade card and flows for 204 instead of 31 countries, with source, scope, currency and
+  year; `daten/handel_abdeckung.csv` lists the coverage per country
+- Home screen and install icons (Apple touch icon, 192 and 512 px, maskable) and a web app manifest
+
+### Changed
+
+- One border style for all countries; hover, comparison and selection are drawn in a layer above all countries, so
+  neighbours no longer cover half of a highlighted border. Small states get a ring at their location
+- Missing trade values read “not reported” instead of appearing as zero; small amounts are shown in millions
+
+### Fixed
+
+- Adding to the home screen showed a letter instead of the logo
+- A country opened by link did not turn to the front of the globe; high trade arcs were cut off; partner names could overlap
+
 ## [1.9.1] - 2026-12-22
 
 ### Changed

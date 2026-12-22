@@ -10,3 +10,7 @@ Several simple shapes follow or resemble icons of [Lucide](https://lucide.dev) (
 [Feather](https://feathericons.com) (MIT licence). See the [Lucide licence](https://lucide.dev/license).
 
 **Build script.** `daten/bauen.py` uses [openpyxl](https://openpyxl.readthedocs.io) (MIT licence), which is not included.
+
+Goods trade by partner: Source: International Monetary Fund, International Trade in Goods (by partner country),
+https://data.imf.org/en/datasets/IMF.STA:IMTS. Extract (totals and ten largest partners per country), rounded;
+[IMF copyright and usage terms](https://www.imf.org/en/about/copyright-and-terms) apply.
