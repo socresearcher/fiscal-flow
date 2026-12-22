@@ -1,6 +1,7 @@
 # Third-party notices
 
-The app contains no third-party libraries, fonts or images.
+The app contains no third-party libraries, fonts or images. The country borders of the world comparison are from
+[Natural Earth](https://www.naturalearthdata.com) (public domain).
 
 **Data.** Sources, licences and changes are listed in [DATA.md](DATA.md).
 

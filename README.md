@@ -14,6 +14,7 @@ assumptions from named studies.
 | Economy | GDP by industry and by type of income; taxes and social contributions by paying and receiving sector (ESA 2010) |
 | Government | Revenue and expenditure of general government by type and by function (ESA 2010, COFOG) |
 | Social protection | Receipts, schemes and benefits (ESSPROS for Austria, Sozialbudget for Germany) |
+| Map | World comparison of countries on a map or globe: GDP, social protection, government finances and more |
 | Scenarios | Policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view

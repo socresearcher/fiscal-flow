@@ -14,6 +14,31 @@ subject to the terms of the offices below. The offices are not involved in this 
 
 Title, link, data status and notes for every table are shown in the app under “Sources”.
 
+## World comparison (since 1.6.0)
+
+| Office | Data | Licence and attribution |
+|---|---|---|
+| World Bank, World Development Indicators | `NY.GDP.MKTP.CD`, `NY.GDP.PCAP.CD`, `NY.GDP.PCAP.PP.CD`, `SP.POP.TOTL`, `SL.UEM.TOTL.ZS` (ILO modelled), `SI.POV.GINI`, `SH.XPD.CHEX.GD.ZS` (WHO), `SE.XPD.TOTL.GD.ZS` (UNESCO); updated 16 December 2026, retrieved 22 December 2026 | [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). Source: World Bank |
+| Eurostat | `gov_10a_main`, `gov_10a_exp`, `nama_10_pc`, `tps00098`, `spr_exp_type`; retrieved 22 December 2026 | CC BY 4.0. Source: Eurostat |
+| Natural Earth | `ne_110m_admin_0_countries`; retrieved 22 December 2026, coordinates rounded to 0.1 degree, Antarctica removed | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
+
+The raw files are in `daten/quellen/Original/Welt/`, unchanged. `python daten/welt.py` builds `app/daten/welt.js` and
+`karte.js` (`--laden` fetches the files again). Version 1.6.0: 1,693 checks, 0 deviations (value ranges, and Austria and
+Germany government expenditure equal to the government diagram).
+
+How to read the comparison:
+
+- Each indicator has one source and one unit. Values of different currencies or price bases are never combined, and
+  nothing is converted, estimated or extrapolated.
+- US dollar values are at current exchange rates. PPP values (World Bank) and PPS values (Eurostat) adjust price levels
+  but not inflation; they are not comparable with each other.
+- Government and social protection indicators cover only countries reporting to Eurostat. Social protection (ESSPROS)
+  is not a part of government expenditure.
+- World Bank GDP and GDP per capita times population contradict each other by more than 1% for Cyprus, Liechtenstein,
+  Morocco, Monaco, Russia, Tanzania and Ukraine (differing territorial or population coverage). The values are shown as
+  published and marked "source inconsistent".
+- The borders are a simplified, de facto representation and no statement on territorial claims.
+
 ## Scenario view
 
 `daten/szenarien.py` builds `app/daten/szenarien.js`. It reads two Eurostat responses (`env_ac_tax`, `env_air_gge`,

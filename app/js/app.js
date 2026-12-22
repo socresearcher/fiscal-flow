@@ -21,7 +21,8 @@
     ["sozial", "Sozialschutz", null, "umbrella"]];
   const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
     ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"],
-    ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
+    ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"],
+    ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"], ["quellen", "Quellen und Prüfung", "Quellen", "book"]];
   const uebersetzt = (liste) => liste.map(([v, titel, text, ic]) => [v, t(titel), text ? t(text) : null, ic]);
   const landName = (l) => t(l === "AT" ? "Österreich" : "Deutschland");
 
@@ -30,7 +31,7 @@
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: "2024", vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     gleicherMassstab: true, synchron: true, ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
-    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null,
+    thema: null, sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null,
   });
   let Z = STANDARD();
 
@@ -71,6 +72,12 @@
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
     for (const k of ["zwischen", "intern", "festerMassstab", "gleicherMassstab", "synchron", "tabelle", "details", "legende"]) z[k] = !!z[k];
+    const w = Object.assign({ k: "bip_kopf_kkp", j: "2024", p: "karte", l: ["AUT", "DEU"] }, z.welt);
+    if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
+    if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "2024";
+    if (!["karte", "globus"].includes(w.p)) w.p = "karte";
+    w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : [];
+    z.welt = w;
     if (typeof z.zeitDim !== "object" || !z.zeitDim) z.zeitDim = {};
     if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
     for (const id of Object.keys(z.sicht)) {
@@ -251,8 +258,15 @@
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Szenarien rechnen den Staatshaushalt");
     }
+    // Der Weltvergleich hat eigene Auswahlfelder
+    const welt = Z.ansicht === "welt";
+    if (welt) {
+      for (const b of $("s-bereich").children) b.disabled = true;
+      $("s-bereich").title = t("Der Weltvergleich hat eigene Auswahlfelder");
+    }
+    for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (welt) b.disabled = true;
     $("f-kette").hidden = ueb;
-    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz;
+    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -1216,8 +1230,9 @@
     $("ansicht-ueberleitung").hidden = Z.ansicht !== "ueberleitung";
     $("ansicht-szenarien").hidden = Z.ansicht !== "szenarien";
     $("ansicht-quellen").hidden = Z.ansicht !== "quellen";
+    $("ansicht-welt").hidden = Z.ansicht !== "welt";
     FF.vergleich.kennzahlen($("kennzahlen"), aktiveDs().map((ds) => (ds.simId ? dsVon(ds.land, "staat") : ds)), Z.jahr, Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit);
-    $("kennzahlen").hidden = Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
+    $("kennzahlen").hidden = Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
     baueGraphen();
     hinweiseAnzeigen();
     simLeiste();
@@ -1237,6 +1252,8 @@
       ueberleitungen();
     } else if (Z.ansicht === "szenarien") {
       szenarien();
+    } else if (Z.ansicht === "welt") {
+      FF.welt.zeichne($("ansicht-welt"), Z, () => alles(false));
     } else {
       FF.panel.quellenSeite($("ansicht-quellen"), aktiveDs());
     }

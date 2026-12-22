@@ -13,7 +13,7 @@
   };
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   const LAND = { AT: "at", DE: "de", "AT-DE": "at-de" };
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale", gleicherMassstab: "samescale", synchron: "sync" };
@@ -66,7 +66,13 @@
     if (Z.ansicht === "szenarien") wenn(FF.szenarien.alsText(Z.sz), "s", FF.szenarien.alsText(Z.sz));
     const kombi = Z.ansicht === "fluss" && Z.kombi;
     wenn(kombi, "combine", kombi ? kombi.join(",") : "");
-    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien") {
+    if (Z.ansicht === "welt" && Z.welt) {
+      wenn(Z.welt.k !== "bip_kopf_kkp", "indicator", Z.welt.k);
+      wenn(Z.welt.j !== "2024", "period", Z.welt.j);
+      wenn(Z.welt.p !== "karte", "globe", "1");
+      wenn(Z.welt.l.join() !== "AUT,DEU", "countries", Z.welt.l.join(",") || "-");
+    }
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -112,6 +118,13 @@
     nimm("stage", (v) => { z.zeitDim = { [z.bereich]: v }; });
     for (const [name, f] of [["from", "von"], ["to", "bis"], ["year", "jahr"], ["compare", "vgl"], ["bundle", "schwelle"]]) nimm(name, (v) => { z[f] = v; });
     nimm("s", (v) => { z.sz = FF.szenarien.ausText(v); });
+    if (z.ansicht === "welt") {
+      z.welt = {};
+      nimm("indicator", (v) => { z.welt.k = v; });
+      nimm("period", (v) => { z.welt.j = v; });
+      nimm("globe", (v) => { if (v === "1") z.welt.p = "globus"; });
+      nimm("countries", (v) => { z.welt.l = v.split(","); });
+    }
     nimm("unit", (v) => { z.einheit = rueck(EINHEIT, v); });
     nimm("colour", (v) => { z.faerbung = rueck(FAERBUNG, v); });
     for (const [f, name] of Object.entries(SCHALTER)) nimm(name, (v) => { z[f] = v === "1"; });

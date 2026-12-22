@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-22
+
+### Added
+
+- World comparison (view "Map"): countries on a world map or globe, coloured by one of 19 indicators (GDP, GDP per
+  capita, also in purchasing power parities and standards, population, social protection and government expenditure
+  and revenue, health, education, unemployment, Gini), reference year or latest per country, up to four countries side
+  by side with unit, year, status and source, and a ranking
+- Data from Eurostat and World Bank, borders from Natural Earth; built and cross-checked by `daten/welt.py`, loaded
+  only when the view is opened
+
 ## [1.5.1] - 2026-12-22
 
 ### Fixed
