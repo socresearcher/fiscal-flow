@@ -245,8 +245,8 @@
     }
   }
   function steuerleiste() {
-    for (const id of ["s-land", "s-land-vb"]) segment($(id), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
-    for (const id of ["s-bereich", "s-bereich-vb"]) {
+    for (const id of ["s-land"]) segment($(id), uebersetzt(LAENDER), Z.land, (v) => { Z.land = v; if (v === "AT-DE" && Z.einheit === "mrd") Z.einheit = "bip"; auswahl.clear(); detail = null; alles(); });
+    for (const id of ["s-bereich"]) {
       segment($(id), uebersetzt(BEREICHE), Z.bereich, waehleBereich);
       for (const b of $(id).children) {
         const an = verbunden() ? Z.kombi.includes(b.dataset.v) : b.dataset.v === Z.bereich;
@@ -256,7 +256,7 @@
       }
       $(id).setAttribute("role", verbunden() ? "group" : "radiogroup");
     }
-    for (const b of [$("b-kombi"), $("b-kombi-vb")]) {
+    for (const b of [$("b-kombi")]) {
       b.hidden = Z.ansicht !== "fluss";
       b.setAttribute("aria-pressed", String(!!Z.kombi));
       b.disabled = Z.land === "AT-DE";
@@ -264,7 +264,7 @@
       b.title = titel;
       b.setAttribute("aria-label", titel);
     }
-    for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) b.disabled = verbunden() && b.dataset.v === "AT-DE";
+    for (const id of ["s-land"]) for (const b of $(id).children) b.disabled = verbunden() && b.dataset.v === "AT-DE";
     segment($("s-ansicht"), uebersetzt(ANSICHTEN), Z.ansicht, (v) => { Z.ansicht = v; alles(); });
     // Schmale Fenster: Die Ansichtsleiste rollt seitlich; der gewählte Reiter bleibt sichtbar
     requestAnimationFrame(() => {
@@ -274,7 +274,7 @@
       if (a.right > l.right) leiste.scrollLeft += a.right - l.right + 4;
       else if (a.left < l.left) leiste.scrollLeft -= l.left - a.left + 4;
     });
-    for (const id of ["s-jahr", "s-jahr-vb"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
+    for (const id of ["s-jahr"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; alles(true); }, true);
     optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
     optionen($("w-vgl"), [["", t("keines")]].concat(J.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
     // Überleitungen verbinden alle Bereiche: Bereich, Gliederung und „% der Summe“ haben dort keine Bedeutung
@@ -293,13 +293,13 @@
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Der Weltvergleich hat eigene Auswahlfelder");
     }
-    for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (welt) b.disabled = true;
+    for (const id of ["s-land"]) for (const b of $(id).children) if (welt) b.disabled = true;
     // Die Gesamtkette umfasst alle Bereiche eines Landes
     const gesamt = Z.ansicht === "kette";
     if (gesamt) {
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Die Kette umfasst alle Bereiche");
-      for (const id of ["s-land", "s-land-vb"]) for (const b of $(id).children) if (b.dataset.v === "AT-DE") b.disabled = true;
+      for (const id of ["s-land"]) for (const b of $(id).children) if (b.dataset.v === "AT-DE") b.disabled = true;
     }
     // Die Klimaansicht hat eigene Auswahlfelder; nur das Land gilt von oben
     const klima = Z.ansicht === "umwelt";
@@ -309,6 +309,10 @@
     }
     $("f-kette").hidden = ueb;
     $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
+    // Nur zeigen, was in dieser Ansicht wirkt: vollständig ausgegraute Auswahlen kosten sonst Platz
+    for (const id of ["s-land", "s-bereich"]) $(id).hidden = [...$(id).children].every((b) => b.disabled);
+    $("b-kombi").hidden = $("s-bereich").hidden;
+    document.querySelector(".steuerung").hidden = $("s-land").hidden && $("s-bereich").hidden && $("z-einstellungen").hidden;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -378,7 +382,20 @@
   /* Im Vollbild liegt die Diagrammfläche unter der Navigationsleiste */
   function vollbildKlassen() {
     document.body.classList.toggle("vb-fluss", Z.ansicht === "fluss");
-    if (vollbild) document.documentElement.style.setProperty("--vb-nav", document.querySelector(".steuerung").offsetHeight + "px");
+    if (!vollbild) wahlZeigen(false);
+    if (vollbild) document.documentElement.style.setProperty("--vb-nav", document.querySelector(".ansichten").offsetHeight + "px");
+  }
+  /* Im Vollbild liegt die Auswahl (Land, Bereich, Jahr …) hinter einem Knopf, damit das Diagramm den Platz bekommt */
+  function wahlZeigen(offen) {
+    document.body.classList.toggle("auswahl-offen", offen);
+    $("b-auswahl").setAttribute("aria-expanded", String(offen));
+  }
+  /* Summen stehen nur auf großen Bildschirmen in der feststehenden Werkzeugleiste, sonst rollen sie mit dem Inhalt weg */
+  function kennzahlenOrt() {
+    const kz = $("kennzahlen"), leiste = document.querySelector("#ansicht-fluss .werkzeug");
+    const oben = Z.ansicht === "fluss" && window.matchMedia("(min-width: 1101px) and (min-height: 700px)").matches;
+    if (oben) { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
+    else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
   }
   function istDunkel() {
     return Z.thema ? Z.thema === "dunkel" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1017,7 +1034,7 @@
     if (r.left < rh.left || r.right + 110 > rechts) schiebe(huelle, r.left + 60 - (rh.left + rechts) / 2, 0);
     // Im Vollbild rollt die Diagrammfläche selbst, sonst die Seite
     const roller = vollbild ? $("diagramme") : window;
-    const oben = vollbild ? $("diagramme").getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kopf-h")) || 56;
+    const oben = vollbild ? $("diagramme").getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 40;
     const unten = seitlich ? $("diagramme").getBoundingClientRect().bottom : window.innerHeight - $("panel").offsetHeight - 16;
     const mitte = Math.min(r.top + 40, (r.top + r.bottom) / 2);
     if (r.top < oben + 8 || r.top + 40 > unten) roller.scrollBy({ top: mitte - (oben + unten) / 2, behavior: weniger() ? "auto" : "smooth" });
@@ -1152,7 +1169,9 @@
     alle.type = "button";
     alle.id = "sim-alle";
     alle.appendChild(FF.icon("undo"));
-    h("span", null, t("Alle Änderungen verwerfen"), alle);
+    h("span", null, t("Verwerfen"), alle);
+    alle.title = t("Alle Änderungen verwerfen");
+    alle.setAttribute("aria-label", t("Alle Änderungen verwerfen"));
     alle.addEventListener("click", () => { FF.sim.loesche(); alles(false); });
     const andere = FF.sim.anzahl() - dsListe.reduce((s, ds) => s + FF.sim.aenderungen(simVon(ds)).length, 0);
     if (Z.ansicht !== "fluss") return;
@@ -1392,10 +1411,7 @@
     kennzahlenZeigen();
     farbModusKnopf();
     $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt";
-    // In der Flussansicht stehen die Summen in der feststehenden Werkzeugleiste, sonst über dem Inhalt
-    const kz = $("kennzahlen"), leiste = document.querySelector("#ansicht-fluss .werkzeug");
-    if (Z.ansicht === "fluss") { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
-    else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
+    kennzahlenOrt();
     szSeitenleiste();
     baueGraphen();
     hinweiseAnzeigen();
@@ -1617,6 +1633,10 @@
     $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
     $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
     $("b-vb-ende").addEventListener("click", () => setzeVollbild(false));
+    $("b-auswahl").addEventListener("click", () => wahlZeigen(!document.body.classList.contains("auswahl-offen")));
+    window.addEventListener("resize", kennzahlenOrt);
+    // Die aufgeklappte Auswahl liegt über dem Diagramm; ein Griff ins Diagramm schließt sie
+    $("ansicht-fluss").addEventListener("pointerdown", () => { if (document.body.classList.contains("auswahl-offen")) wahlZeigen(false); });
     // Ändert die Navigationsleiste ihre Höhe (Einstellungen auf- oder zugeklappt), rückt das Diagramm mit
     if (window.ResizeObserver) new ResizeObserver(() => {
       if (!vollbild) return;
@@ -1647,7 +1667,7 @@
       $("b-ebenen").setAttribute("aria-expanded", String(!e.hidden));
       $("b-ebenen").classList.toggle("an", !e.hidden);
     });
-    for (const id of ["b-kombi", "b-kombi-vb"]) $(id).addEventListener("click", umschaltenKombi);
+    for (const id of ["b-kombi"]) $(id).addEventListener("click", umschaltenKombi);
     // zuerst die frei verschobenen Positionen zurücklegen, dann zeichnet der Standardweg neu
     $("b-zuruecksetzen").addEventListener("click", () => {
       const liste = aktiveDs().filter((ds) => FF.sankey.verschoben(ds.id));
@@ -1765,20 +1785,16 @@
   }
 
   FF.icons.einsetzen();
-  // Höhe der festen Kopfbereiche für Sticky-Abstände messen
+  // Höhe der Kopfbereiche messen: Oben stehen bleibt nur die Ansichtsleiste (--oben), Kopfzeile und Auswahl rollen weg
   (function messen() {
-    const kopf = document.querySelector(".kopfzeile"), nav = document.querySelector(".steuerung");
+    const kopf = document.querySelector(".kopfzeile"), tabs = document.querySelector(".ansichten");
     const setze = () => {
       // Bruchteile behalten: gerundete Höhen ließen einen Spalt, durch den der Inhalt beim Rollen schien
-      const kh = kopf.getBoundingClientRect().height;
-      // Rollt die Kopfzeile mit (Smartphone quer), beginnt der freie Bereich ganz oben
-      const kopfFest = getComputedStyle(kopf).position === "sticky";
-      document.documentElement.style.setProperty("--kopf-h", kh.toFixed(2) + "px");
-      const navFest = getComputedStyle(nav).position === "sticky";
-      document.documentElement.style.setProperty("--oben", ((kopfFest ? kh : 0) + (navFest ? nav.getBoundingClientRect().height - 1 : 0)).toFixed(2) + "px");
+      document.documentElement.style.setProperty("--kopf-h", kopf.getBoundingClientRect().height.toFixed(2) + "px");
+      document.documentElement.style.setProperty("--oben", Math.max(0, tabs.getBoundingClientRect().height - 1).toFixed(2) + "px");
     };
     setze();
-    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(nav); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); }
   })();
   lade();
   verdrahten();

@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-22
+
+### Changed
+
+- One height for all controls (32 px, the size of the header switches); view tabs are a slim bar of their own that
+  stays at the top in every view and size, while header, selections and totals scroll away
+- Full screen: view tabs, one toolbar row and one legend row; country, area, year and settings open with “Selection”
+  on top of the diagram
+- Trade connections on the globe redesigned: raised paths, moving light points in the direction of the balance, width
+  and opacity by volume, labels for the three largest partners
+- Selections that have no effect in a view are hidden instead of greyed out; filter rows follow their content width
+
+### Fixed
+
+- Header buttons could cover the logo and name in narrow windows
+
 ## [1.9.0] - 2026-12-22
 
 ### Added

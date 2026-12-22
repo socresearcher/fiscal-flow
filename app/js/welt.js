@@ -160,39 +160,86 @@
   const PARTNER = 10;
   const mrd = (mio) => FF.fmt.wert(mio, "mrd");
   const handelVon = (iso) => (D().handel || {})[iso] || null;
-  /* Großkreisbogen, in der Mitte leicht abgehoben; auf der Rückseite verdeckte Teile werden ausgelassen */
+  /* Flugbahn über der Erde: Großkreis, je weiter das Ziel, desto höher; von der Kugel verdeckte Teile werden ausgelassen */
   function bogen(a, b, globus) {
     if (!globus) {
       const p = flach(a[0], a[1]), q = flach(b[0], b[1]);
-      return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2 - Math.hypot(q[0] - p[0], q[1] - p[1]) * 0.18).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+      return { d: `M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2 - Math.hypot(q[0] - p[0], q[1] - p[1]) * 0.22).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`, von: p, nach: q };
     }
     const vek = ([lon, lat]) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
     const u = vek(a), v = vek(b), w = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])));
-    if (w < 1e-3) return "";
-    let d = "", an = false;
-    for (let i = 0; i <= 40; i++) {
-      const t = i / 40, p = u.map((x, k) => (x * Math.sin((1 - t) * w) + v[k] * Math.sin(t * w)) / Math.sin(w));
+    if (w < 1e-3) return { d: "" };
+    let d = "", an = false, von = null, nach = null;
+    for (let i = 0; i <= 56; i++) {
+      const t = i / 56, p = u.map((x, k) => (x * Math.sin((1 - t) * w) + v[k] * Math.sin(t * w)) / Math.sin(w));
       const lon = Math.atan2(p[1], p[0]) / RAD, lat = Math.asin(Math.max(-1, Math.min(1, p[2]))) / RAD;
-      const h2 = 1 + 0.14 * Math.min(1, w) * Math.sin(Math.PI * t);
+      const h2 = 1 + (0.04 + 0.12 * Math.min(1.6, w)) * Math.sin(Math.PI * t);
       const f = lat * RAD, f0 = sicht.lat * RAD, dl = (lon - sicht.lon) * RAD;
       const x = h2 * Math.cos(f) * Math.sin(dl), y = h2 * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(dl));
       const vorne = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(dl) >= 0 || Math.hypot(x, y) > 1;
       if (!vorne) { an = false; continue; }
       d += (an ? "L" : "M") + (500 + 245 * x).toFixed(1) + " " + (250 - 245 * y).toFixed(1);
       an = true;
+      if (i === 0) von = [500 + 245 * x, 250 - 245 * y];
+      if (i === 56) nach = [500 + 245 * x, 250 - 245 * y];
     }
-    return d;
+    return { d, von, nach };
   }
+  /* Je Partner vier Schichten: weicher Schein, Bahn, laufende Lichtpunkte in Richtung des Saldos, Zielpunkt.
+     Breite und Deckkraft zeigen das Handelsvolumen, die Farbe den Saldo. */
   function stroeme(g, globus) {
     const iso = fokus(), hd = iso && zust().h !== false && handelVon(iso), von = hd && mitte(iso);
-    if (!von) return [];
+    if (!von) return null;
     const liste = hd.partner.filter((x) => mitte(x[0])).slice(0, PARTNER);
     const max = Math.max(...liste.map((x) => x[1] + x[2]));
-    return liste.map(([ziel2, ex, im]) => {
-      const p = s("path", { class: "welt-strom " + (ex >= im ? "ueberschuss" : "defizit"), "stroke-width": (1 + 6 * Math.sqrt((ex + im) / max)).toFixed(1) }, g);
-      s("title", null, p).textContent = t("{a} – {b}, {jahr}: Exporte {ex}, Importe {im}", { a: landName(iso), b: landName(ziel2), jahr: hd.jahr, ex: mrd(ex), im: mrd(im) });
-      return [p, von, mitte(ziel2)];
+    const ebene = s("g", { class: "welt-handel" }, g);
+    const start = s("circle", { class: "welt-ursprung" }, ebene);
+    const puls = s("circle", { class: "welt-puls" }, ebene);
+    // Schwache Verbindungen zuerst, damit die starken obenauf liegen
+    const bahnen = liste.slice().reverse().map(([ziel2, ex, im]) => {
+      const anteil = Math.sqrt((ex + im) / max), ueber = ex >= im;
+      const gr = s("g", { class: "welt-strom " + (ueber ? "ueberschuss" : "defizit") }, ebene);
+      s("title", null, gr).textContent = t("{a} – {b}, {jahr}: Exporte {ex}, Importe {im}", { a: landName(iso), b: landName(ziel2), jahr: hd.jahr, ex: mrd(ex), im: mrd(im) });
+      const breite = 0.8 + 3.2 * anteil;
+      const schein = s("path", { class: "welt-schein", "data-iso": ziel2, "stroke-width": (breite * 4).toFixed(1) }, gr);
+      const bahn = s("path", { class: "welt-bahn", "data-iso": ziel2, "stroke-width": breite.toFixed(1), opacity: (0.45 + 0.5 * anteil).toFixed(2) }, gr);
+      const licht = s("path", { class: "welt-lauf " + (ueber ? "hinaus" : "herein") + " tempo" + Math.min(3, 1 + Math.floor(anteil * 3)), "stroke-width": Math.max(1.6, breite * 0.8).toFixed(1) }, gr);
+      const punkt = s("circle", { class: "welt-ziel", "data-iso": ziel2 }, gr);
+      return { nach: mitte(ziel2), name: ziel2, anteil, teile: [schein, bahn, licht], punkt };
     });
+    // Die drei größten Partner werden beschriftet
+    for (const b of bahnen.slice(-3)) {
+      b.text = s("text", { class: "welt-marke" }, ebene);
+      b.text.textContent = landName(b.name);
+    }
+    return {
+      zeige(einheit) {
+        let anfang = null;
+        for (const b of bahnen) {
+          const p = bogen(von, b.nach, globus);
+          for (const teil of b.teile) teil.setAttribute("d", p.d);
+          anfang = anfang || p.von;
+          for (const [el, punkt] of [[b.punkt, p.nach], [b.text, p.nach]]) if (el) el.style.display = punkt ? "" : "none";
+          if (!p.nach) continue;
+          b.punkt.setAttribute("cx", p.nach[0]);
+          b.punkt.setAttribute("cy", p.nach[1]);
+          b.punkt.setAttribute("r", (2 + 3 * b.anteil) * einheit);
+          if (b.text) {
+            b.text.setAttribute("x", p.nach[0] + 7 * einheit);
+            b.text.setAttribute("y", p.nach[1] - 5 * einheit);
+            b.text.style.fontSize = 11 * einheit + "px";
+            b.text.style.strokeWidth = 3 * einheit + "px";
+          }
+        }
+        for (const [el, r] of [[start, 4.5], [puls, 9]]) {
+          el.style.display = anfang ? "" : "none";
+          if (!anfang) continue;
+          el.setAttribute("cx", anfang[0]);
+          el.setAttribute("cy", anfang[1]);
+          el.setAttribute("r", r * einheit);
+        }
+      },
+    };
   }
 
   /* ───────── Eigendrehung ───────── */
@@ -237,11 +284,10 @@
       return [p, land];
     });
     if (globus) s("circle", { cx: 500, cy: 250, r: 245, class: "welt-glanz", fill: "url(#welt-schatten)" }, g);
-    const boegen = stroeme(g, globus);
+    const handel = stroeme(g, globus);
     const zeige = () => {
       gitter.setAttribute("d", netz(globus));
       for (const [p, land] of flaechen) p.setAttribute("d", pfad(land.r, globus));
-      for (const [p, a, b] of boegen) p.setAttribute("d", bogen(a, b, globus));
       // Der Globus füllt ein Quadrat, die flache Karte ein Rechteck 2 : 1
       const b = (globus ? 500 : 1000) / sicht.z, ho = 500 / sicht.z;
       if (globus) svg.setAttribute("viewBox", `${500 - b / 2} ${250 - ho / 2} ${b} ${ho}`);
@@ -251,8 +297,14 @@
         svg.setAttribute("viewBox", `${sicht.x} ${sicht.y} ${b} ${ho}`);
       }
       huelle.classList.toggle("ziehbar", globus || sicht.z > 1);
+      // Punkte und Beschriftungen bleiben in jeder Zoomstufe gleich groß auf dem Bildschirm
+      if (handel) {
+        const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+        handel.zeige(r.width && r.height ? Math.max(vb.width / r.width, vb.height / r.height) : 1 / sicht.z);
+      }
     };
     zeige();
+    requestAnimationFrame(zeige); // erst jetzt steht die Größe auf dem Bildschirm fest
     male = { svg, zeige };
     if (globus) {
       starte();
@@ -401,6 +453,7 @@
       const leg = h("p", "welt-stromlegende", null, aside);
       h("span", "ueberschuss", t("Exportüberschuss"), leg);
       h("span", "defizit", t("Importüberschuss"), leg);
+      h("p", "klein", t("Breite und Deckkraft zeigen das Handelsvolumen. Die Lichtpunkte laufen beim Exportüberschuss zum Partner, beim Importüberschuss zurück."), aside);
       const tab = h("table", "daten", null, h("div", "tabelle-huelle", null, aside));
       const tr0 = h("tr", null, null, h("thead", null, null, tab));
       for (const [text, klasse] of [[t("Partner")], [t("Exporte"), "zahl"], [t("Importe"), "zahl"]]) h("th", klasse, text, tr0).scope = "col";
@@ -530,13 +583,13 @@
 
     const liste = werteAlle(k.id, zust().j), kl = klassen(liste);
     h("h2", null, `${name(k)} · ${t(EINHEITEN[k.einheit])} · ${zust().j === "neu" ? t("je Land neuestes") : zust().j}`, ziel);
-    if (k.hinweis) h("p", "klein", k.hinweis[de() ? 0 : 1], ziel);
     if (zust().j === "neu") h("p", "klein welt-warnung", t("Die Länder zeigen verschiedene Jahre. Vor einem Vergleich die Jahresangabe prüfen."), ziel);
     if (!liste.length) h("p", "leer-box", t("Für dieses Jahr sind keine Werte veröffentlicht. Anderes Jahr wählen."), ziel);
     const offen = gewaehlt();
     const buehne = h("div", "welt-buehne" + (offen ? " mit-detail" : ""), null, ziel), haupt = h("div", "welt-haupt", null, buehne);
     karte(haupt, kl);
     legende(haupt, k, liste, kl);
+    if (k.hinweis) h("p", "klein", k.hinweis[de() ? 0 : 1], haupt);
     if (offen) detail(buehne, offen);
     h("p", "klein", t("Grenzen: Natural Earth (gemeinfrei), vereinfacht; keine Aussage zu völkerrechtlichen Ansprüchen. Kleinstaaten fehlen auf der Karte, stehen aber in Auswahl und Rangliste."), ziel);
     vergleich(ziel);

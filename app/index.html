@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.9.0">
+  <link rel="stylesheet" href="css/app.css?v=1.9.1">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -33,13 +33,16 @@
     </div>
   </header>
 
-  <nav class="steuerung" aria-label="Choose view" data-t-label="Ansicht wählen">
+  <nav class="ansichten" aria-label="Choose view" data-t-label="Ansicht wählen">
+    <div class="seg" role="radiogroup" aria-label="View" data-t-label="Ansicht" id="s-ansicht"></div>
+    <button type="button" class="btn" id="b-auswahl" aria-expanded="false" title="Country, area, year and more" data-t-title="Land, Bereich, Jahr und mehr"><span data-ic="regler"></span><span data-t="Auswahl">Selection</span></button>
+    <button type="button" class="btn" id="b-vb-ende"><span data-ic="vollbild-aus"></span><span data-t="Beenden">Exit</span></button>
+  </nav>
+  <div class="steuerung" role="group" aria-label="Selection" data-t-label="Auswahl">
     <div class="zeile">
       <div class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land"></div>
       <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
       <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
-      <div class="seg" role="radiogroup" aria-label="View" data-t-label="Ansicht" id="s-ansicht"></div>
-      <button type="button" class="btn" id="b-vb-ende"><span data-ic="vollbild-aus"></span><span data-t="Beenden">Exit</span></button>
     </div>
     <div class="zeile" id="z-einstellungen">
       <label class="feld breit" id="f-kette"><span class="feld-l" data-t="Gliederung">Breakdown</span><select id="w-kette"></select></label>
@@ -62,7 +65,7 @@
         <option value="veraenderung" data-t="Veränderung">Change</option>
       </select></label>
     </div>
-  </nav>
+  </div>
 
   <main id="inhalt" tabindex="-1">
     <section class="sim-leiste" id="sim-leiste" aria-live="polite" hidden></section>
@@ -72,12 +75,6 @@
     <div class="arbeitsflaeche" id="ansicht-fluss">
       <div class="diagramm-spalte">
         <div class="werkzeug" role="group" aria-label="Diagram tools" data-t-label="Diagrammwerkzeuge">
-          <div class="vb-wahl nur-vollbild">
-            <span class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land-vb"></span>
-            <span class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich-vb"></span>
-            <button type="button" class="btn icon kombi" id="b-kombi-vb" aria-pressed="false"><span data-ic="merge"></span></button>
-            <span class="seg" role="radiogroup" aria-label="Year" data-t-label="Jahr" id="s-jahr-vb"></span>
-          </div>
           <div class="suche" role="search">
             <span data-ic="search" data-ic-klasse="suche-ic"></span>
             <input type="search" id="w-suche" placeholder="Search items …" data-t-platz="Position suchen …" autocomplete="off" spellcheck="false"
@@ -183,7 +180,7 @@
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom buttons in the toolbar, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
           <li><span data-ic="hand"></span><span>The canvas is open in all directions: drag the background to move the view, and drag items or flows to any place. “100 %” brings the view back, “Reset” also the positions. On touch screens, vertical swipes scroll the page outside full screen.</span></li>
-          <li><span data-ic="vollbild"></span><span>Full screen uses the whole display; the navigation with view, country, area and settings stays available. “Exit” or Esc returns.</span></li>
+          <li><span data-ic="vollbild"></span><span>Full screen gives the diagram the whole display. The view tabs stay on top, “Selection” opens country, area, year and settings, and the button at the start of the toolbar or Esc returns.</span></li>
         </ul>
         <h3>Keyboard</h3>
         <table class="daten kompakt tasten">
@@ -227,7 +224,7 @@
         <ul class="tipps-ic">
           <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe in der Werkzeugleiste, Strg + Mausrad oder mit zwei Fingern.</span></li>
           <li><span data-ic="hand"></span><span>Die Fläche ist nach allen Seiten offen: Hintergrund ziehen verschiebt den Ausschnitt, Positionen und Flüsse lassen sich an jeden Platz ziehen. „100 %“ holt den Ausschnitt zurück, „Zurücksetzen“ auch die Positionen. Am Touchscreen rollt senkrechtes Wischen außerhalb des Vollbilds die Seite.</span></li>
-          <li><span data-ic="vollbild"></span><span>Vollbild nutzt den ganzen Bildschirm; die Navigation mit Ansicht, Land, Bereich und Einstellungen bleibt bedienbar. „Beenden“ oder Esc kehrt zurück.</span></li>
+          <li><span data-ic="vollbild"></span><span>Vollbild gibt dem Diagramm den ganzen Bildschirm. Die Ansichten bleiben oben, „Auswahl“ klappt Land, Bereich, Jahr und Einstellungen auf, der erste Knopf der Werkzeugzeile oder Esc kehrt zurück.</span></li>
         </ul>
         <h3>Tastatur</h3>
         <table class="daten kompakt tasten">
@@ -302,29 +299,29 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.9.0"></script>
-  <script src="daten/texte-en.js?v=1.9.0"></script>
-  <script src="daten/szenarien.js?v=1.9.0"></script>
-  <script src="daten/umwelt.js?v=1.9.0"></script>
-  <script src="js/icons.js?v=1.9.0"></script>
-  <script src="js/symbole.js?v=1.9.0"></script>
-  <script src="js/sprache.js?v=1.9.0"></script>
-  <script src="js/adresse.js?v=1.9.0"></script>
-  <script src="js/format.js?v=1.9.0"></script>
-  <script src="js/modell.js?v=1.9.0"></script>
-  <script src="js/simulation.js?v=1.9.0"></script>
-  <script src="js/gesten.js?v=1.9.0"></script>
-  <script src="js/verbund.js?v=1.9.0"></script>
-  <script src="js/layout.js?v=1.9.0"></script>
-  <script src="js/sankey.js?v=1.9.0"></script>
-  <script src="js/vergleich.js?v=1.9.0"></script>
-  <script src="js/panel.js?v=1.9.0"></script>
-  <script src="js/ueberleitung.js?v=1.9.0"></script>
-  <script src="js/szenarien.js?v=1.9.0"></script>
-  <script src="js/welt.js?v=1.9.0"></script>
-  <script src="js/kettenmodell.js?v=1.9.0"></script>
-  <script src="js/kette.js?v=1.9.0"></script>
-  <script src="js/umwelt.js?v=1.9.0"></script>
-  <script src="js/app.js?v=1.9.0"></script>
+  <script src="daten/fiskaldaten.js?v=1.9.1"></script>
+  <script src="daten/texte-en.js?v=1.9.1"></script>
+  <script src="daten/szenarien.js?v=1.9.1"></script>
+  <script src="daten/umwelt.js?v=1.9.1"></script>
+  <script src="js/icons.js?v=1.9.1"></script>
+  <script src="js/symbole.js?v=1.9.1"></script>
+  <script src="js/sprache.js?v=1.9.1"></script>
+  <script src="js/adresse.js?v=1.9.1"></script>
+  <script src="js/format.js?v=1.9.1"></script>
+  <script src="js/modell.js?v=1.9.1"></script>
+  <script src="js/simulation.js?v=1.9.1"></script>
+  <script src="js/gesten.js?v=1.9.1"></script>
+  <script src="js/verbund.js?v=1.9.1"></script>
+  <script src="js/layout.js?v=1.9.1"></script>
+  <script src="js/sankey.js?v=1.9.1"></script>
+  <script src="js/vergleich.js?v=1.9.1"></script>
+  <script src="js/panel.js?v=1.9.1"></script>
+  <script src="js/ueberleitung.js?v=1.9.1"></script>
+  <script src="js/szenarien.js?v=1.9.1"></script>
+  <script src="js/welt.js?v=1.9.1"></script>
+  <script src="js/kettenmodell.js?v=1.9.1"></script>
+  <script src="js/kette.js?v=1.9.1"></script>
+  <script src="js/umwelt.js?v=1.9.1"></script>
+  <script src="js/app.js?v=1.9.1"></script>
 </body>
 </html>

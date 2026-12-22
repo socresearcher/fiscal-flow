@@ -526,6 +526,10 @@
     "Umwelt": "Environment",
     "Mio. t CO₂e": "m t CO₂e",
     "t je Kopf": "t per capita",
+    "Verwerfen": "Discard",
+    "Auswahl": "Selection",
+    "Land, Bereich, Jahr und mehr": "Country, area, year and more",
+    "Breite und Deckkraft zeigen das Handelsvolumen. Die Lichtpunkte laufen beim Exportüberschuss zum Partner, beim Importüberschuss zurück.": "Width and opacity show the trade volume. The light points run towards the partner with an export surplus and back with an import surplus.",
   };
   const DATEN = window.FISKAL_EN || {};
   const TITEL = {

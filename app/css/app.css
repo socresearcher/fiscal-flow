@@ -24,7 +24,7 @@
   --hinweis: #fff6dd;
   --hinweis-text: #5c4300;
   --schatten: 0 6px 24px rgba(0, 0, 0, 0.12);
-  --hoehe: 32px;
+  --hoehe: 32px; /* Höchstmaß aller Knöpfe, Felder und Auswahlen: die Höhe der Schalter im Kopf */
   --rund: 8px;
   color-scheme: light;
 }
@@ -52,9 +52,6 @@
   --schatten: 0 6px 24px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
-@media (max-width: 1100px), (pointer: coarse) {
-  :root { --hoehe: 38px; }
-}
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--oben, 0px) + 8px); }
@@ -79,17 +76,17 @@ html[lang="en"] .sprachteil[lang="de"], html[lang="de"] .sprachteil[lang="en"] {
 /* ───── Kopf (immer sichtbar) ───── */
 :root { --rand: max(20px, calc((100% - 1640px) / 2)); }
 .kopfzeile {
-  position: sticky; top: 0; z-index: 8; background: var(--surface);
-  box-shadow: 0 1px 0 var(--surface);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 8px var(--rand);
+  position: relative; z-index: 9; background: var(--surface);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+  padding: 8px var(--rand) 4px;
 }
-.marke { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Logo und Name werden nie zusammengedrückt: Reicht der Platz nicht, rücken die Knöpfe in die nächste Zeile */
+.marke { display: flex; align-items: center; gap: 10px; flex: 1 0 auto; max-width: 100%; }
 .marke-t { min-width: 0; }
 .logo { display: block; width: 28px; height: 28px; flex: none; }
 .marke h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-.unterzeile { margin: 0; color: var(--text-2); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kopf-rechts { display: flex; align-items: center; gap: 6px; flex: none; }
+.unterzeile { margin: 0; color: var(--text-2); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(56ch, 100%); }
+.kopf-rechts { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
 /* Design- und Sprachschalter wie im Dashboard: Kippschalter mit Sonne und Mond, Pille mit Weltkugel */
 .schalter-thema {
   position: relative; display: flex; align-items: center; justify-content: space-between; flex: none; width: 58px; height: 32px; padding: 0 8px;
@@ -129,7 +126,7 @@ html[lang="en"] .sprachteil[lang="de"], html[lang="de"] .sprachteil[lang="en"] {
 .btn.primaer:hover { filter: brightness(1.08); background: var(--accent); }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.icon { width: var(--hoehe); padding: 0; }
-.btn.umbruch { white-space: normal; text-align: left; justify-content: flex-start; padding: 6px 12px; }
+.btn.umbruch { white-space: normal; text-align: left; justify-content: flex-start; padding: 1px 10px; height: auto; font-size: .78rem; line-height: 1.15; }
 .btn.zoomwert { min-width: 60px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .btn.zoomwert:disabled { opacity: 1; color: var(--text-2); }
 #b-abspielen[aria-pressed="true"] { background: var(--accent-ton); color: var(--accent); border-color: transparent; }
@@ -141,13 +138,15 @@ select {
   background-size: 5px 5px; background-repeat: no-repeat;
 }
 :focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--surface-2); border-radius: calc(var(--rund) + 2px); border: 1px solid var(--linie); }
-.seg-b { border: 0; background: transparent; padding: 0 12px; cursor: pointer; min-height: calc(var(--hoehe) - 6px); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.seg { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 1px; height: var(--hoehe); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--surface-2); border-radius: var(--rund); border: 1px solid var(--linie); }
+.seg::-webkit-scrollbar { display: none; }
+.seg-b { border: 0; background: transparent; padding: 0 12px; cursor: pointer; flex: 0 0 auto; white-space: nowrap; min-height: 0; height: calc(var(--hoehe) - 4px); border-radius: calc(var(--rund) - 2px); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .seg-b:hover:not(:disabled) { background: var(--surface-3); }
 .seg-b:disabled { opacity: .5; cursor: default; }
 .seg-b[aria-checked="true"] { background: var(--accent-ton); color: var(--accent); font-weight: 600; }
 .feld { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--text-2); }
-.feld.breit select { min-width: 260px; }
+select { width: auto; max-width: min(100%, 300px); text-overflow: ellipsis; }
+.btn, select, .suche input { height: var(--hoehe); }
 .chip, .leg { font-size: .8rem; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px;
@@ -161,11 +160,13 @@ select {
 .gruppe-knoepfe { display: inline-flex; align-items: center; gap: 4px; }
 .jahr-reihe { display: inline-flex; align-items: center; gap: 6px; }
 
-/* ───── Steuerleiste ───── */
-.steuerung {
-  position: sticky; top: calc(var(--kopf-h, 52px) - 1px); z-index: 5; background: var(--surface);
-  padding: 4px var(--rand) 8px; border-bottom: 1px solid var(--linie);
-}
+/* ───── Ansichtsleiste: bleibt in jeder Ansicht und Größe oben stehen ───── */
+.ansichten { position: sticky; top: 0; z-index: 8; background: var(--surface); display: flex; align-items: center; gap: 6px; padding: 4px var(--rand); border-bottom: 1px solid var(--linie); }
+.ansichten .seg { flex: 0 1 auto; min-width: 0; }
+#b-auswahl, #b-vb-ende { display: none; flex: none; }
+#b-vb-ende { margin-left: auto; }
+/* ───── Auswahlleiste: rollt mit der Seite ───── */
+.steuerung { background: var(--surface); padding: 6px var(--rand); border-bottom: 1px solid var(--linie); }
 .steuerung .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 #b-optionen { display: none; }
 #b-optionen[aria-expanded="true"] { background: var(--accent-ton); color: var(--accent); border-color: transparent; }
@@ -201,7 +202,7 @@ body.ohne-details .panel { display: none; }
 .kombi[aria-pressed="true"] { background: var(--accent-ton); color: var(--accent); }
 .kombi[hidden], .sprungleiste[hidden] { display: none; }
 .sprungleiste { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.diagramm-karte { scroll-margin-top: calc(var(--kopf-h, 56px) + 8px); }
+.diagramm-karte { scroll-margin-top: calc(var(--oben, 40px) + 48px); }
 .naht { border: 1px solid var(--linie); border-radius: var(--rund); padding: 8px 12px; margin: 0 0 8px; }
 .naht.offen { border-style: dashed; }
 .naht summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
@@ -214,13 +215,12 @@ body.ohne-details .panel { display: none; }
 /* Die Zoomleiste schwebt nie über den Werkzeugen oder Sprungmarken */
 /* Werkzeugleiste samt amtlichen Summen bleibt beim Rollen oben stehen: Die Knöpfe wechseln nie ihren Platz */
 body:not(.vollbild) .diagramm-spalte > .werkzeug {
-  position: sticky; top: var(--oben, 0px); z-index: 6; background: var(--surface); padding: 6px 0; margin-bottom: 4px; border-bottom: 1px solid var(--linie);
+  position: sticky; top: var(--oben, 0px); z-index: 6; background: var(--surface); padding: 4px 0; margin-bottom: 4px; border-bottom: 1px solid var(--linie);
 }
 .sprungleiste { position: relative; z-index: 4; }
 .werkzeug > #kennzahlen { flex: 1 1 100%; order: -1; margin: 0; }
-body.vollbild .werkzeug > #kennzahlen { display: flex !important; order: 9; }
+body.vollbild .werkzeug > #kennzahlen { display: none; }
 .werkzeug > #kennzahlen[hidden] { display: none !important; }
-@media (max-height: 520px) { body.vollbild .werkzeug > #kennzahlen { display: none !important; } }
 /* Mittlere Breiten: nur Symbole, damit die Leiste einzeilig bleibt und jeder Knopf seinen Platz behält */
 @media (min-width: 701px) and (max-width: 1100px) {
   body:not(.vollbild) .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
@@ -234,7 +234,6 @@ body.vollbild .werkzeug > #kennzahlen { display: flex !important; order: 9; }
   .werkzeug .kz-s { font-size: .78rem; padding-top: 0; }
 }
 /* Vollbild verbunden: zwei Legenden dürfen das Diagramm nicht verdrängen */
-body.vollbild .legende:has(.leg-teil) { max-height: 18vh; overflow-y: auto; }
 
 /* ───── Suche ───── */
 .suche { position: relative; flex: 0 1 200px; min-width: 150px; }
@@ -407,7 +406,7 @@ body.vollbild .legende:has(.leg-teil) { max-height: 18vh; overflow-y: auto; }
 .verbindung .btn { width: 100%; margin-top: 4px; }
 .bedeutung p { margin: 4px 0; }
 .bedeutung .bed-t { font-weight: 600; }
-details > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 6px; font-weight: 600; list-style: none; }
+details > summary { cursor: pointer; min-height: var(--hoehe); display: flex; align-items: center; gap: 6px; font-weight: 600; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details > summary::before { content: ""; width: 6px; height: 6px; margin: 0 4px 0 2px; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; flex: none; }
 details[open] > summary::before { transform: rotate(45deg); }
@@ -548,7 +547,6 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 /* ───── Responsiv ───── */
 @media (max-width: 1100px) {
   .arbeitsflaeche { grid-template-columns: minmax(0, 1fr); }
-  .steuerung { position: static; }
   .ebenen { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {
@@ -608,18 +606,20 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 }
 /* ───── Smartphone hoch: Auswahl, Kennzahlen und Werkzeuge verdichtet, damit das Diagramm früher beginnt ───── */
 @media (max-width: 700px) and (min-height: 521px) {
-  .kopfzeile { padding-top: 6px; padding-bottom: 6px; }
   .steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .steuerung .zeile { display: contents; }
-  .steuerung .zeile > #s-bereich { order: 0; flex: 1 1 100%; }
-  .steuerung .zeile > #s-land { order: 1; flex: 1 1 auto; flex-wrap: nowrap; }
+  .steuerung .zeile > #s-bereich { order: 0; flex: 1 1 calc(100% - var(--hoehe) - 8px); }
+  .steuerung .zeile > #b-kombi { order: 0; width: var(--hoehe); padding: 0; }
+  .steuerung #b-kombi .ic + span { display: none; }
+  .steuerung .zeile > #s-land { order: 1; flex: 1 1 auto; }
   .steuerung #f-jahr { order: 2; flex: 0 0 auto; }
-  .steuerung #s-jahr .seg-b { padding: 0 6px; min-width: 42px; }
-  .steuerung .zeile > #s-ansicht { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
-  .steuerung #s-ansicht .seg-b { flex: 1 0 auto; padding: 0 4px; font-size: .76rem; }
+  .steuerung #s-jahr .seg-b { padding: 0 6px; }
   .steuerung #f-kette { order: 4; flex: 1 1 100%; }
+  .steuerung:not(.optionen-offen) #f-kette { display: none; }
   .steuerung .feld.option { order: 5; }
-  .steuerung #s-land .seg-b { flex: 1 0 auto; min-width: 36px; white-space: nowrap; }
+  .steuerung #s-land .seg-b { flex: 1 0 auto; min-width: 32px; padding: 0 4px; }
+  .ansichten .seg { flex: 1 1 auto; }
+  .ansichten .seg-b { flex: 1 0 auto; padding: 0 8px; font-size: .78rem; }
   /* Abspielen nur bei geöffneten Einstellungen (oder solange es läuft), sonst passt Land + Jahr nicht in eine Zeile */
   .steuerung:not(.optionen-offen) #b-abspielen[aria-pressed="false"] { display: none; }
   main { padding-top: 8px; }
@@ -642,9 +642,9 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   body:not(.vollbild) #zoomleiste { order: 4; margin-left: auto; }
   /* Feststehende Leiste so flach wie möglich: Summen in einer Zeile, Datenstand steht im Diagrammtitel */
   body:not(.vollbild) .werkzeug { gap: 4px; padding: 4px 0; }
-  body:not(.vollbild) .werkzeug .btn { width: 34px; min-height: 34px; height: 34px; padding: 0; }
+  body:not(.vollbild) .werkzeug .btn { width: var(--hoehe); padding: 0; }
   body:not(.vollbild) .werkzeug .btn.zoomwert { width: 46px; min-width: 46px; font-size: .74rem; }
-  body:not(.vollbild) .werkzeug .suche { flex-basis: calc(100% - 76px); }
+  body:not(.vollbild) .werkzeug .suche { flex-basis: calc(100% - 2 * var(--hoehe) - 8px); }
   .werkzeug > .kennzahlen { gap: 3px; }
   .werkzeug .kz-gruppe { gap: 4px; }
   .werkzeug .kz-gruppe:has(.kz-land) { grid-template-columns: auto repeat(3, minmax(0, 1fr)); }
@@ -656,18 +656,20 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 }
 /* Smartphone quer: Auswahl in zwei Zeilen, flache Kennzahlen, eine Werkzeugzeile */
 @media (max-height: 520px) and (orientation: landscape) {
-  .kopfzeile { position: static; padding-top: 4px; padding-bottom: 4px; }
+  .kopfzeile { padding-top: 4px; }
+  .ansichten { padding-top: 2px; padding-bottom: 2px; }
+  body:not(.vollbild) .diagramm-spalte > .werkzeug { position: static; }
   .unterzeile { display: none; }
-  .steuerung { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 6px; }
+  .steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .steuerung .zeile { display: contents; }
   .steuerung .zeile > #s-land { order: 0; flex: 0 0 auto; flex-wrap: nowrap; }
   .steuerung .zeile > #s-bereich { order: 1; flex: 1 1 auto; }
-  .steuerung .zeile > #s-ansicht { order: 2; flex: 1 1 auto; }
   .steuerung .zeile > .seg .seg-b { flex: 1 1 auto; padding: 0 6px; }
   .steuerung .zeile > #s-land .seg-b { min-width: 36px; white-space: nowrap; }
   #s-bereich .ic, #s-ansicht .ic { display: none; }
-  .steuerung::after { content: ""; order: 3; flex: 0 0 100%; height: 0; margin-top: -6px; }
-  .steuerung #f-kette { order: 4; flex: 1 1 220px; min-width: 0; }
+  .steuerung #f-kette { order: 6; flex: 1 1 220px; min-width: 0; }
+  .steuerung:not(.optionen-offen) #f-kette { display: none; }
+  .steuerung .zeile > #b-kombi { order: 1; }
   .steuerung #f-jahr { order: 5; flex: 0 0 auto; }
   .steuerung .feld.breit select { min-width: 0; width: 100%; }
   .steuerung .feld.breit .feld-l, #l-jahr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -705,9 +707,9 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 .sz-ergebnis { min-width: 0; margin: 0; }
 .sz-ergebnis h3 { margin-top: 0; }
 .sz-ergebnis h4 { margin: 16px 0 4px; font-size: .85rem; }
-.sz-mini { position: sticky; top: calc(var(--kopf-h, 52px) - 1px); z-index: 4; margin: 0 0 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--linie); font-weight: 600; font-size: .85rem; }
+.sz-mini { position: sticky; top: var(--oben, 40px); z-index: 4; margin: 0 0 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--linie); font-weight: 600; font-size: .85rem; }
 .sz-gruppe { border: 1px solid var(--linie); border-radius: var(--rund); min-width: 0; }
-.sz-gruppe > summary { cursor: pointer; padding: 10px 12px; font-weight: 600; min-height: 40px; }
+.sz-gruppe > summary { cursor: pointer; padding: 0 12px; font-weight: 600; height: var(--hoehe); }
 .sz-gruppe-inhalt { display: grid; gap: 10px; padding: 0 12px 12px; }
 .sz-gruppe-inhalt p { margin: 0; }
 .sz-regler-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: .85rem; }
@@ -717,7 +719,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 .sz-haken input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
 .sz-haken > span > span, .sz-haken > span > strong { display: block; }
 .sz-vorlagen { display: flex; flex-wrap: wrap; gap: 6px; }
-.sz-vorlagen .btn { height: auto; min-height: 32px; white-space: normal; text-align: left; padding-block: 4px; }
+.sz-vorlagen .btn { height: auto; min-height: var(--hoehe); white-space: normal; text-align: left; padding-block: 1px; font-size: .78rem; line-height: 1.15; }
 .sz-gruppe-inhalt .feld { display: grid; gap: 4px; }
 .sz-gruppe-inhalt .feld select { max-width: 100%; min-width: 0; }
 .sz-q { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: .75rem; color: var(--text-2); }
@@ -747,7 +749,7 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
 .sz-kosten dd { margin: 0; font-weight: 600; }
 @media (min-width: 900px) {
   .sz-laender:not(.zwei) .sz-spalten { grid-template-columns: minmax(0, 1fr) minmax(360px, 560px); align-items: start; }
-  .sz-laender:not(.zwei) .sz-ergebnis { position: sticky; top: calc(var(--kopf-h, 52px) + 8px); max-height: calc(100vh - var(--kopf-h, 52px) - 24px); overflow: auto; }
+  .sz-laender:not(.zwei) .sz-ergebnis { position: sticky; top: calc(var(--oben, 40px) + 8px); max-height: calc(100vh - var(--oben, 40px) - 24px); overflow: auto; }
   .sz-laender:not(.zwei) .sz-mini { display: none; }
 }
 @media (min-width: 1100px) {
@@ -760,25 +762,31 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
   .sankey .fl { fill-opacity: 1; forced-color-adjust: none; }
 }
 @media print {
-  .steuerung, .werkzeug, .panel, .kopf-rechts, .ebenen, .auswahl-leiste, .meldung { display: none !important; }
+  .ansichten, .steuerung, .werkzeug, .panel, .kopf-rechts, .ebenen, .auswahl-leiste, .meldung { display: none !important; }
   .kopfzeile { position: static; }
   .arbeitsflaeche { grid-template-columns: 1fr; }
 }
 /* ───── Vollbild: Diagramm füllt den ganzen Bildschirm; Beenden bleibt immer sichtbar ───── */
-/* Die Navigationsleiste bleibt im Vollbild sichtbar: Ansicht, Land, Bereich und Einstellungen sind dort bedienbar */
+/* Im Vollbild gehören Fläche und Aufmerksamkeit dem Diagramm: eine Ansichtsleiste, eine Werkzeugzeile, eine Legendenzeile.
+   Land, Bereich, Jahr und Einstellungen klappt „Auswahl“ auf. */
 body.vollbild .kopfzeile, body.vollbild .fuss { display: none !important; }
-body.vollbild .steuerung { top: 0; padding-top: 8px; }
+body.vollbild #b-vb-ende { display: inline-flex; }
 body.vollbild.vb-fluss { overflow: hidden; }
-body.vollbild.vb-fluss .steuerung { position: fixed; top: 0; left: 0; right: 0; z-index: 41; padding-left: 12px; padding-right: 12px; }
+body.vollbild.vb-fluss #b-vb-ende { display: none; }
+body.vollbild.vb-fluss #b-auswahl { display: inline-flex; margin-left: auto; }
+body.vollbild.vb-fluss .ansichten { position: fixed; left: 0; right: 0; top: 0; z-index: 42; padding-left: 8px; padding-right: 8px; }
+body.vollbild.vb-fluss .steuerung { display: none; }
+body.vollbild.vb-fluss.auswahl-offen .steuerung { display: block; position: fixed; left: 0; right: 0; top: var(--vb-nav, 41px); z-index: 43; box-shadow: var(--schatten); }
+body.vollbild.vb-fluss.auswahl-offen .steuerung .feld.option:not([hidden]) { display: inline-flex; }
+body.vollbild.vb-fluss.auswahl-offen .steuerung #f-kette { display: inline-flex; }
+body.vollbild.vb-fluss.auswahl-offen #b-optionen { display: none; }
 body.vollbild.vb-fluss .kennzahlen, body.vollbild.vb-fluss .hinweise, body.vollbild.vb-fluss .sim-leiste, body.vollbild.vb-fluss .sprung, body.vollbild.vb-fluss .sprungleiste { display: none !important; }
 body.vollbild.vb-fluss main { max-width: none; padding: 0; }
-body.vollbild .werkzeug .vb-wahl { display: none !important; }
-#b-vb-ende { display: none; margin-left: auto; order: 9; }
-body.vollbild:not(.vb-fluss) #b-vb-ende { display: inline-flex; }
+@media (max-width: 700px) { #b-auswahl .ic + span { display: none; } #b-auswahl { width: var(--hoehe); padding: 0; } }
 body.vollbild .arbeitsflaeche {
-  position: fixed; inset: var(--vb-nav, 0px) 0 0 0; z-index: 40; background: var(--surface);
+  position: fixed; inset: var(--vb-nav, 41px) 0 0 0; z-index: 40; background: var(--surface);
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-  gap: 0; align-items: stretch; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  gap: 0; align-items: stretch; padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
 }
 /* Kopfzeilen (Zeile 1 bis 4) über die ganze Breite, darunter Diagramm und Legende, rechts daneben die Details */
 body.vollbild .diagramm-spalte { display: contents; }
@@ -788,19 +796,21 @@ body.vollbild .zustand { grid-area: 3 / 1 / auto / -1; }
 body.vollbild .auswahl-leiste { grid-area: 4 / 1 / auto / -1; }
 body.vollbild .diagramme { grid-area: 5 / 1; }
 body.vollbild .legende { grid-area: 6 / 1; }
-/* Werkzeuge in zwei Zeilen: oben Land, Bereich, Jahr und „Beenden“ ganz rechts, darunter die übrigen */
-.vb-wahl { flex-wrap: wrap; gap: 8px; }
+/* Werkzeuge nur als Symbole in einer Zeile; „Beenden“ steht vorne */
 body.vollbild .werkzeug-rechts { display: contents; }
-body.vollbild #b-vollbild { order: 1; margin-left: auto; }
-@media (min-width: 701px) { body.vollbild .vb-wahl { flex: 1 0 calc(100% - 150px); } }
-body.vollbild .werkzeug > *:not(.vb-wahl), body.vollbild .werkzeug-rechts > *:not(#b-vollbild) { order: 3; }
-body.vollbild .vb-wahl { order: 0; }
+body.vollbild #b-vollbild { order: -1; }
+body.vollbild .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
+body.vollbild .werkzeug .btn:not(.zoomwert) { width: var(--hoehe); padding: 0; }
 body.vollbild .werkzeug .trenner { display: none; }
 body.vollbild #b-details { margin-left: auto; }
-body.vollbild .werkzeug { flex: none; padding-bottom: 8px; margin-bottom: 0; border-bottom: 1px solid var(--linie); }
+body.vollbild .suche { flex: 0 1 220px; min-width: 110px; }
+body.vollbild .werkzeug { flex: none; gap: 4px; padding-bottom: 4px; margin-bottom: 0; border-bottom: 1px solid var(--linie); }
 body.vollbild .ebenen, body.vollbild .zustand, body.vollbild .auswahl-leiste { flex: none; margin-top: 8px; margin-bottom: 0; }
-body.vollbild .diagramme { flex: 1 1 auto; min-height: 0; overflow: auto; padding-top: 8px; align-content: start; overscroll-behavior: contain; }
-body.vollbild .legende { flex: none; margin-top: 0; padding: 8px 2px 0; border-top: 1px solid var(--linie); max-height: 30vh; overflow: auto; }
+body.vollbild .diagramm-titel { font-size: .8rem; margin-bottom: 0; }
+body.vollbild .diagramme { flex: 1 1 auto; min-height: 0; overflow: auto; padding-top: 4px; align-content: start; overscroll-behavior: contain; }
+body.vollbild .legende { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 10px; min-width: 0; margin-top: 0; padding: 2px 2px 0; border-top: 1px solid var(--linie); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
+body.vollbild .legende > *, body.vollbild .legende .leg-teil > * { flex: none; }
+body.vollbild .legende .leg-kopf { flex: none; margin: 0; }
 body.vollbild.ohne-legende .legende { display: none; }
 body.vollbild .nur-vollbild { display: inline-flex !important; }
 #b-vollbild[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: transparent; font-weight: 600; }
@@ -814,22 +824,6 @@ body.vollbild #ansicht-fluss > .panel.leer, body.vollbild.ohne-details #ansicht-
 @keyframes von-rechts { from { transform: translateX(40px); opacity: 0; } }
 body.vollbild .meldung { z-index: 50; }
 body.vollbild .tooltip { z-index: 60; }
-@media (max-height: 520px), (max-width: 700px) {
-  body.vollbild .werkzeug .btn:not(#b-vollbild):not(.zoomwert) .ic + span { display: none; }
-  body.vollbild .werkzeug .btn:not(#b-vollbild):not(.zoomwert) { width: var(--hoehe); padding: 0; }
-}
-@media (max-width: 900px) and (min-width: 701px) and (min-height: 521px) {
-  .vb-wahl .ic { display: none; }
-}
-/* Niedrige Bildschirme (Smartphone quer): Werkzeuge nur als Symbole, Legende zweizeilig und rollbar */
-@media (max-height: 520px) {
-  body.vollbild .arbeitsflaeche { padding-top: 6px; }
-  body.vollbild .werkzeug { gap: 6px; padding-bottom: 6px; }
-  body.vollbild .suche { flex: 1 1 150px; }
-  body.vollbild .legende { max-height: 52px; padding-top: 4px; }
-  body.vollbild .diagramme { padding-top: 4px; }
-  body.vollbild .diagramm-titel { font-size: .85rem; }
-}
 /* Breite Bildschirme: Details neben dem Diagramm statt darüber */
 @media (min-width: 901px) {
   body.vollbild:not(.ohne-details) .arbeitsflaeche:has(.panel:not(.leer)) { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 12px; }
@@ -837,26 +831,15 @@ body.vollbild .tooltip { z-index: 60; }
 }
 body.vollbild.blatt-offen main { padding-bottom: 0; }
 @media (max-width: 700px) {
-  body.vollbild .arbeitsflaeche { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-  body.vollbild .suche { flex: 1 1 120px; min-width: 0; }
-  body.vollbild .werkzeug { gap: 6px; }
-  /* Zeile 1: Land, Jahr, Beenden (nur Symbol); Zeile 2: Bereich; Zeile 3: Werkzeuge */
-  body.vollbild .vb-wahl { display: contents !important; }
-  body.vollbild #s-land-vb, body.vollbild #s-jahr-vb { order: 0; flex: 1 1 auto; }
-  body.vollbild #s-bereich-vb { order: 2; flex: 1 1 100%; }
-  .vb-wahl .seg-b { flex: 1 1 auto; padding: 0 6px; }
-  .vb-wahl .ic { display: none; }
-  .werkzeug-rechts > #b-vollbild[aria-pressed="true"] { width: var(--hoehe); padding: 0; }
-  .werkzeug-rechts > #b-vollbild[aria-pressed="true"] .ic + span { display: none; }
+  body.vollbild .suche { flex: 1 1 calc(100% - 3 * var(--hoehe) - 12px); min-width: 0; }
   body.vollbild #b-details { margin-left: 0; }
   body.vollbild #ansicht-fluss > .panel { position: fixed; z-index: 44; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: min(52vh, 520px); animation-name: von-unten; }
   @keyframes von-unten { from { transform: translateY(40px); opacity: 0; } }
-  body.vollbild .legende { max-height: 22vh; }
   body.vollbild.blatt-offen .diagramme { padding-bottom: min(52vh, 520px); }
 }
 
 @media (max-width: 420px) {
-  .logo, .kopf-rechts .trenner { display: none; }
+  .kopf-rechts .trenner { display: none; }
   .sprach-pille .ic { display: none; }
   .schalter-thema { width: 48px; padding: 0 6px; }
   .schalter-thema .daumen { width: 20px; height: 20px; left: 3px; }
@@ -867,16 +850,18 @@ body.vollbild.blatt-offen main { padding-bottom: 0; }
 }
 
 /* ───── Simulation ───── */
-.sim-leiste { border: 1px solid var(--saldo); border-radius: 12px; padding: 12px; margin: 0 0 12px; display: grid; gap: 8px; }
+.sim-leiste { border: 1px solid var(--saldo); border-radius: var(--rund); padding: 4px 8px; margin: 0 0 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: .8rem; }
 .sim-leiste[hidden] { display: none; }
 .sim-kopf { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.sim-kopf .btn { margin-left: auto; }
-.sim-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sim-kopf .btn { margin-left: auto; height: 28px; min-height: 28px; padding: 0 8px; font-size: .76rem; }
+.sim-kopf .btn .ic { width: 14px; height: 14px; }
+.sim-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.sim-chips .chip { flex: none; min-height: 28px; }
 .sim-leiste p { margin: 0; }
 .sim-regler { display: grid; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid var(--saldo); border-radius: 12px; }
 .sim-regler h3, .sim-regler p { margin: 0; }
 .sim-feld { display: grid; gap: 4px; }
-.sim-feld input { width: 100%; min-height: 40px; font: inherit; box-sizing: border-box; }
+.sim-feld input { width: 100%; height: var(--hoehe); font: inherit; box-sizing: border-box; }
 .sim-regler .btn { justify-self: start; }
 .sankey .kn-sim .balken { stroke: var(--saldo); stroke-width: 2.5; }
 /* Simulation: Kategorienfarben bleiben, geänderte Flüsse bekommen eine gestrichelte Kontur … */
@@ -893,8 +878,8 @@ body.vollbild.blatt-offen main { padding-bottom: 0; }
 .weltansicht { padding: 0 16px 24px; max-width: 1200px; margin: 0 auto; }
 .weltansicht h2 { font-size: 1.05rem; margin: 16px 0 4px; }
 .welt-leiste { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
-.welt-leiste .feld { flex: 1 1 200px; min-width: 0; }
-.welt-leiste select { flex: 1; min-width: 0; }
+.welt-leiste .feld { flex: 0 1 auto; min-width: 0; }
+.welt-leiste select { min-width: 0; }
 .welt-warnung { background: var(--hinweis); color: var(--hinweis-text); padding: 6px 10px; border-radius: var(--rund); }
 .welt-karte svg { display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 70vh; touch-action: pan-y; user-select: none; }
 .welt-karte.ziehbar svg { touch-action: none; cursor: grab; }
@@ -963,7 +948,7 @@ path.welt-land.gewaehlt { stroke: var(--ein); stroke-width: 2.5px; }
 .kette-zeile { display: flex; align-items: flex-start; gap: 4px; margin: 0 0 4px calc(var(--tiefe, 0) * 10px); }
 .kette-auf { flex: 0 0 32px; height: 32px; border: 1px solid var(--linie); background: var(--surface); color: var(--text); border-radius: var(--rund); cursor: pointer; font: inherit; }
 .kette-auf.leer { border: 0; background: none; }
-.kette-pos { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; min-height: 32px; padding: 4px 6px; text-align: left; font: inherit; font-size: .8rem; color: var(--text); background: var(--surface-2); border: 2px solid transparent; border-radius: var(--rund); cursor: pointer; }
+.kette-pos { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; min-height: var(--hoehe); padding: 0 6px; line-height: 1.1; align-content: center; text-align: left; font: inherit; font-size: .75rem; color: var(--text); background: var(--surface-2); border: 2px solid transparent; border-radius: var(--rund); cursor: pointer; }
 .kette-name { flex: 1 1 8rem; overflow-wrap: anywhere; }
 .kette-wert { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kette-balken { display: block; flex: 0 0 auto; height: 3px; background: var(--hub); border-radius: 2px; order: 3; }
@@ -997,7 +982,7 @@ path.welt-land.gewaehlt { stroke: var(--ein); stroke-width: 2.5px; }
 .welt-glanz { pointer-events: none; }
 
 /* Legende als Schalter und Hervorhebung */
-.legende button.leg { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: var(--rund); padding: 2px 6px; min-height: 32px; cursor: pointer; text-align: left; }
+.legende button.leg { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: var(--rund); padding: 0 6px; min-height: var(--hoehe); line-height: 1.15; cursor: pointer; text-align: left; }
 .legende button.leg:hover { border-color: var(--linie); }
 .legende button.leg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-ton); color: var(--text); }
 .legende button.leg-matt { opacity: .4; }
@@ -1139,7 +1124,8 @@ main:focus, main:focus-visible { outline: none; }
 .weltansicht { max-width: 1400px; }
 .welt-buehne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .welt-haupt { min-width: 0; }
-.welt-karte.globus svg { max-width: 100%; max-height: max(280px, min(76vh, 760px)); }
+.welt-karte.globus svg { max-width: 100%; max-height: max(320px, min(calc(100vh - 300px), 760px)); }
+@media (max-height: 520px) { .welt-karte.globus svg { max-height: calc(100vh - var(--oben, 40px) - 50px); } }
 .welt-detail { background: var(--surface-2); border-radius: var(--rund); padding: 10px 14px 16px; overflow: auto; overscroll-behavior: contain; min-width: 0; animation: von-rechts .28s cubic-bezier(.2, .8, .2, 1); font-size: .85rem; }
 .welt-detail-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .weltansicht .welt-detail-kopf h2 { margin: 0; }
@@ -1153,15 +1139,31 @@ main:focus, main:focus-visible { outline: none; }
 .welt-stromlegende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
 .welt-stromlegende span::before { content: ""; display: inline-block; width: 16px; border-top: 3px solid var(--k3); margin-right: 6px; vertical-align: middle; }
 .welt-stromlegende .defizit::before { border-color: var(--k4); }
-.welt-strom { fill: none; stroke: var(--k3); stroke-linecap: round; opacity: .9; vector-effect: non-scaling-stroke; }
-.welt-strom.defizit { stroke: var(--k4); }
+.welt-strom { --strom: var(--k3); fill: none; transition: opacity .2s; }
+.welt-strom.defizit { --strom: var(--k4); }
+.welt-strom path { fill: none; stroke: var(--strom); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.welt-strom .welt-schein { opacity: .14; }
+.welt-strom .welt-lauf { stroke: color-mix(in srgb, var(--strom) 35%, #fff); stroke-dasharray: 1 22; filter: drop-shadow(0 0 3px var(--strom)); pointer-events: none; animation: welt-hinaus 1.8s linear infinite; }
+.welt-strom .welt-lauf.herein { animation-name: welt-herein; }
+.welt-strom .welt-lauf.tempo2 { animation-duration: 1.3s; }
+.welt-strom .welt-lauf.tempo3 { animation-duration: .9s; }
+@keyframes welt-hinaus { to { stroke-dashoffset: -23px; } }
+@keyframes welt-herein { to { stroke-dashoffset: 23px; } }
+.welt-handel:has(.welt-strom:hover) .welt-strom:not(:hover) { opacity: .25; }
+.welt-strom:hover .welt-schein { opacity: .35; }
+.welt-ziel { fill: var(--strom); stroke: var(--surface); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.welt-ursprung { fill: var(--text); pointer-events: none; }
+.welt-puls { fill: none; stroke: var(--text); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: welt-puls 2.4s ease-out infinite; pointer-events: none; }
+@keyframes welt-puls { from { transform: scale(.5); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+.welt-marke { fill: var(--text); stroke: var(--surface); paint-order: stroke; stroke-linejoin: round; font-weight: 600; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .welt-strom .welt-lauf, .welt-puls { animation: none; } }
 path.welt-land.offen { stroke: var(--text); stroke-width: 2.5px; }
 @media (min-width: 861px), (min-width: 600px) and (max-height: 520px) {
   .welt-buehne.mit-detail { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
   .welt-detail { max-height: max(320px, calc(76vh + 60px)); }
 }
 @media (max-width: 860px) and (min-height: 521px), (max-width: 599px) {
-  .welt-detail { position: fixed; top: var(--kopf-h, 52px); right: 0; bottom: 0; z-index: 30; width: min(340px, 88vw); border-radius: var(--rund) 0 0 var(--rund); box-shadow: var(--schatten); border-left: 1px solid var(--linie); }
+  .welt-detail { position: fixed; top: calc(var(--kopf-h, 52px) + var(--oben, 40px)); right: 0; bottom: 0; z-index: 30; width: min(340px, 88vw); border-radius: var(--rund) 0 0 var(--rund); box-shadow: var(--schatten); border-left: 1px solid var(--linie); }
 }
 
 /* ───── Freie Arbeitsfläche: Das Diagramm ist ein Fenster auf eine unbegrenzte Fläche ───── */
@@ -1169,16 +1171,42 @@ path.welt-land.offen { stroke: var(--text); stroke-width: 2.5px; }
 body.vollbild .huelle:has(svg.sankey) { touch-action: none; }
 /* Zwei Finger auf Leisten zoomen nicht die ganze Anwendung */
 .steuerung, .werkzeug, body.vollbild .legende { touch-action: pan-x pan-y; }
-/* Niedrige Bildschirme im Vollbild: die Navigation als eine seitlich rollbare Zeile */
+
+/* Niedrige Bildschirme: auch die aufgeklappte Auswahl bleibt flach */
 @media (max-height: 520px) {
-  body.vollbild .steuerung { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-top: 4px; padding-bottom: 4px; }
-  body.vollbild .steuerung .zeile { display: contents; }
-  body.vollbild .steuerung::after { display: none; }
-  body.vollbild .steuerung .zeile > *, body.vollbild .steuerung .zeile > #s-ansicht { flex: 0 0 auto; order: 0; flex-wrap: nowrap; overflow: visible; }
-  body.vollbild .steuerung .feld.breit select { width: 230px; }
+  body.vollbild.vb-fluss.auswahl-offen .steuerung { max-height: calc(100vh - 41px); overflow: auto; }
 }
-/* Smartphone hoch im Vollbild: Ansichten und Jahr bleiben, Bereich, Land und Gliederung klappt der Einstellungsknopf auf */
-@media (max-width: 700px) and (min-height: 521px) {
-  body.vollbild.vb-fluss .steuerung:not(.optionen-offen) :is(#s-bereich, #s-land, #b-kombi, #f-kette) { display: none; }
-  body.vollbild .legende { max-height: 96px; }
+/* Filterzeilen der übrigen Ansichten auf dem Smartphone: zwei gleich breite Spalten, Beschriftung darüber */
+@media (max-width: 700px) {
+  .welt-leiste, .um-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  .welt-leiste .feld, .um-wahl .um-feld { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; }
+  .welt-leiste select, .um-wahl select { width: 100%; max-width: 100%; min-width: 0; }
 }
+/* Zwei Finger auf Leisten zoomen nicht die ganze Anwendung */
+.ansichten { touch-action: pan-x pan-y; }
+
+/* Höchstmaß auch für zweizeilige Einträge */
+.legende button.leg { font-size: .75rem; line-height: 1.1; }
+.kette-pos { row-gap: 0; line-height: 1.05; font-size: .72rem; }
+.kette-balken { height: 2px; }
+/* Summen kompakt, wo sie nicht in der Werkzeugleiste stehen */
+@media (max-width: 1100px), (max-height: 699px) {
+  #kennzahlen .kz { padding: 2px 8px; }
+  #kennzahlen .kz-t, #kennzahlen .kz-d, #kennzahlen .kz-s { font-size: .68rem; line-height: 1.25; }
+  #kennzahlen .kz-w { font-size: .9rem; white-space: nowrap; }
+}
+.welt-rang summary { padding-top: 0; padding-bottom: 0; height: var(--hoehe); }
+/* Kette: eine Zeile je Eintrag (voller Name im Hinweistext), Balken am unteren Rand */
+.kette-pos { position: relative; flex-wrap: nowrap; align-items: center; height: var(--hoehe); }
+.kette-pos::after { display: none; }
+.kette-pos .kette-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kette-pos .kette-wert { flex: none; white-space: nowrap; }
+.kette-pos .kette-balken { position: absolute; left: 6px; bottom: 1px; max-width: calc(100% - 12px); }
+details.um-quellen > summary, .umweltansicht details > summary { height: var(--hoehe); min-height: 0; padding-top: 0; padding-bottom: 0; }
+/* Sehr schmal (320 px): lange Einträge einzeilig kürzen statt dreizeilig werden */
+@media (max-width: 360px) {
+  .legende button.leg, .welt-name { display: inline-block; max-width: 100%; height: var(--hoehe); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .welt-name { max-width: 96px; }
+  details > summary { font-size: .74rem; line-height: 1.1; max-height: var(--hoehe); overflow: hidden; }
+}
+@media (max-width: 700px), (max-height: 520px) { .sim-kopf > span:not(.sim-schluessel) { display: none; } }
