@@ -205,6 +205,8 @@ body.ohne-details .panel { display: none; }
 .naht .btn { margin-top: 4px; }
 .naht .tabelle-huelle { margin: 4px 0; }
 .gliederung-teil { display: flex; margin: 0 0 8px; }
+.art-hinweis { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px; }
+.art-hinweis p { margin: 0; }
 .legende .leg-teil { display: contents; }
 /* Die Zoomleiste schwebt nie über den Werkzeugen oder Sprungmarken */
 body:not(.vollbild) .diagramm-spalte > .werkzeug, .sprungleiste { position: relative; z-index: 4; }

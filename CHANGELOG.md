@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.5.1] - 2026-12-22
+
+### Fixed
+
+- Combined view: expanding the levies showed D.21, D.51, D.59 and D.613 at twice their value and dropped the node
+  "Taxes". Government revenue now has the same structure and values as in the government view; what sectors pay is a
+  column of its own in front of it, and what others than government receive is a separate item. Single views and data
+  were not affected
+- Combined view: columns are no longer squeezed; the diagram scrolls sideways instead
+
+### Added
+
+- Expenditure by type (ESA 2010) says what it shows and offers a button back to expenditure by function
+- `tools/check-model.js` verifies every node value against the source rows, in every expansion, and that the combined
+  view matches the government view
+
 ## [1.5.0] - 2026-12-22
 
 ### Added

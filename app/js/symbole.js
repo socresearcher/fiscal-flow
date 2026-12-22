@@ -41,7 +41,7 @@
   FF.symbol = function (ds, dim, id) {
     // Verbundene Ansicht: Sektoren und andere Empfänger tragen die Symbole aus der Wirtschaft
     const sektoren = ds.simId && (dim === "sektor" || (dim === "staat" && id !== "S13"));
-    const m = sektoren ? ZUORDNUNG.wirtschaft.sektor : (ZUORDNUNG[ds.bereich] || {})[dim];
+    const m = sektoren ? ZUORDNUNG.wirtschaft.sektor : ds.simId && dim === "abgabe" ? ZUORDNUNG.wirtschaft.abgabe : (ZUORDNUNG[ds.bereich] || {})[dim];
     const D = FF.modell.vorbereiten(ds).dims[dim];
     if (!m || !D || !D.map.has(id)) return null;
     const pf = D.pfad(id);

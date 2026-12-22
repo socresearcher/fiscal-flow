@@ -245,11 +245,23 @@
        die der anderen fehlen, anteilig weiter. Am Saldo (Staat, Systeme) wird nichts weitergegeben – dort entsteht
        das Defizit oder der Überschuss. Bei der Wirtschaftsleistung gelten beide Seiten als Identität. */
     const sim = zust.sim && Object.keys(zust.sim).length ? zust.sim : null;
-    const weitergabe = paare.map((p, pi) => {
-      if (!sim) return [];
-      const out = [];
-      for (const [qi, s_] of [[pi - 1, p.i], [pi + 1, p.i + 1]]) {
-        const q = paare[qi];
+    /* Faktor aus den Änderungen, die eine angrenzende Tabelle weitergibt */
+    const vonNachbarn = (liste, z) => J.map((_, j) => liste.reduce((x, g) => {
+      const key = z[g.ixP];
+      let e = g.unterhalb.get(key);
+      if (!e) for (const n of g.D.pfad(key).slice().reverse()) if ((e = g.genau.get(n))) break;
+      return e && e.roh[j] ? x * (e.neu[j] / e.roh[j]) : x;
+    }, 1));
+    const weitergabe = paare.map(() => []);
+    // Verbunden liegen Zahler und Staat zwei Tabellen auseinander: Dort wird über mehrere Tabellen weitergereicht.
+    const richtungen = [-1, 1];
+    for (const richtung of richtungen) {
+      const empfangen = paare.map(() => []);
+      const folge = paare.map((_, i) => i);
+      if (richtung > 0) folge.reverse();
+      for (const pi of folge) {
+        if (!sim) break;
+        const p = paare[pi], qi = pi + richtung, q = paare[qi], s_ = richtung < 0 ? p.i : p.i + 1;
         if (!q || (mitBilanz && s_ === hub && ds.bereich !== "wirtschaft")) continue;
         const dim = ST[s_], D = V.dims[dim];
         const ixQ = q.f.dims.indexOf(dim), ixP = p.f.dims.indexOf(dim);
@@ -257,29 +269,25 @@
         const zaehle = (karte, key, w, f) => {
           let e = karte.get(key);
           if (!e) karte.set(key, (e = { roh: J.map(() => 0), neu: J.map(() => 0) }));
-          w.forEach((v, j) => { if (v != null) { e.roh[j] += v; e.neu[j] += v * f; } });
+          w.forEach((v, j) => { if (v != null) { e.roh[j] += v; e.neu[j] += v * (typeof f === "number" ? f : f[j]); } });
         };
         for (const z of q.f.zeilen) {
           if (!zeileOk(q.f, z)) continue;
-          const f = zeilenFaktor(V, q.f, z, sim, p.f.dims);
+          let f = zeilenFaktor(V, q.f, z, sim, p.f.dims);
+          if (ds.simId) f = vonNachbarn(empfangen[qi], z).map((x) => x * f);
           const w = z[z.length - 1];
           zaehle(genau, z[ixQ], w, f);
           for (const n of D.pfad(z[ixQ])) zaehle(unterhalb, n, w, f);
         }
-        out.push({ ixP, D, unterhalb, genau });
+        empfangen[pi].push({ ixP, D, unterhalb, genau });
       }
-      return out;
-    });
+      empfangen.forEach((e, i) => weitergabe[i].push(...e));
+    }
     const simuliert = (pi, z) => {
       const w = z[z.length - 1];
       if (!sim) return w;
       const x = J.map(() => zeilenFaktor(V, paare[pi].f, z, sim));
-      for (const g of weitergabe[pi]) {
-        const key = z[g.ixP];
-        let e = g.unterhalb.get(key);
-        if (!e) for (const n of g.D.pfad(key).slice().reverse()) if ((e = g.genau.get(n))) break;
-        if (e) J.forEach((_, j) => { if (e.roh[j]) x[j] *= e.neu[j] / e.roh[j]; });
-      }
+      vonNachbarn(weitergabe[pi], z).forEach((f, j) => { x[j] *= f; });
       return w.map((v, j) => (v == null ? null : v * x[j]));
     };
 

@@ -706,7 +706,8 @@
       const auswahlKeys = new Set([...auswahl.values()].filter((x) => x.ds === g.ds).map((x) => x.k.key));
       FF.sankey.zeichne(huelle, g, {
         ji, vgl, faerbung: Z.faerbung, einheit: Z.einheit, hoehe: H || hoeheFuer([g]), zoom: Z.zoom, ky: kyListe[i], massstabJahre,
-        minSpalte: laender && window.innerWidth >= 1100 ? 140 : null,
+        // Verbunden stehen mehr Spalten nebeneinander: nicht stauchen, sondern waagrecht rollen
+        minSpalte: g.ds.simId ? 200 : laender && window.innerWidth >= 1100 ? 140 : null,
         animiert, auswahl: auswahlKeys, tooltip,
         geaendert: new Set(FF.sim.aenderungen(simVon(g.ds)).map((x) => x.dim + ":" + x.id)),
         aktiv: detail && detail.dsId === g.ds.id ? detail.key : null,
@@ -739,8 +740,18 @@
     const offen = !!(box && box.open);
     if (box) box.remove();
     karte.querySelector(".gliederung-teil")?.remove();
-    if (!verbunden()) return;
+    karte.querySelector(".art-hinweis")?.remove();
     const titel = karte.querySelector(".diagramm-titel");
+    // Ausgabenarten und Aufgabenbereiche sind leicht zu verwechseln: sagen, was man sieht, und den Weg zurück anbieten
+    if (g.ds.bereich === "staat" && ketteFuer(g.ds) === "esvg") {
+      const hinweis = h("div", "art-hinweis");
+      h("p", "klein", t("Ausgabenarten (ESVG 2010): wofür der Staat wirtschaftlich zahlt, etwa Arbeitnehmerentgelt oder Vermögenseinkommen (vor allem Zinsen). Bildung, Verteidigung und öffentliche Sicherheit zeigt die Gliederung nach Aufgabenbereichen."), hinweis);
+      const b = h("button", "btn umbruch", t("Nach Aufgabenbereichen zeigen"), hinweis);
+      b.type = "button";
+      b.addEventListener("click", () => { Z.kette.staat = "cofog"; detail = null; auswahl.clear(); alles(); });
+      karte.insertBefore(hinweis, titel);
+    }
+    if (!verbunden()) return;
     const zahlen = (kopf, zeilen) => {
       const tab = h("table", "daten kompakt", null, h("div", "tabelle-huelle", null, box));
       const tr = h("tr", null, null, h("thead", null, null, tab));
@@ -768,7 +779,7 @@
     if (g.ds.simId) {
       anfang("belegt", t("Wirtschaft → Staat: durchgängig belegt für D.2, D.5 und D.61"));
       const p = FF.verbund.pruefung(g.ds.land, ji);
-      h("p", "klein", t("Die Abgaben fließen von den zahlenden Sektoren zum Staat oder an andere Empfänger. Welcher Sektor welchen Teil an den Staat zahlt, veröffentlichen die Quellen nicht. Andere Einnahmen des Staates haben keinen zahlenden Sektor und beginnen erst bei der Einnahmeart."), box);
+      h("p", "klein", t("Die zweite Spalte zeigt, was die Sektoren je Abgabe zahlen. Was der Staat davon erhält, führt in seine Einnahmen, gegliedert wie in der Staatsansicht; der Rest geht an andere Empfänger. Welcher Sektor welchen Teil an den Staat zahlt, veröffentlichen die Quellen nicht. Andere Einnahmen des Staates haben keinen zahlenden Sektor und beginnen erst bei der Einnahmeart."), box);
       zahlen([t("Abgabe"), t("gezahlt"), t("an den Staat"), t("an andere"), t("Rundungsdifferenz")], p.map((x) => [x.name, x.gezahlt, x.staat, x.andere, null]));
       // Differenzen sind wenige Millionen: in Mio. € zeigen, nicht in Mrd. wegrunden
       [...box.querySelectorAll("tbody tr")].forEach((r, i) => { r.lastChild.textContent = FF.fmt.mio(p[i].gezahlt - p[i].staat - p[i].andere); });

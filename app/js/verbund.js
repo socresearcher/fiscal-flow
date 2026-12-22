@@ -1,5 +1,5 @@
 /* Mehrere Bereiche in einer Ansicht.
-   Wirtschaft + Staat wird zu einem durchgängigen Datensatz: zahlende Sektoren → Abgabe bzw. Einnahmeart → Staat → Ausgaben.
+   Wirtschaft + Staat wird zu einem durchgängigen Datensatz: zahlende Sektoren → gezahlte Abgabe → Einnahmen des Staates → Staat → Ausgaben.
    Er besteht ausschließlich aus Zeilen der beiden amtlichen Datensätze; nichts wird geschätzt, aufgeteilt oder angeglichen.
    Zum Sozialschutz gibt es keinen veröffentlichten Übergang (andere Abgrenzung): Dort steht eine Nahtstelle ohne Band. */
 (function (FF) {
@@ -20,28 +20,43 @@
     const quellen = (...fs) => [...new Set(fs.flatMap((f) => f.quellen || []))];
     const staatKnoten = s.dims.staat.knoten[0];
     const andere = w.dims.empfaenger.knoten.filter((k) => k.id !== "S13" && erhalten.zeilen.some((z) => z[1] === k.id));
-    // Was andere als der Staat erhalten, steht als eigener Teil unter der Abgabe: So bleibt die Abgabe aufklappbar
     const rest = erhalten.zeilen.filter((z) => z[1] !== "S13" && z[2].some((v) => v));
-    const zusatz = ABGABEN.filter((a) => rest.some((z) => z[0] === a))
-      .map((a) => ({ id: a + "_andere", name: FF.t("an andere Empfänger"), eltern: a }));
+    const addiere = (zeilen, schluessel) => {
+      const m = new Map();
+      for (const z of zeilen) {
+        const k = schluessel(z), alt = m.get(k) || FF.daten.jahre.map(() => null);
+        m.set(k, alt.map((v, j) => (z[2][j] == null ? v : (v || 0) + z[2][j])));
+      }
+      return [...m.entries()];
+    };
+    // Die Einnahmen des Staates bleiben Gliederung und Werte der Staatsansicht. Davor steht als eigene Stufe, was die
+    // Sektoren je Abgabe zahlen; was andere als der Staat erhalten, läuft in eine eigene Position außerhalb seines Baums.
+    const V = FF.modell.vorbereiten(s).dims.ein;
+    const zumStaat = [];
+    for (const z of einnahmen.zeilen) {
+      const a = V.pfad(z[0]).find((x) => ABGABEN.includes(x));
+      if (a) zumStaat.push([a, z[0], z[2]]);
+    }
+    const zuAnderen = addiere(rest, (z) => z[0]).map(([a, werte]) => [a, "ANDERE", werte]);
     const dims = {
       sektor: w.dims.sektor,
-      // D.2, D.5, D.61 stehen hier für alles, was die Sektoren zahlen: Das muss an der Position selbst stehen
-      ein: Object.assign({}, s.dims.ein, { knoten: s.dims.ein.knoten.map((k) => (zusatz.some((x) => x.eltern === k.id)
-        ? Object.assign({}, k, { hinweis: FF.t("Verbundene Ansicht: Betrag, den alle Sektoren zahlen. Er enthält auch, was andere als der Staat erhalten.") }) : k)).concat(zusatz) }),
+      abgabe: Object.assign({}, w.dims.abgabe, { name: FF.t("Gezahlte Abgaben"), kurz: FF.t("Gezahlt"),
+        knoten: w.dims.abgabe.knoten.map((k) => Object.assign({}, k, { name: FF.t("{name}, gezahlt", { name: k.name }) })) }),
+      ein: Object.assign({}, s.dims.ein, { knoten: s.dims.ein.knoten.concat([{ id: "ANDERE", name: FF.t("an andere Empfänger") }]) }),
       staat: Object.assign({}, s.dims.staat, { name: FF.t("Staat und andere Empfänger"), kurz: FF.t("Empfänger"),
         knoten: [staatKnoten].concat(andere.map((k) => ({ id: k.id, name: k.name }))) }),
       cofog: s.dims.cofog,
       ausart: s.dims.ausart,
     };
     const fakten = [
-      Object.assign({}, gezahlt, { id: "v-gezahlt", dims: ["sektor", "ein"] }),
-      // Einnahmen des Staates wie in der Staatsansicht, dazu die Abgaben, die andere Sektoren erhalten
-      Object.assign({}, einnahmen, { id: "v-empfaenger", jahre, quellen: quellen(einnahmen, erhalten), hinweis: null,
-        zeilen: einnahmen.zeilen.concat(rest.map((z) => [z[0] + "_andere", z[1], z[2]])) }),
+      Object.assign({}, gezahlt, { id: "v-gezahlt" }),
+      Object.assign({}, einnahmen, { id: "v-abgabe", dims: ["abgabe", "ein"], jahre, quellen: quellen(einnahmen, erhalten), hinweis: null,
+        zeilen: zumStaat.concat(zuAnderen) }),
+      Object.assign({}, einnahmen, { id: "v-empfaenger", jahre, quellen: quellen(einnahmen, erhalten),
+        zeilen: einnahmen.zeilen.concat(addiere(rest, (z) => z[1]).map(([e, werte]) => ["ANDERE", e, werte])) }),
     ].concat(s.fakten.filter((f) => f !== einnahmen).map((f) => Object.assign({}, f, { id: "v-" + f.id })));
-    const kette = (k) => ({ id: k.id, name: FF.t("Sektoren → {kette}", { kette: k.name }), dims: ["sektor"].concat(k.dims), bilanz: "staat",
-      legende: k.legende });
+    const kette = (k) => ({ id: k.id, name: FF.t("Sektoren → {kette}", { kette: k.name }), dims: ["sektor", "abgabe"].concat(k.dims),
+      bilanz: "staat", legende: k.legende });
     const status = {};
     for (const j of FF.daten.jahre) status[j] = [...new Set([s.jahrStatus[j], w.jahrStatus[j]].filter(Boolean))].join(" · ");
     const jahrFest = {};

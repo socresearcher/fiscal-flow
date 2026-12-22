@@ -104,6 +104,63 @@ for (const land of ["AT", "DE"]) {
     }
   });
 }
+/* 4. Jede Position zeigt die Summe der Zeilen unter ihr (keine Doppelzählung), in jeder Aufklappung. Verbunden
+   zeigen die Positionen des Staates genau dieselben Werte wie in der Staatsansicht. */
+let nw = 0;
+const zustand = (ds, alle) => ({ offen: Object.fromEntries(Object.entries(ds.dims).map(([d, v]) => [d, alle ? v.knoten.map((k) => k.id) : (v.offen || []).slice()])),
+  versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: true, intern: false, schwelle: 0 });
+for (const ds of DS) {
+  const V = FF.modell.vorbereiten(ds);
+  for (const kette of ds.ketten) {
+    FF.daten.jahre.forEach((jahr, ji) => {
+      const schlange = [zustand(ds, false), zustand(ds, true)], erledigt = new Set();
+      while (schlange.length) {
+        const z = schlange.shift(), g = FF.modell.baue(ds, kette.id, jahr, z);
+        if (g.fehler) continue;
+        for (const k of g.knoten) {
+          const D = V.dims[k.dim];
+          if (k.kannAuf && !erledigt.has(k.key)) {
+            erledigt.add(k.key);
+            schlange.push(Object.assign({}, z, { offen: Object.assign({}, z.offen, { [k.dim]: z.offen[k.dim].concat([k.id]) }) }));
+          }
+          if (k.art === "saldo" || !D.map.has(k.id) || k.werte[ji] == null) continue;
+          const soll = [];
+          for (const p of g.paare) {
+            if (k.dim !== p.a && k.dim !== p.b) continue;
+            const f = ds.fakten.find((x) => x.id === p.fakt), ix = f.dims.indexOf(k.dim);
+            let s = null;
+            for (const r of f.zeilen) {
+              if (f.dims.some((d, i) => V.dims[d].map.get(r[i]).internAb) || !D.pfad(r[ix]).includes(k.id)) continue;
+              if (r[r.length - 1][ji] != null) s = (s || 0) + r[r.length - 1][ji];
+            }
+            if (s != null) soll.push(s);
+          }
+          nw++;
+          if (soll.length && Math.min(...soll.map((s) => Math.abs(k.werte[ji] - s))) > Math.max(3, Math.abs(k.werte[ji]) * 0.001)) {
+            probleme.push(`${ds.id} ${kette.id} ${jahr} ${k.key}: zeigt ${Math.round(k.werte[ji])}, Zeilen ${soll.map(Math.round)}`);
+          }
+        }
+      }
+    });
+  }
+}
+for (const land of ["AT", "DE"]) {
+  const v = FF.verbund.datensatz(land), s = FF.daten.datensaetze.find((d) => d.id === land + "-staat");
+  for (const kette of s.ketten) {
+    FF.daten.jahre.forEach((jahr, ji) => {
+      for (const alle of [false, true]) {
+        const a = FF.modell.baue(s, kette.id, jahr, zustand(s, alle)), b = FF.modell.baue(v, kette.id, jahr, zustand(v, alle));
+        if (a.fehler || b.fehler) continue;
+        for (const k of a.knoten) {
+          nw++;
+          const x = b.knoten.find((y) => y.key === k.key);
+          if (!x || Math.abs((x.werte[ji] || 0) - (k.werte[ji] || 0)) > 3) probleme.push(`${land} ${jahr} ${kette.id} ${k.key}: verbunden weicht von der Staatsansicht ab`);
+        }
+      }
+    });
+  }
+}
+console.log("Positionswerte geprüft:", nw);
 console.log("Nahtstellen geprüft:", nv);
 console.log("Änderungen geprüft:", n, "Probleme:", probleme.length);
 console.log(probleme.slice(0, 40).join("\n"));

@@ -40,7 +40,7 @@ Run `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
-English version. Version 1.5.0: 596 cross-checks, 0 deviations.
+English version. Version 1.5.1: 596 cross-checks, 0 deviations.
 
 ## Known gaps
 
@@ -50,7 +50,7 @@ English version. Version 1.5.0: 596 cross-checks, 0 deviations.
   diagram, and the app shows a note.
 - Provisional and estimated values are marked in the app. They can change with later revisions.
 
-## Combined view: what is linked and what is not (1.5.0)
+## Combined view: what is linked and what is not (since 1.5.0)
 
 The combined view adds no data. It rearranges rows of the existing tables; `node tools/check-model.js` verifies this.
 
@@ -62,7 +62,16 @@ The combined view adds no data. It rearranges rows of the existing tables; `node
 | GDP production and income distribution → paying sectors | No published key. Not linked. |
 | Government → social protection | Different statistics and scope (ESSPROS, German social budget). Not linked; values are shown side by side and are not added or reconciled. |
 
-The node of D.2, D.5 and D.61 shows what all sectors pay. The part received by others than government is a child item of its own.
+The column "Paid" shows what all sectors pay per levy (D.2, D.5, D.61). Government revenue follows as its own column, with
+the same structure and values as in the government view; the part received by others than government leads to a separate
+item and is not part of government revenue (changed in 1.5.1).
+
+## Expenditure: by function and by type
+
+Government expenditure appears in two breakdowns of the same total: by function (COFOG: education, defence, public order
+and so on) and by type (ESA 2010 economic categories: compensation of employees D.1, intermediate consumption P.2,
+property income D.4, mainly interest, and so on). D.1 and D.4 paid are expenditure items; D.4 received is revenue. The
+two breakdowns are never mixed, and their totals agree for both countries in all three years.
 
 Checks at the economy–government interface, EUR million (paid − government − others is source rounding; the last column compares government accounts with the sector accounts):
 
