@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-22
+
+### Added
+
+- Flow diagram: every item except the balance can be raised or lowered in its details (per cent or amount). The
+  diagram, the totals and the balance are recalculated at once; official data stay untouched. Changes are kept for
+  the browser session, in all views and areas. They are not part of shared links, undo or the time series view
+- `tools/check-model.js` checks every expand button and the simulation
+
+### Fixed
+
+- Expand buttons without effect: sub-items of the social protection functions (all expenditure functions on the
+  right-hand side) did not appear; neither did German income benefits under an open parent level
+
 ## [1.3.1] - 2026-12-22
 
 ### Changed

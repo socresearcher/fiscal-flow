@@ -154,6 +154,8 @@
     if (k.intern) h("p", "hinweis", FF.t("Interne Zahlung zwischen Systemen: nicht additiv zu den übrigen Werten."), ziel);
     if (k.kontext) h("p", "hinweis", FF.t("Kontext: Diese Werte lassen sich nicht nach dem gewählten Fokus aufteilen und zeigen den gesamten Fluss."), ziel);
     if (k.art === "saldo") h("p", "hinweis", FF.t("Saldo, kein Zahlungsstrom: Differenz zwischen Einnahmen und Ausgaben der angeschlossenen Positionen. Im Diagramm schraffiert und unten abgesetzt."), ziel);
+    if (ctx.sim) FF.sim.regler(ziel, ctx.sim);
+    else if (k.art === "saldo") h("p", "hinweis", FF.t("Der Saldo lässt sich nicht direkt ändern: Er ergibt sich aus den Änderungen an Einnahmen und Ausgaben."), ziel);
     bedeutung(ziel, ds, k, D);
 
     // Aktionen
@@ -203,7 +205,7 @@
 
     // Bestandteile
     if (D && D.map.has(k.id) && D.kinder.has(k.id)) {
-      const z = FF.modell.zusammensetzung(ds, graph, k.dim, k.id, ctx.intern);
+      const z = FF.modell.zusammensetzung(ds, graph, k.dim, k.id, ctx.intern, FF.sim.fuer(ds.id));
       if (z && z.kinder.length) {
         h("h3", null, FF.t("Bestandteile {jahr}", { jahr: J[graph.ji] }), ziel);
         const liste = h("ul", "bestandteile", null, ziel);
@@ -280,6 +282,7 @@
     const ul = h("ul", "tipps-ic", null, ziel);
     for (const [ic, t] of [
       ["plus-circle", "Der Kreis neben einer Position klappt Unterpositionen auf oder zu."],
+      ["regler", "In den Details einer Position lässt sich ihr Betrag ändern: eine Simulation, die bis zum Schließen der Sitzung bleibt."],
       ["fokus", "„Fokus“ zeigt nur die Flüsse durch eine Position."],
       ["merge", "Mit Strg-Klick mehrere Positionen vormerken und zusammenführen."],
       ["search", "Taste / öffnet die Suche nach Positionen."],

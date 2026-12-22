@@ -81,6 +81,18 @@
     return { stufen: st, hinweise };
   }
 
+  /* ───────────── Simulation ───────────── */
+  /* Faktor einer Faktenzeile: Produkt der Änderungen aller betroffenen Positionen und ihrer übergeordneten.
+     „ohne“ lässt Gliederungen weg, die eine andere Tabelle schon selbst berücksichtigt. */
+  function zeilenFaktor(V, f, z, sim, ohne) {
+    let x = 1;
+    f.dims.forEach((d, i) => {
+      if (ohne && ohne.includes(d)) return;
+      for (const n of V.dims[d].pfad(z[i])) x *= sim[d + ":" + n] || 1;
+    });
+    return x;
+  }
+
   /* ───────────── Graph bauen ───────────── */
   function baue(ds, ketteId, jahr, zust) {
     const V = vorbereiten(ds);
@@ -167,6 +179,12 @@
           if (grob[d].has(id)) flag[d].set(id, [...grob[d].get(id)][0]);
           else if (zust.zwischen && hatTabelle(si, std)) flag[d].set(id, std);
         }
+        // Eine gröbere Zwischenebene darf auf der Gegenseite keine übergeordnete Zwischenebene haben: Sonst lägen
+        // Ober- und Unterpositionen in derselben Spalte und die Unterpositionen verschwänden. Die obere entfällt dann.
+        for (const [id, sei] of flag[d]) {
+          if (!grob[d].has(id)) continue;
+          for (const oben of V.dims[d].pfad(id).slice(0, -1)) if (flag[d].has(oben) && flag[d].get(oben) !== sei) flag[d].delete(oben);
+        }
       });
       break;
     }
@@ -223,6 +241,48 @@
     let fokus = zust.fokus && ST.includes(zust.fokus.dim) ? zust.fokus : null;
     const fokusStufe = fokus ? ST.indexOf(fokus.dim) : -1;
 
+    /* Simulation: Wo zwei Tabellen an einer Stufe ohne Saldo anschließen, gibt die eine Änderungen an Gliederungen,
+       die der anderen fehlen, anteilig weiter. Am Saldo (Staat, Systeme) wird nichts weitergegeben – dort entsteht
+       das Defizit oder der Überschuss. Bei der Wirtschaftsleistung gelten beide Seiten als Identität. */
+    const sim = zust.sim && Object.keys(zust.sim).length ? zust.sim : null;
+    const weitergabe = paare.map((p, pi) => {
+      if (!sim) return [];
+      const out = [];
+      for (const [qi, s_] of [[pi - 1, p.i], [pi + 1, p.i + 1]]) {
+        const q = paare[qi];
+        if (!q || (mitBilanz && s_ === hub && ds.bereich !== "wirtschaft")) continue;
+        const dim = ST[s_], D = V.dims[dim];
+        const ixQ = q.f.dims.indexOf(dim), ixP = p.f.dims.indexOf(dim);
+        const unterhalb = new Map(), genau = new Map();
+        const zaehle = (karte, key, w, f) => {
+          let e = karte.get(key);
+          if (!e) karte.set(key, (e = { roh: J.map(() => 0), neu: J.map(() => 0) }));
+          w.forEach((v, j) => { if (v != null) { e.roh[j] += v; e.neu[j] += v * f; } });
+        };
+        for (const z of q.f.zeilen) {
+          if (!zeileOk(q.f, z)) continue;
+          const f = zeilenFaktor(V, q.f, z, sim, p.f.dims);
+          const w = z[z.length - 1];
+          zaehle(genau, z[ixQ], w, f);
+          for (const n of D.pfad(z[ixQ])) zaehle(unterhalb, n, w, f);
+        }
+        out.push({ ixP, D, unterhalb, genau });
+      }
+      return out;
+    });
+    const simuliert = (pi, z) => {
+      const w = z[z.length - 1];
+      if (!sim) return w;
+      const x = J.map(() => zeilenFaktor(V, paare[pi].f, z, sim));
+      for (const g of weitergabe[pi]) {
+        const key = z[g.ixP];
+        let e = g.unterhalb.get(key);
+        if (!e) for (const n of g.D.pfad(key).slice().reverse()) if ((e = g.genau.get(n))) break;
+        if (e) J.forEach((_, j) => { if (e.roh[j]) x[j] *= e.neu[j] / e.roh[j]; });
+      }
+      return w.map((v, j) => (v == null ? null : v * x[j]));
+    };
+
     /* Flüsse aggregieren */
     const links = new Map();
     const addLink = (q, z, werte, art, seite, extra) => {
@@ -253,7 +313,7 @@
         if (offenSet[d].has(x) && !fx) continue;
         const g = gruppenVon[d].get(x) || (autoGruppen[d] && autoGruppen[d].get(x));
         const ziel = g ? g.id : x;
-        const k = d + ":" + ziel + "|" + d + ":" + prev;
+        const k = d + ":" + ziel + "\t" + d + ":" + prev; // Kennungen enthalten „|“, darum Tabulator als Trenner
         if (!eigen.has(k)) eigen.set(k, J.map(() => null));
         w.forEach((v, j) => { if (v != null) eigen.get(k)[j] = (eigen.get(k)[j] || 0) + v; });
         if (fx === seite) { prev = x; continue; }
@@ -281,8 +341,8 @@
         if (fokus && fd >= 0 && !unter(fokus.dim, z[fd], fokus.id)) continue;
         if (kontext && nahe && !nahe.has(abbild(naheDim, z[naheIx], naheSeite))) continue;
         const ka = abbild(p.a, z[p.ia], "R"), kb = abbild(p.b, z[p.ib], "L");
-        const w = z[z.length - 1];
-        if (!w.some((v) => v)) continue;
+        if (!z[z.length - 1].some((v) => v)) continue;
+        const w = simuliert(pi, z);
         if (p.i === 0) abstieg(p.a, z[p.ia], ka, "R", w);
         if (p.i + 1 === ST.length - 1) abstieg(p.b, z[p.ib], kb, "L", w);
         addLink(p.a + ":" + ka, p.b + ":" + kb, w, kontext ? "kontext" : "fluss", seiteVon(p.i), { quelle: p.f.id });
@@ -321,7 +381,7 @@
       knotenInfo(dz, iz);
     }
     for (const k of eigen.keys()) {
-      const [kind] = k.split("|");
+      const [kind] = k.split("\t");
       const [d, id] = teile(kind);
       knotenInfo(d, id);
     }
@@ -360,7 +420,7 @@
     for (const e of ebenenLinks) {
       const s_ = e.eltern.flagSeite;
       const rand = (s_ === "R" && e.kind.stufe === 0) || (s_ === "L" && e.kind.stufe === ST.length - 1);
-      const w = rand ? (eigen.get(e.kind.key + "|" + e.eltern.key) || J.map(() => null))
+      const w = rand ? (eigen.get(e.kind.key + "\t" + e.eltern.key) || J.map(() => null))
         : s_ === "R" ? summe(e.kind.key, "ein") : summe(e.kind.key, "aus");
       if (s_ === "R") addLink(e.kind.key, e.eltern.key, w, "ebene", seiteVon(e.kind.stufe));
       else addLink(e.eltern.key, e.kind.key, w, "ebene", seiteVon(e.kind.stufe));
@@ -498,7 +558,7 @@
   function kurzName(n) { return n.length > 34 ? n.slice(0, 32) + "…" : n; }
 
   /* Zusammensetzung eines Knotens nach Kindern (für die Detailansicht), aus der feinsten angrenzenden Tabelle */
-  function zusammensetzung(ds, graph, dim, id, intern) {
+  function zusammensetzung(ds, graph, dim, id, intern, sim) {
     const V = vorbereiten(ds);
     const D = V.dims[dim];
     if (!D || !D.kinder.has(id)) return null;
@@ -526,7 +586,8 @@
       if (!ok) continue;
       const c = pf[i + 1];
       if (!out.has(c)) out.set(c, J.map(() => null));
-      z[z.length - 1].forEach((v, j) => { if (v != null) out.get(c)[j] = (out.get(c)[j] || 0) + v; });
+      const x = sim ? zeilenFaktor(V, best.f, z, sim) : 1;
+      z[z.length - 1].forEach((v, j) => { if (v != null) out.get(c)[j] = (out.get(c)[j] || 0) + v * x; });
     }
     return { fakt: best.f.id, kinder: [...out.entries()].map(([c, w]) => ({ id: c, name: D.map.get(c).name, werte: w })).sort((a, b) => D.map.get(a.id).ord - D.map.get(b.id).ord) };
   }

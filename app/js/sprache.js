@@ -10,6 +10,28 @@
 (function (FF) {
   "use strict";
   const EN = {
+    // Simulation im Flussdiagramm
+    "In den Details einer Position lässt sich ihr Betrag ändern: eine Simulation, die bis zum Schließen der Sitzung bleibt.": "The details of an item let you change its amount: a simulation that lasts until the session is closed.",
+    "Simulation": "Simulation",
+    "Änderung in Prozent": "Change in per cent",
+    "Prozent (auch über 100)": "Per cent (may exceed 100)",
+    "Betrag {jahr} in Mio. €": "Amount {jahr} in € million",
+    "Amtlich: {wert}": "Official: {wert}",
+    "Simulation: {wert}": "Simulation: {wert}",
+    "Eigene Änderung: {p}": "Your change: {p}",
+    "Amtlichen Wert herstellen": "Restore official value",
+    "Gerechnet wird statisch, für alle Jahre mit demselben Prozentsatz. Die Änderungen bleiben für diese Browser-Sitzung erhalten.": "Static calculation, with the same percentage for all years. Changes are kept for this browser session.",
+    "Der Saldo lässt sich nicht direkt ändern: Er ergibt sich aus den Änderungen an Einnahmen und Ausgaben.": "The balance cannot be changed directly: it results from the changes to revenue and expenditure.",
+    "Simulation aktiv": "Simulation active",
+    "Der Zeitverlauf zeigt weiterhin die amtlichen Werte.": "The time series still shows the official values.",
+    "Das Diagramm zeigt geänderte Werte. Die amtlichen Daten bleiben unverändert.": "The diagram shows changed values. The official data remain untouched.",
+    "Alle Änderungen verwerfen": "Discard all changes",
+    "Zuflüsse": "Inflows",
+    "Abflüsse": "Outflows",
+    "amtlich {wert}": "official {wert}",
+    "Änderung zurücknehmen: {name}": "Undo change: {name}",
+    "{n} Änderung(en) betreffen eine Gliederung, die dieses Diagramm nicht enthält. Sie bleiben gespeichert.": "{n} change(s) concern a breakdown this diagram does not contain. They remain saved.",
+    "{n} weitere Änderung(en) in anderen Bereichen oder Ländern sind gespeichert.": "{n} more change(s) in other areas or countries are saved.",
     // Szenarien
     "Szenarien: Stellschrauben und ihre Wirkung": "Scenarios: policy levers and their effect",
     "Szenarien": "Scenarios",

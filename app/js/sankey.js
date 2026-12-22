@@ -235,7 +235,7 @@
     const platzIn = (col) => (col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - (knopfSpalten.has(col) ? 28 : 7);
     const symbolSpalten = new Set(L.knoten.filter((k) => platzIn(k.col) >= 108 && modus.get(k.key) && symbolVon(k)).map((k) => k.col));
     for (const k of L.knoten) {
-      const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : ""),
+      const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : "") + (opt.geaendert && opt.geaendert.has(k.key) ? " kn-sim" : ""),
         tabindex: "0", role: "button", "data-key": k.key,
         "aria-label": `${k.name}: ${FF.fmt.wert(k.werte[opt.ji], opt.einheit, basis(k))}` + (k.kannAuf ? ", " + FF.t("aufklappbar") : k.offen ? ", " + FF.t("aufgeklappt") : "") }, gK);
       el("rect", { x: k.x0 - 6, y: k.y0 - 3, width: L.nb + 12, height: Math.max(k.h, 1) + 6, class: "treffer" }, g);

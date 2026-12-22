@@ -137,9 +137,10 @@
     if (!liste.some((k) => k.id === id)) id = liste[0].id;
     return id;
   }
-  function modellZustand(ds) {
+  function modellZustand(ds, amtlich) {
     const s = sicht(ds);
-    return { offen: s.offen, versteckt: s.versteckt, gruppen: s.gruppen, aus: s.aus, fokus: s.fokus, zwischen: Z.zwischen, intern: Z.intern, schwelle: Z.schwelle };
+    return { offen: s.offen, versteckt: s.versteckt, gruppen: s.gruppen, aus: s.aus, fokus: s.fokus, zwischen: Z.zwischen, intern: Z.intern, schwelle: Z.schwelle,
+      sim: amtlich ? null : FF.sim.fuer(ds.id) };
   }
 
   /* ───────── Steuerleiste ───────── */
@@ -652,6 +653,7 @@
         ji, vgl, faerbung: Z.faerbung, einheit: Z.einheit, hoehe: H, zoom: Z.zoom, ky: kyListe[i], massstabJahre,
         minSpalte: gs.length > 1 && window.innerWidth >= 1100 ? 140 : null,
         animiert, auswahl: auswahlKeys, tooltip,
+        geaendert: new Set(FF.sim.aenderungen(g.ds.id).map((x) => x.dim + ":" + x.id)),
         aktiv: detail && detail.dsId === g.ds.id ? detail.key : null,
         beiAuf: (k) => umschalten(g.ds, k),
         basis: (k) => (Z.einheit === "bip" ? g.ds.bip.werte[Z.jahr] : Z.einheit === "anteil" ? spaltenSumme(g, k) : null),
@@ -767,6 +769,7 @@
       const ds = g.ds;
       FF.panel.knoten(panel, {
         ds, graph: g, k, einheit: Z.einheit, intern: Z.intern, istGruppe: k.art === "gruppe", schliessen,
+        sim: simRegler(g, k),
         inAuswahl: auswahl.has(ds.id + "|" + k.key),
         versteckbar: k.art !== "saldo" && k.art !== "auto" && g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo").length > 1,
         aktionen: {
@@ -811,6 +814,100 @@
     if (r.top < oben + 8 || r.top + 40 > unten) roller.scrollBy({ top: mitte - (oben + unten) / 2, behavior: weniger() ? "auto" : "smooth" });
   }
 
+  /* ───────── Simulation ───────── */
+  const amtlicherGraph = (ds) => FF.modell.baue(ds, ketteId(), Z.jahr, modellZustand(ds, true));
+  function simRegler(g, k) {
+    if (k.art === "saldo") return null;
+    const ds = g.ds, ids = k.mitglieder ? k.mitglieder.slice() : [k.id];
+    const basis = amtlicherGraph(ds);
+    const alt = basis.fehler ? null : basis.knoten.find((x) => x.key === k.key);
+    const wert = () => {
+      const neu = graphen.find((x) => x && !x.fehler && x.ds === ds);
+      const kn = neu && neu.knoten.find((x) => x.key === k.key);
+      return kn ? kn.werte[neu.ji] : null;
+    };
+    return {
+      dsId: ds.id, dim: k.dim, ids, wert, amtlich: alt ? alt.werte[basis.ji] : null, jahr: Z.jahr,
+      beiEingabe: () => { baueGraphen(); hinweiseAnzeigen(); simLeiste(); zeichneAlle(false); hervorheben(detail); },
+      beiEnde: (fokusId) => {
+        const panel = $("panel"), oben = panel.scrollTop;
+        alles(false);
+        panel.scrollTop = oben;
+        const e = document.getElementById(fokusId);
+        if (e && !e.disabled) e.focus({ preventScroll: true });
+      },
+    };
+  }
+  /* Summen der linken und rechten Seite eines Graphen im gewählten Jahr */
+  function seitenSummen(g) {
+    const erste = g.stufen[0] + ":", letzte = g.stufen[g.stufen.length - 1] + ":";
+    let ein = 0, aus = 0;
+    for (const l of g.links) {
+      if (l.art !== "fluss") continue;
+      if (l.q.startsWith(erste)) ein += l.werte[g.ji] || 0;
+      if (l.z.startsWith(letzte)) aus += l.werte[g.ji] || 0;
+    }
+    return { ein, aus };
+  }
+  function simLeiste() {
+    const ziel = $("sim-leiste");
+    ziel.replaceChildren();
+    const dsListe = aktiveDs().filter((ds) => FF.sim.aenderungen(ds.id).length);
+    const sichtbar = FF.sim.anzahl() > 0 && (Z.ansicht === "fluss" || Z.ansicht === "zeit");
+    ziel.hidden = !sichtbar;
+    if (!sichtbar) return;
+    const kopf = h("div", "sim-kopf", null, ziel);
+    h("strong", null, t("Simulation aktiv"), kopf);
+    h("span", null, t(Z.ansicht === "zeit" ? "Der Zeitverlauf zeigt weiterhin die amtlichen Werte." : "Das Diagramm zeigt geänderte Werte. Die amtlichen Daten bleiben unverändert."), kopf);
+    const alle = h("button", "btn", null, kopf);
+    alle.type = "button";
+    alle.id = "sim-alle";
+    alle.appendChild(FF.icon("undo"));
+    h("span", null, t("Alle Änderungen verwerfen"), alle);
+    alle.addEventListener("click", () => { FF.sim.loesche(); alles(false); });
+    const andere = FF.sim.anzahl() - dsListe.reduce((s, ds) => s + FF.sim.aenderungen(ds.id).length, 0);
+    if (Z.ansicht !== "fluss") return;
+    for (const ds of dsListe) {
+      const V = FF.modell.vorbereiten(ds);
+      const pre = Z.land === "AT-DE" ? ds.land + ": " : "";
+      const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
+      const basis = g && amtlicherGraph(ds);
+      if (g && basis && !basis.fehler && !g.fokus) {
+        const a = seitenSummen(basis), n = seitenSummen(g);
+        const wirtschaft = ds.bereich === "wirtschaft";
+        const zeilen = [[wirtschaft ? "Zuflüsse" : "Einnahmen", a.ein, n.ein], [wirtschaft ? "Abflüsse" : "Ausgaben", a.aus, n.aus]];
+        if (!wirtschaft) zeilen.push(["Saldo", a.ein - a.aus, n.ein - n.aus]);
+        // Die Karten darunter zeigen nur amtliche Summen; hier stehen beide nebeneinander
+        $("kennzahlen").hidden = true;
+        const box = h("div", "sim-summen", null, ziel);
+        for (const [name, alt, neu] of zeilen) {
+          const d = neu - alt;
+          const zelle = h("div", "sim-summe", null, box);
+          h("span", "klein", pre + t(name), zelle);
+          h("b", null, FF.fmt.wert(neu, "mrd"), zelle);
+          h("span", "klein", t("amtlich {wert}", { wert: FF.fmt.wert(alt, "mrd") }) + " (" + (d > 0.5 ? "+" : d < -0.5 ? "−" : "±") + FF.fmt.wert(Math.abs(d), "mrd") + ")", zelle);
+        }
+      }
+      const chips = h("div", "sim-chips", null, ziel);
+      const imBild = new Set(g ? g.paare.flatMap((p) => ds.fakten.find((f) => f.id === p.fakt).dims) : []);
+      let fremd = 0;
+      for (const x of FF.sim.aenderungen(ds.id)) {
+        const k = V.dims[x.dim] && V.dims[x.dim].map.get(x.id);
+        if (!imBild.has(x.dim)) fremd++;
+        const titel = t("Änderung zurücknehmen: {name}", { name: k ? k.name : x.id });
+        const b = h("button", "chip", null, chips);
+        b.type = "button";
+        b.title = titel;
+        b.setAttribute("aria-label", titel);
+        h("span", null, `${pre}${k ? k.name : x.id}: ${FF.sim.prozentText(x.f)}`, b);
+        b.appendChild(FF.icon("x", "x"));
+        b.addEventListener("click", () => { FF.sim.setze(ds.id, x.dim, [x.id], 1); alles(false); });
+      }
+      if (fremd) h("p", "klein", pre + t("{n} Änderung(en) betreffen eine Gliederung, die dieses Diagramm nicht enthält. Sie bleiben gespeichert.", { n: fremd }), ziel);
+    }
+    if (andere) h("p", "klein", t("{n} weitere Änderung(en) in anderen Bereichen oder Ländern sind gespeichert.", { n: andere }), ziel);
+  }
+
   function hinweiseAnzeigen() {
     const ziel = $("hinweise");
     ziel.replaceChildren();
@@ -842,7 +939,7 @@
     optionen($("w-zeitdim"), dims.map((d) => [d, dsListe[0].dims[d].name]), dim);
     optionen($("w-von"), J.map((j) => [j, j]), Z.von);
     optionen($("w-bis"), J.map((j) => [j, j]), Z.bis);
-    const bloecke = dsListe.map((ds) => ({ ds, land: ds.land, daten: FF.vergleich.reihen(ds, kid, dim, modellZustand(ds)) }));
+    const bloecke = dsListe.map((ds) => ({ ds, land: ds.land, daten: FF.vergleich.reihen(ds, kid, dim, modellZustand(ds, true)) }));
     const info = [];
     for (const b of bloecke) b.daten.herkunft.forEach((hk, ji) => { if (hk) info.push(t("{land} {jahr}: Werte aus „{name}“", { land: b.land, jahr: J[ji], name: hk })); });
     for (const b of bloecke) b.daten.summe.forEach((s, ji) => { if (s == null) info.push(t("{land} {jahr}: keine Daten", { land: b.land, jahr: J[ji] })); });
@@ -974,6 +1071,7 @@
     $("kennzahlen").hidden = Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien";
     baueGraphen();
     hinweiseAnzeigen();
+    simLeiste();
     // „Zurücksetzen“ nur anbieten, wenn die Ansicht vom Standard abweicht
     $("b-zuruecksetzen").disabled = aktiveDs().every((ds) => JSON.stringify(normalSicht(ds, sicht(ds))) === JSON.stringify(normalSicht(ds, standardSicht(ds))));
     if (Z.ansicht === "fluss") {
