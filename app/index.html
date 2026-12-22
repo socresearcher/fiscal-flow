@@ -9,7 +9,7 @@
   <title>Fiscal Flow – economic output, public finances and social protection in Austria and Germany 2023–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in Austria and Germany from 2023 to 2025, with sources and cross-checks.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css?v=1.4.1">
+  <link rel="stylesheet" href="css/app.css?v=1.5.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -37,6 +37,7 @@
     <div class="zeile">
       <div class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land"></div>
       <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
+      <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
       <div class="seg" role="radiogroup" aria-label="View" data-t-label="Ansicht" id="s-ansicht"></div>
     </div>
     <div class="zeile" id="z-einstellungen">
@@ -73,6 +74,7 @@
           <div class="vb-wahl nur-vollbild">
             <span class="seg" role="radiogroup" aria-label="Country" data-t-label="Land" id="s-land-vb"></span>
             <span class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich-vb"></span>
+            <button type="button" class="btn icon kombi" id="b-kombi-vb" aria-pressed="false"><span data-ic="merge"></span></button>
             <span class="seg" role="radiogroup" aria-label="Year" data-t-label="Jahr" id="s-jahr-vb"></span>
           </div>
           <div class="suche" role="search">
@@ -91,6 +93,7 @@
           </span>
         </div>
         <div class="ebenen" id="ebenen" hidden></div>
+        <div class="sprungleiste" id="sprung" role="group" aria-label="Jump to part" data-t-label="Zu einem Teil springen" hidden></div>
         <div class="zustand" id="zustand"></div>
         <div class="auswahl-leiste" id="auswahl" hidden></div>
         <div class="diagramme" id="diagramme"></div>
@@ -157,6 +160,7 @@
           <li><span data-ic="eye-off"></span><span>Hide: remove an item and its flows; the chips above the diagram bring it back.</span></li>
           <li><span data-ic="merge"></span><span>Merge: mark items of the same stage (Ctrl-click or Shift-click) and combine them into a group; Split undoes this.</span></li>
           <li><span data-ic="layers"></span><span>Levels: level of detail per stage, intermediate levels, bundling of small items.</span></li>
+          <li><span data-ic="merge"></span><span>Combine: show economy, government and social protection together. Economy and government are linked where official data allow it; other parts are separated by a marked seam without a band.</span></li>
           <li><span data-ic="search"></span><span>Search: find any item; the app expands the path to it.</span></li>
           <li><span data-ic="link"></span><span>The address contains the whole view. Copy the link to share or save it.</span></li>
         </ul>
@@ -194,6 +198,7 @@
           <li><span data-ic="eye-off"></span><span>Ausblenden: Position samt Flüssen entfernen; Chips über dem Diagramm blenden sie wieder ein.</span></li>
           <li><span data-ic="merge"></span><span>Zusammenführen: Positionen derselben Stufe vormerken (Strg- oder Umschalt-Klick) und zu einer Gruppe verbinden; Auftrennen macht das rückgängig.</span></li>
           <li><span data-ic="layers"></span><span>Ebenen: Gliederungstiefe je Stufe, Zwischenebenen, kleine Positionen bündeln.</span></li>
+          <li><span data-ic="merge"></span><span>Verbinden: Wirtschaft, Staat und Sozialschutz gemeinsam zeigen. Wirtschaft und Staat sind verbunden, soweit amtliche Daten das belegen; sonst trennt eine gekennzeichnete Nahtstelle ohne Band.</span></li>
           <li><span data-ic="search"></span><span>Suche: jede Position finden; die App klappt den Weg dorthin auf.</span></li>
           <li><span data-ic="link"></span><span>Die Adresse enthält die ganze Ansicht. Den Link kopieren, um sie zu teilen oder zu speichern.</span></li>
         </ul>
@@ -278,23 +283,24 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=1.4.1"></script>
-  <script src="daten/texte-en.js?v=1.4.1"></script>
-  <script src="daten/szenarien.js?v=1.4.1"></script>
-  <script src="js/icons.js?v=1.4.1"></script>
-  <script src="js/symbole.js?v=1.4.1"></script>
-  <script src="js/sprache.js?v=1.4.1"></script>
-  <script src="js/adresse.js?v=1.4.1"></script>
-  <script src="js/format.js?v=1.4.1"></script>
-  <script src="js/modell.js?v=1.4.1"></script>
-  <script src="js/simulation.js?v=1.4.1"></script>
-  <script src="js/gesten.js?v=1.4.1"></script>
-  <script src="js/layout.js?v=1.4.1"></script>
-  <script src="js/sankey.js?v=1.4.1"></script>
-  <script src="js/vergleich.js?v=1.4.1"></script>
-  <script src="js/panel.js?v=1.4.1"></script>
-  <script src="js/ueberleitung.js?v=1.4.1"></script>
-  <script src="js/szenarien.js?v=1.4.1"></script>
-  <script src="js/app.js?v=1.4.1"></script>
+  <script src="daten/fiskaldaten.js?v=1.5.0"></script>
+  <script src="daten/texte-en.js?v=1.5.0"></script>
+  <script src="daten/szenarien.js?v=1.5.0"></script>
+  <script src="js/icons.js?v=1.5.0"></script>
+  <script src="js/symbole.js?v=1.5.0"></script>
+  <script src="js/sprache.js?v=1.5.0"></script>
+  <script src="js/adresse.js?v=1.5.0"></script>
+  <script src="js/format.js?v=1.5.0"></script>
+  <script src="js/modell.js?v=1.5.0"></script>
+  <script src="js/simulation.js?v=1.5.0"></script>
+  <script src="js/gesten.js?v=1.5.0"></script>
+  <script src="js/verbund.js?v=1.5.0"></script>
+  <script src="js/layout.js?v=1.5.0"></script>
+  <script src="js/sankey.js?v=1.5.0"></script>
+  <script src="js/vergleich.js?v=1.5.0"></script>
+  <script src="js/panel.js?v=1.5.0"></script>
+  <script src="js/ueberleitung.js?v=1.5.0"></script>
+  <script src="js/szenarien.js?v=1.5.0"></script>
+  <script src="js/app.js?v=1.5.0"></script>
 </body>
 </html>

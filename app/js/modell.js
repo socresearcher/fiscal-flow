@@ -343,7 +343,8 @@
         const ka = abbild(p.a, z[p.ia], "R"), kb = abbild(p.b, z[p.ib], "L");
         if (!z[z.length - 1].some((v) => v)) continue;
         const w = simuliert(pi, z);
-        if (p.i === 0) abstieg(p.a, z[p.ia], ka, "R", w);
+        // Verbunden beginnen manche Einnahmen erst an der zweiten Stufe: Ebenenwerte auch dort sammeln
+        if (p.i === 0 || ds.simId) abstieg(p.a, z[p.ia], ka, "R", w);
         if (p.i + 1 === ST.length - 1) abstieg(p.b, z[p.ib], kb, "L", w);
         addLink(p.a + ":" + ka, p.b + ":" + kb, w, kontext ? "kontext" : "fluss", seiteVon(p.i), { quelle: p.f.id });
         erreicht[p.i].add(ka);
@@ -420,8 +421,9 @@
     for (const e of ebenenLinks) {
       const s_ = e.eltern.flagSeite;
       const rand = (s_ === "R" && e.kind.stufe === 0) || (s_ === "L" && e.kind.stufe === ST.length - 1);
-      const w = rand ? (eigen.get(e.kind.key + "\t" + e.eltern.key) || J.map(() => null))
-        : s_ === "R" ? summe(e.kind.key, "ein") : summe(e.kind.key, "aus");
+      const gesammelt = () => eigen.get(e.kind.key + "\t" + e.eltern.key) || J.map(() => null);
+      let w = rand ? gesammelt() : s_ === "R" ? summe(e.kind.key, "ein") : summe(e.kind.key, "aus");
+      if (ds.simId && s_ === "R" && w.every((v) => v == null)) w = gesammelt();
       if (s_ === "R") addLink(e.kind.key, e.eltern.key, w, "ebene", seiteVon(e.kind.stufe));
       else addLink(e.eltern.key, e.kind.key, w, "ebene", seiteVon(e.kind.stufe));
     }

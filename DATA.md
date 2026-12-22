@@ -40,7 +40,7 @@ Run `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no
-English version. Version 1.4.1: 596 cross-checks, 0 deviations.
+English version. Version 1.5.0: 596 cross-checks, 0 deviations.
 
 ## Known gaps
 
@@ -49,3 +49,40 @@ English version. Version 1.4.1: 596 cross-checks, 0 deviations.
   (benefits) and 0.4% (financing) below the 2023 totals in the Sozialbudget 2025. Both versions are never mixed in one
   diagram, and the app shows a note.
 - Provisional and estimated values are marked in the app. They can change with later revisions.
+
+## Combined view: what is linked and what is not (1.5.0)
+
+The combined view adds no data. It rearranges rows of the existing tables; `node tools/check-model.js` verifies this.
+
+| Interface | Status |
+|---|---|
+| Economy → government, D.2, D.5, D.61 | Linked. Sector accounts (nasa_10_nf_tr) and government revenue (gov_10a_main) agree up to source rounding. |
+| Paying sector → government | Not published per sector. The diagram runs sector → levy → government or other recipients; it never assigns a share of one sector to government. |
+| Other government revenue (P.11–P.131, D.4, transfers, D.91) | No paying sector published; the flows start at the type of revenue. |
+| GDP production and income distribution → paying sectors | No published key. Not linked. |
+| Government → social protection | Different statistics and scope (ESSPROS, German social budget). Not linked; values are shown side by side and are not added or reconciled. |
+
+The node of D.2, D.5 and D.61 shows what all sectors pay. The part received by others than government is a child item of its own.
+
+Checks at the economy–government interface, EUR million (paid − government − others is source rounding; the last column compares government accounts with the sector accounts):
+
+| Country | Year | Levy | Paid by sectors | To government | To others | Paid − distributed | Government accounts − sector accounts |
+|---|---|---|---:|---:|---:|---:|---:|
+| AT | 2023 | D2 | 66,333 | 65,458 | 875 | -0.1 | 0.1 |
+| AT | 2023 | D5 | 66,228 | 66,028 | 200 | -0.4 | 0.4 |
+| AT | 2023 | D61 | 79,803 | 73,258 | 6,546 | -0.5 | 0.5 |
+| AT | 2024 | D2 | 67,959 | 67,446 | 514 | -0.6 | -0.4 |
+| AT | 2024 | D5 | 69,500 | 69,304 | 196 | 0.4 | -0.4 |
+| AT | 2024 | D61 | 85,929 | 78,991 | 6,937 | 0.8 | 0.2 |
+| AT | 2025 | D2 | 72,666 | 71,993 | 673 | 0.3 | -0.3 |
+| AT | 2025 | D5 | 71,728 | 71,524 | 204 | -0.2 | 0.2 |
+| AT | 2025 | D61 | 90,651 | 83,119 | 7,532 | -0.4 | 0.4 |
+| DE | 2023 | D2 | 437,066 | 428,790 | 8,276 | 0.0 | 0.0 |
+| DE | 2023 | D5 | 534,776 | 534,052 | 724 | 0.0 | 0.0 |
+| DE | 2023 | D61 | 875,787 | 710,845 | 164,942 | 0.0 | 0.0 |
+| DE | 2024 | D2 | 449,220 | 443,702 | 5,518 | 0.0 | 0.0 |
+| DE | 2024 | D5 | 554,208 | 553,452 | 756 | 0.0 | 0.0 |
+| DE | 2024 | D61 | 927,497 | 756,749 | 170,748 | 0.0 | 0.0 |
+| DE | 2025 | D2 | 465,847 | 459,921 | 5,926 | 0.0 | 0.0 |
+| DE | 2025 | D5 | 572,411 | 571,625 | 786 | 0.0 | 0.0 |
+| DE | 2025 | D61 | 998,164 | 823,069 | 175,095 | 0.0 | 0.0 |

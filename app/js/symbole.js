@@ -39,7 +39,9 @@
     },
   };
   FF.symbol = function (ds, dim, id) {
-    const m = (ZUORDNUNG[ds.bereich] || {})[dim];
+    // Verbundene Ansicht: Sektoren und andere Empfänger tragen die Symbole aus der Wirtschaft
+    const sektoren = ds.simId && (dim === "sektor" || (dim === "staat" && id !== "S13"));
+    const m = sektoren ? ZUORDNUNG.wirtschaft.sektor : (ZUORDNUNG[ds.bereich] || {})[dim];
     const D = FF.modell.vorbereiten(ds).dims[dim];
     if (!m || !D || !D.map.has(id)) return null;
     const pf = D.pfad(id);

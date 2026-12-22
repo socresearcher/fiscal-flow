@@ -173,7 +173,7 @@
     }
 
     // Zusammenhang mit anderen Bereichen
-    const bruecken = FF.ueberleitung.fuer(ds.id, k.dim, k.id);
+    const bruecken = FF.ueberleitung.fuer(ds.simId || ds.id, k.dim, k.id);
     if (bruecken.length && aktionen.ueberleitung) {
       const kasten = h("div", "verbindung", null, ziel);
       h("p", null, FF.t("Diese Größe steht auch in einem anderen Bereich, dort mit anderer Abgrenzung. Die Überleitung zeigt, wie die Werte zusammenhängen."), kasten);
@@ -205,7 +205,7 @@
 
     // Bestandteile
     if (D && D.map.has(k.id) && D.kinder.has(k.id)) {
-      const z = FF.modell.zusammensetzung(ds, graph, k.dim, k.id, ctx.intern, FF.sim.fuer(ds.id));
+      const z = FF.modell.zusammensetzung(ds, graph, k.dim, k.id, ctx.intern, FF.sim.fuer(ds.simId || ds.id));
       if (z && z.kinder.length) {
         h("h3", null, FF.t("Bestandteile {jahr}", { jahr: J[graph.ji] }), ziel);
         const liste = h("ul", "bestandteile", null, ziel);

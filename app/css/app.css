@@ -194,6 +194,22 @@ body.ohne-details .panel { display: none; }
 #zoomleiste .btn { border-color: transparent; }
 /* „Zurücksetzen“ erscheint nur, wenn es etwas zurückzusetzen gibt */
 #b-zuruecksetzen:disabled { display: none; }
+/* Verbundene Bereiche */
+.kombi[aria-pressed="true"] { background: var(--accent-ton); color: var(--accent); }
+.kombi[hidden], .sprungleiste[hidden] { display: none; }
+.sprungleiste { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.diagramm-karte { scroll-margin-top: calc(var(--kopf-h, 56px) + 8px); }
+.naht { border: 1px solid var(--linie); border-radius: var(--rund); padding: 8px 12px; margin: 0 0 8px; }
+.naht.offen { border-style: dashed; }
+.naht summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.naht .btn { margin-top: 4px; }
+.naht .tabelle-huelle { margin: 4px 0; }
+.gliederung-teil { display: flex; margin: 0 0 8px; }
+.legende .leg-teil { display: contents; }
+/* Die Zoomleiste schwebt nie über den Werkzeugen oder Sprungmarken */
+body:not(.vollbild) .diagramm-spalte > .werkzeug, .sprungleiste { position: relative; z-index: 4; }
+/* Vollbild verbunden: zwei Legenden dürfen das Diagramm nicht verdrängen */
+body.vollbild .legende:has(.leg-teil) { max-height: 18vh; overflow-y: auto; }
 
 /* ───── Suche ───── */
 .suche { position: relative; flex: 0 1 240px; min-width: 160px; }
@@ -716,7 +732,7 @@ table.sz-tab th:first-child { text-align: left; font-weight: 400; }
 }
 /* ───── Vollbild: Diagramm füllt den ganzen Bildschirm; Beenden bleibt immer sichtbar ───── */
 body.vollbild { overflow: hidden; }
-body.vollbild .kopfzeile, body.vollbild .steuerung, body.vollbild .kennzahlen, body.vollbild .hinweise, body.vollbild .fuss, body.vollbild .sprung { display: none !important; }
+body.vollbild .kopfzeile, body.vollbild .steuerung, body.vollbild .kennzahlen, body.vollbild .hinweise, body.vollbild .fuss, body.vollbild .sprung, body.vollbild .sprungleiste { display: none !important; }
 body.vollbild main { max-width: none; padding: 0; }
 body.vollbild .arbeitsflaeche {
   position: fixed; inset: 0; z-index: 40; background: var(--surface);

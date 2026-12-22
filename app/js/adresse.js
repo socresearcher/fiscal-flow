@@ -64,6 +64,8 @@
     wenn(Z.land !== S.land, "country", LAND[Z.land]);
     wenn(!ueb && Z.ansicht !== S.ansicht, "view", ANSICHT[Z.ansicht]);
     if (Z.ansicht === "szenarien") wenn(FF.szenarien.alsText(Z.sz), "s", FF.szenarien.alsText(Z.sz));
+    const kombi = Z.ansicht === "fluss" && Z.kombi;
+    wenn(kombi, "combine", kombi ? kombi.join(",") : "");
     if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
@@ -79,7 +81,9 @@
         wenn(Z.schwelle !== S.schwelle, "bundle", String(Z.schwelle));
         for (const [feld, name] of Object.entries(SCHALTER)) wenn(Z[feld] !== S[feld], name, Z[feld] ? "1" : "0");
         const laender = Z.land === "AT-DE" ? ["AT", "DE"] : [Z.land];
-        for (const l of laender) {
+        if (kombi) {
+          for (const ds of FF.verbund.teile(Z.land, kombi)) if (Z.sicht[ds.id]) sichtParameter(Z.sicht[ds.id], sichtStandard(ds.id), "." + ds.id.slice(3), p);
+        } else for (const l of laender) {
           const id = l + "-" + Z.bereich;
           if (Z.sicht[id]) sichtParameter(Z.sicht[id], sichtStandard(id), laender.length > 1 ? "." + l.toLowerCase() : "", p);
         }
@@ -114,7 +118,12 @@
     if (z.bereich) {
       z.sicht = {};
       const land = z.land || "AT";
-      for (const l of land === "AT-DE" ? ["AT", "DE"] : [land]) {
+      nimm("combine", (v) => { z.kombi = v.split(","); });
+      if (z.kombi) for (const teil of ["verbund", "wirtschaft", "staat", "sozial"]) {
+        const s = sichtLesen(q, "." + teil);
+        if (s) z.sicht[land + "-" + teil] = s;
+      }
+      else for (const l of land === "AT-DE" ? ["AT", "DE"] : [land]) {
         const s = sichtLesen(q, land === "AT-DE" ? "." + l.toLowerCase() : "");
         if (s) z.sicht[l + "-" + z.bereich] = s;
       }

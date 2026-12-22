@@ -65,7 +65,7 @@
     const rang = [...summen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map((e) => e[0]);
     // Reihenfolge der Slots = Baumreihenfolge der 8 größten (stabil)
     const ds0 = FF.daten.datensaetze.find((d) => d.bereich === bereich && d.dims[dim]);
-    const ord = new Map(ds0.dims[dim].knoten.map((k, i) => [k.id, i]));
+    const ord = new Map(ds0 ? ds0.dims[dim].knoten.map((k, i) => [k.id, i]) : []); // Sektoren der verbundenen Ansicht bleiben neutral
     rang.sort((a, b) => (ord.get(a) ?? 0) - (ord.get(b) ?? 0));
     const m = new Map(rang.map((id, i) => [id, i]));
     katCache.set(key, m);

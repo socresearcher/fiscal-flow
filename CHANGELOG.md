@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-22
+
+### Added
+
+- Combine areas: economy, government and social protection can be shown together, in any combination (one country)
+- Economy and government form one continuous flow diagram: paying sectors, levy, government and other recipients,
+  expenditure
+- Seams: each part states what is documented at its interface. Government and social protection have no published link,
+  so no band is drawn; comparison values are listed without calculation
+- Jump buttons between the parts, one common scale, shared simulation between the combined and the government view
+
 ## [1.4.1] - 2026-12-22
 
 ### Fixed

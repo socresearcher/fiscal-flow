@@ -244,7 +244,7 @@
     const ji = J.indexOf(jahr);
     for (const ds of dsListe) {
       const gruppe = h("div", "kz-gruppe", null, ziel);
-      if (dsListe.length > 1) h("div", "kz-land", ds.land, gruppe);
+      if (dsListe.length > 1) h("div", "kz-land", dsListe.every((x) => x.land === ds.land) ? ds.titel.split(" (")[0] : ds.land, gruppe);
       const basisArt = ds.summenBasis || "ausgaben";
       for (const art of Object.keys(ds.summenNamen)) {
         const v = ds.summen[jahr] ? ds.summen[jahr][art] : null;
