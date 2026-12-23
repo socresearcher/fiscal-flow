@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - Item list beside the diagram, resizable details panel and status bar on large screens.
 - Command bar at the bottom on phones, including export.
 - The search also finds countries, views and commands; map, chain and climate selectors are in their own ribbon tab.
+- One ribbon for all window sizes: the views are the tabs, and below them sit named groups (selection, period, content, display, window, export) in a fixed order. The former Home, Display and Data tabs are gone. Zoom, expand/collapse and full screen stay reachable at every width; on phones the same groups form the menu sheet. Indicator cards are evenly sized.
 - Reworked phone layout: one header row, a line showing country, area and year, navigation at the bottom, the item list below the diagram, and a diagram that starts collapsed so that it fits the screen.
 - The item list is a tree with expand, collapse and depth buttons; the ribbon wraps on narrow tablets and can be collapsed (Ctrl+F1).
 - From 701 px width: a flat ribbon with the tabs Home, Display and Data; on large screens the window height is fixed and

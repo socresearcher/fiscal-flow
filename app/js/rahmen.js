@@ -38,10 +38,23 @@
     rumpf.after(status);
     handy();
     breite();
-    const b = knopf("seitenleiste", "Positionen", null, () => { document.body.classList.toggle("ohne-positionen"); });
-    b.id = "b-positionen";
-    b.classList.add("spiegel");
-    document.querySelector(".band-fest").prepend(b);
+    schublade();
+  }
+  /* Positionsliste: breit und hoch als Spalte, sonst als Schublade, am Smartphone unter dem Diagramm */
+  function schublade() {
+    const b = $("b-positionen"), K = document.body.classList;
+    const gedrueckt = () => b.setAttribute("aria-pressed", String(K.contains("fest") ? !K.contains("ohne-positionen") : K.contains("pos-offen")));
+    const zu = () => { K.remove("pos-offen"); gedrueckt(); };
+    b.addEventListener("click", () => {
+      if (K.contains("fest")) { K.toggle("ohne-positionen"); window.dispatchEvent(new Event("resize")); }
+      else if (K.contains("band-an")) K.toggle("pos-offen");
+      else requestAnimationFrame(() => baum.scrollIntoView());
+      gedrueckt();
+    });
+    document.addEventListener("pointerdown", (ev) => { if (K.contains("pos-offen") && !ev.target.closest(".positionen, #b-positionen")) zu(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && K.contains("pos-offen")) zu(); });
+    baum.addEventListener("click", (ev) => { if (ev.target.closest(".pos-zu")) zu(); });
+    gedrueckt();
   }
 
   /* Smartphone: oben steht, was gezeigt wird, unten wohin man wechseln kann. Die Blätter lösen vorhandene Knöpfe aus. */
@@ -54,10 +67,10 @@
     wahl.setAttribute("aria-haspopup", "true");
     el("span", "kontext-text", wahl);
     wahl.appendChild(FF.icon("regler"));
-    wahl.addEventListener("click", () => zeigeBlatt("auswahl"));
+    wahl.addEventListener("click", () => zeigeBlatt("menue"));
     knopf("search", "Suchen", kontext, () => {
       if (document.body.dataset.ansicht !== "fluss") ansicht("fluss");
-      if (blatt !== "werkzeug") zeigeBlatt("werkzeug");
+      if (blatt !== "suche") zeigeBlatt("suche");
       $("w-suche").focus();
     }).classList.add("icon");
 
@@ -66,28 +79,19 @@
       const b = knopf(ic, text, unten, () => { if (blatt) zeigeBlatt(blatt); ansicht(v); });
       b.dataset.v = v;
     }
-    for (const [name, ic, text] of [["ansichten", "layers", "Ansichten"], ["mehr", "regler", "Mehr"]]) {
+    for (const [name, ic, text] of [["ansichten", "layers", "Ansichten"], ["menue", "regler", "Menü"]]) {
       const b = knopf(ic, text, unten, () => zeigeBlatt(name));
       b.dataset.blatt = name;
       b.setAttribute("aria-expanded", "false");
     }
+    el("div", "blatt blatt-ansichten", document.body);
 
-    const ansichten = el("div", "blatt blatt-ansichten", document.body);
-    const mehr = el("div", "blatt blatt-mehr", document.body);
-    const klick = (id) => () => { zeigeBlatt(blatt); $(id).click(); };
-    knopf("layers", "Werkzeuge", mehr, () => zeigeBlatt("werkzeug")).classList.add("nur-fluss");
-    knopf("vollbild", "Vollbild", mehr, klick("b-vollbild")).classList.add("nur-fluss");
-    knopf("table", "CSV (Werte)", mehr, klick("x-csv")).classList.add("nur-fluss");
-    knopf("flows", "SVG (Diagramm)", mehr, klick("x-svg")).classList.add("nur-fluss");
-    knopf("bild", "PNG (Bild)", mehr, klick("x-png")).classList.add("nur-fluss");
-    knopf("undo", "Rückgängig", mehr, klick("b-zurueck")).classList.add("nur-quer");
-    knopf("redo", "Wiederholen", mehr, klick("b-vor"));
-    knopf("link", "Link kopieren", mehr, klick("b-teilen"));
-    knopf("moon", "Hell oder dunkel", mehr, klick("b-thema"));
-    knopf("globus", "Deutsch / English", mehr, klick("b-sprache"));
-    knopf("help", "Anleitung", mehr, klick("b-hilfe"));
-
-    document.addEventListener("pointerdown", (ev) => { if (blatt && !ev.target.closest(".unten, .blatt, .steuerung, #wz, .kontext")) zeigeBlatt(blatt); });
+    // Befehle im Menüblatt schließen es; Auswahlfelder und Zoom lassen es offen
+    document.querySelector(".band").addEventListener("click", (ev) => {
+      if (blatt === "menue" && ev.target.closest(".g-darstellung .btn, .g-fenster > .gruppe-inhalt > .btn, .g-export .btn, .g-allgemein .btn")) zeigeBlatt(blatt);
+    });
+    $("suche-liste").addEventListener("click", () => { if (blatt === "suche") zeigeBlatt(blatt); });
+    document.addEventListener("pointerdown", (ev) => { if (blatt && !ev.target.closest(".unten, .blatt, .band, .suche, .kontext")) zeigeBlatt(blatt); });
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && blatt) zeigeBlatt(blatt); });
   }
   function ansicht(v) {
@@ -118,7 +122,7 @@
       if (b.dataset.v) { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
       else if (b.dataset.blatt === "ansichten") b.classList.toggle("hier", !haupt);
     }
-    for (const e of document.querySelectorAll(".unten [data-text], .blatt-mehr [data-text], .kontext [data-text], #b-positionen [data-text]")) {
+    for (const e of document.querySelectorAll(".unten [data-text], .kontext [data-text]")) {
       e.textContent = FF.t(e.dataset.text);
       const b = e.closest("button");
       b.title = e.textContent;
@@ -155,7 +159,13 @@
   function positionen() {
     const oben = baum.scrollTop;
     baum.replaceChildren();
-    el("h2", null, baum, FF.t("Positionen"));
+    const titel = el("div", "pos-titel", baum);
+    el("h2", null, titel, FF.t("Positionen"));
+    const zu = el("button", "btn icon pos-klein pos-zu", titel);
+    zu.type = "button";
+    zu.appendChild(FF.icon("x"));
+    zu.title = FF.t("Schließen");
+    zu.setAttribute("aria-label", zu.title);
     const g = zuletzt && zuletzt.graph;
     if (!g) return;
     // je Stufe ein Baum: aufgeklappte Oberpositionen stehen als Zeile mit Zuklappen über ihren Teilen

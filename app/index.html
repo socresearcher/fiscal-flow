@@ -16,7 +16,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/app.css?v=2.0.14">
+  <link rel="stylesheet" href="css/app.css?v=2.0.23">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -90,7 +90,7 @@
       <button type="button" class="btn" id="b-ebenen" aria-label="Levels and filters" title="Levels and filters" data-t-title="Ebenen und Filter" data-t-label="Ebenen und Filter" aria-expanded="false" aria-controls="ebenen"><span data-ic="layers"></span><span data-t="Ebenen">Levels</span></button>
       <button type="button" class="btn" id="b-tabelle" aria-pressed="false" aria-label="Table instead of diagram" title="Show the flows as a table instead of a diagram" data-t-title="Flüsse als Tabelle statt als Diagramm" data-t-label="Tabelle statt Diagramm"><span data-ic="table"></span><span data-t="Tabelle">Table</span></button>
       <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
-      <button type="button" class="btn" id="b-szenarien" aria-label="Scenarios" aria-pressed="false" aria-controls="szpanel" title="Show scenario levers next to the diagram" data-t-title="Szenario-Regler neben dem Diagramm zeigen" data-t-label="Szenarien"><span data-ic="regler"></span><span data-t="Szenarien">Scenarios</span></button>
+      <button type="button" class="btn" id="b-szenarien" aria-label="Scenarios" aria-pressed="false" aria-controls="szpanel" title="Show scenario levers next to the diagram" data-t-title="Szenario-Regler neben dem Diagramm zeigen" data-t-label="Szenarien"><span data-ic="regler"></span><span data-t="Regler">Levers</span></button>
       <div class="gruppe-knoepfe zoom" id="zoomleiste" role="group" aria-label="Zoom" data-t-label="Zoom">
         <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
         <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
@@ -173,7 +173,7 @@
           <li><span data-ic="eye-off"></span><span>Hide: remove an item and its flows; the chips above the diagram bring it back.</span></li>
           <li><span data-ic="merge"></span><span>Merge: mark items of the same stage (Ctrl-click or Shift-click) and combine them into a group; Split undoes this.</span></li>
           <li><span data-ic="layers"></span><span>Levels: level of detail per stage, intermediate levels, bundling of small items.</span></li>
-          <li><span data-ic="seitenleiste"></span><span>On large screens the list on the left expands, hides and selects items; drag the left edge of the details to resize them. Ctrl+F1 collapses the ribbon. The search also finds countries, views and commands. On phones, the bar at the bottom holds selection, tools and export.</span></li>
+          <li><span data-ic="seitenleiste"></span><span>The views are the tabs; the ribbon below holds everything that applies to the chosen view, always in the same order. The item list expands, hides and selects items (on smaller windows via “Items” in the ribbon); drag the left edge of the details to resize them. Ctrl+F1 collapses the ribbon. The search also finds countries, views and commands. On phones, “Menu” at the bottom holds the same groups.</span></li>
           <li><span data-ic="merge"></span><span>Combine: show economy, government and social protection together. Economy and government are linked where official data allow it; other parts are separated by a marked seam without a band.</span></li>
           <li><span data-ic="search"></span><span>Search: find any item; the app expands the path to it.</span></li>
           <li><span data-ic="link"></span><span>The address contains the whole view. Copy the link to share or save it.</span></li>
@@ -188,9 +188,9 @@
         <p>The start page shows the globe. It turns by itself; drag to turn it yourself. Selecting a country opens its details from the right: indicators, and the trade flows to the ten largest partners: goods and services in euros for EU and a few other countries (Eurostat), goods only in US dollars for most others (IMF). Where neither reports data, the card says so. Ctrl + mouse wheel or two fingers zoom the map.</p>
         <h3>Zoom and move</h3>
         <ul class="tipps-ic">
-          <li><span data-ic="zoom-in"></span><span>Zoom buttons in the toolbar, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
+          <li><span data-ic="zoom-in"></span><span>Zoom buttons in the ribbon, Ctrl + mouse wheel, or pinch with two fingers.</span></li>
           <li><span data-ic="hand"></span><span>The canvas is open in all directions: drag the background to move the view, and drag items or flows to any place. “100 %” brings the view back, “Reset” also the positions. On touch screens, vertical swipes scroll the page outside full screen.</span></li>
-          <li><span data-ic="vollbild"></span><span>Full screen gives the diagram the whole display. The view tabs stay on top, “Selection” opens country, area, year and settings, and the button at the start of the toolbar or Esc returns.</span></li>
+          <li><span data-ic="vollbild"></span><span>Full screen gives the diagram the whole display. Tabs and ribbon stay on top; on phones “Selection” opens the menu. The full screen button or Esc returns.</span></li>
         </ul>
         <h3>Keyboard</h3>
         <table class="daten kompakt tasten">
@@ -218,7 +218,7 @@
           <li><span data-ic="eye-off"></span><span>Ausblenden: Position samt Flüssen entfernen; Chips über dem Diagramm blenden sie wieder ein.</span></li>
           <li><span data-ic="merge"></span><span>Zusammenführen: Positionen derselben Stufe vormerken (Strg- oder Umschalt-Klick) und zu einer Gruppe verbinden; Auftrennen macht das rückgängig.</span></li>
           <li><span data-ic="layers"></span><span>Ebenen: Gliederungstiefe je Stufe, Zwischenebenen, kleine Positionen bündeln.</span></li>
-          <li><span data-ic="seitenleiste"></span><span>Auf großen Bildschirmen lassen sich Positionen in der Liste links aufklappen, ausblenden und auswählen; die Breite der Details wird an ihrem linken Rand gezogen. Strg + F1 klappt das Menüband ein. Die Suche findet auch Länder, Ansichten und Befehle. Am Smartphone liegen Auswahl, Werkzeuge und Export in der Leiste unten.</span></li>
+          <li><span data-ic="seitenleiste"></span><span>Die Ansichten sind die Register; im Menüband darunter steht alles, was zur gewählten Ansicht gehört, immer in derselben Reihenfolge. Die Positionsliste klappt auf, blendet aus und wählt aus (in kleineren Fenstern über „Positionen“ im Menüband); die Breite der Details wird an ihrem linken Rand gezogen. Strg + F1 klappt das Menüband ein. Die Suche findet auch Länder, Ansichten und Befehle. Am Smartphone liegen dieselben Gruppen unter „Menü“.</span></li>
           <li><span data-ic="merge"></span><span>Verbinden: Wirtschaft, Staat und Sozialschutz gemeinsam zeigen. Wirtschaft und Staat sind verbunden, soweit amtliche Daten das belegen; sonst trennt eine gekennzeichnete Nahtstelle ohne Band.</span></li>
           <li><span data-ic="search"></span><span>Suche: jede Position finden; die App klappt den Weg dorthin auf.</span></li>
           <li><span data-ic="link"></span><span>Die Adresse enthält die ganze Ansicht. Den Link kopieren, um sie zu teilen oder zu speichern.</span></li>
@@ -233,9 +233,9 @@
         <p>Die Startseite zeigt den Globus. Er dreht sich von selbst; durch Ziehen drehst du ihn selbst. Ein Klick auf ein Land öffnet rechts die Details: Kennzahlen und die Handelsströme zu den zehn größten Partnern: für EU-Staaten und einige weitere Länder Waren und Dienstleistungen in Euro (Eurostat), für die meisten übrigen nur Waren in US-Dollar (IMF). Wo beide nichts ausweisen, steht das dort. Strg + Mausrad oder zwei Finger zoomen die Karte.</p>
         <h3>Zoomen und Verschieben</h3>
         <ul class="tipps-ic">
-          <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe in der Werkzeugleiste, Strg + Mausrad oder mit zwei Fingern.</span></li>
+          <li><span data-ic="zoom-in"></span><span>Zoom-Knöpfe im Menüband, Strg + Mausrad oder mit zwei Fingern.</span></li>
           <li><span data-ic="hand"></span><span>Die Fläche ist nach allen Seiten offen: Hintergrund ziehen verschiebt den Ausschnitt, Positionen und Flüsse lassen sich an jeden Platz ziehen. „100 %“ holt den Ausschnitt zurück, „Zurücksetzen“ auch die Positionen. Am Touchscreen rollt senkrechtes Wischen außerhalb des Vollbilds die Seite.</span></li>
-          <li><span data-ic="vollbild"></span><span>Vollbild gibt dem Diagramm den ganzen Bildschirm. Die Ansichten bleiben oben, „Auswahl“ klappt Land, Bereich, Jahr und Einstellungen auf, der erste Knopf der Werkzeugzeile oder Esc kehrt zurück.</span></li>
+          <li><span data-ic="vollbild"></span><span>Vollbild gibt dem Diagramm den ganzen Bildschirm. Register und Menüband bleiben oben; am Smartphone öffnet „Auswahl“ das Menü. Der Vollbild-Knopf oder Esc kehrt zurück.</span></li>
         </ul>
         <h3>Tastatur</h3>
         <table class="daten kompakt tasten">
@@ -310,33 +310,33 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=2.0.14"></script>
-  <script src="daten/texte-en.js?v=2.0.14"></script>
-  <script src="daten/szenarien.js?v=2.0.14"></script>
-  <script src="daten/umwelt.js?v=2.0.14"></script>
-  <script src="js/icons.js?v=2.0.14"></script>
-  <script src="js/symbole.js?v=2.0.14"></script>
-  <script src="js/sprache.js?v=2.0.14"></script>
-  <script src="js/adresse.js?v=2.0.14"></script>
-  <script src="js/format.js?v=2.0.14"></script>
-  <script src="js/modell.js?v=2.0.14"></script>
-  <script src="js/simulation.js?v=2.0.14"></script>
-  <script src="js/gesten.js?v=2.0.14"></script>
-  <script src="js/verbund.js?v=2.0.14"></script>
-  <script src="js/layout.js?v=2.0.14"></script>
-  <script src="js/sankey.js?v=2.0.14"></script>
-  <script src="js/vergleich.js?v=2.0.14"></script>
-  <script src="js/panel.js?v=2.0.14"></script>
-  <script src="js/ueberleitung.js?v=2.0.14"></script>
-  <script src="js/szenarien.js?v=2.0.14"></script>
-  <script src="js/welt.js?v=2.0.14"></script>
-  <script src="js/kettenmodell.js?v=2.0.14"></script>
-  <script src="js/kette.js?v=2.0.14"></script>
-  <script src="js/umwelt.js?v=2.0.14"></script>
-  <script src="js/export.js?v=2.0.14"></script>
-  <script src="js/befehle.js?v=2.0.14"></script>
-  <script src="js/band.js?v=2.0.14"></script>
-  <script src="js/rahmen.js?v=2.0.14"></script>
-  <script src="js/app.js?v=2.0.14"></script>
+  <script src="daten/fiskaldaten.js?v=2.0.23"></script>
+  <script src="daten/texte-en.js?v=2.0.23"></script>
+  <script src="daten/szenarien.js?v=2.0.23"></script>
+  <script src="daten/umwelt.js?v=2.0.23"></script>
+  <script src="js/icons.js?v=2.0.23"></script>
+  <script src="js/symbole.js?v=2.0.23"></script>
+  <script src="js/sprache.js?v=2.0.23"></script>
+  <script src="js/adresse.js?v=2.0.23"></script>
+  <script src="js/format.js?v=2.0.23"></script>
+  <script src="js/modell.js?v=2.0.23"></script>
+  <script src="js/simulation.js?v=2.0.23"></script>
+  <script src="js/gesten.js?v=2.0.23"></script>
+  <script src="js/verbund.js?v=2.0.23"></script>
+  <script src="js/layout.js?v=2.0.23"></script>
+  <script src="js/sankey.js?v=2.0.23"></script>
+  <script src="js/vergleich.js?v=2.0.23"></script>
+  <script src="js/panel.js?v=2.0.23"></script>
+  <script src="js/ueberleitung.js?v=2.0.23"></script>
+  <script src="js/szenarien.js?v=2.0.23"></script>
+  <script src="js/welt.js?v=2.0.23"></script>
+  <script src="js/kettenmodell.js?v=2.0.23"></script>
+  <script src="js/kette.js?v=2.0.23"></script>
+  <script src="js/umwelt.js?v=2.0.23"></script>
+  <script src="js/export.js?v=2.0.23"></script>
+  <script src="js/befehle.js?v=2.0.23"></script>
+  <script src="js/band.js?v=2.0.23"></script>
+  <script src="js/rahmen.js?v=2.0.23"></script>
+  <script src="js/app.js?v=2.0.23"></script>
 </body>
 </html>

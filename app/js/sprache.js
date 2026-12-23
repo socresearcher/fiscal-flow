@@ -10,6 +10,7 @@
 (function (FF) {
   "use strict";
   const EN = {
+    "Zeitraum": "Period", "Inhalt": "Content", "Fenster": "Window", "Allgemein": "General", "Regler": "Levers", "Menü": "Menu", "Menüband": "Ribbon", "CSV": "CSV", "SVG": "SVG", "PNG": "PNG",
     // Simulation im Flussdiagramm
     "In den Details einer Position lässt sich ihr Betrag ändern: eine Simulation, die bis zum Schließen der Sitzung bleibt.": "The details of an item let you change its amount: a simulation that lasts until the session is closed.",
     "Simulation": "Simulation",

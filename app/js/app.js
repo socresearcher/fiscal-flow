@@ -346,13 +346,13 @@
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Die Klimaansicht hat eigene Auswahlfelder");
     }
-    $("f-kette").hidden = ueb;
-    $("z-einstellungen").hidden = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
+    const eigeneFelder = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
+    $("f-kette").hidden = ueb || eigeneFelder;
+    for (const id of ["f-jahr", "f-vgl", "f-einheit"]) $(id).hidden = eigeneFelder;
     // Nur zeigen, was in dieser Ansicht wirkt: vollständig ausgegraute Auswahlen kosten sonst Platz
     $("w-land").hidden = $("w-land").disabled;
     $("s-bereich").hidden = [...$("s-bereich").children].every((b) => b.disabled);
     $("b-kombi").hidden = $("s-bereich").hidden;
-    document.querySelector(".steuerung").hidden = $("w-land").hidden && $("s-bereich").hidden && $("z-einstellungen").hidden;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
     $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
     $("w-faerbung").value = Z.faerbung;
@@ -427,19 +427,12 @@
     const nav = document.querySelector(".ansichten");
     document.documentElement.style.setProperty("--vb-nav", nav.offsetHeight + "px");
     // Mit Menüband bleibt alles darüber stehen: Das Diagramm beginnt unter der Ansichtsleiste
-    document.documentElement.style.setProperty("--vb-oben", nav.getBoundingClientRect().bottom.toFixed(2) + "px");
+    document.documentElement.style.setProperty("--vb-oben", (document.body.classList.contains("band-an") ? document.querySelector(".band") : nav).getBoundingClientRect().bottom.toFixed(2) + "px");
   }
   /* Im Vollbild liegt die Auswahl (Land, Bereich, Jahr …) hinter einem Knopf, damit das Diagramm den Platz bekommt */
   function wahlZeigen(offen) {
     document.body.classList.toggle("auswahl-offen", offen);
     $("b-auswahl").setAttribute("aria-expanded", String(offen));
-  }
-  /* Summen stehen nur auf großen Bildschirmen in der feststehenden Werkzeugleiste, sonst rollen sie mit dem Inhalt weg */
-  function kennzahlenOrt() {
-    const kz = $("kennzahlen"), leiste = $("wz");
-    const oben = !document.body.classList.contains("band-an") && Z.ansicht === "fluss" && window.matchMedia("(min-width: 1101px) and (min-height: 700px)").matches;
-    if (oben) { if (kz.parentNode !== leiste) leiste.appendChild(kz); }
-    else if (kz.parentNode === leiste) $("inhalt").insertBefore(kz, $("hinweise"));
   }
   function istDunkel() {
     return Z.thema ? Z.thema === "dunkel" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1453,7 +1446,6 @@
     kennzahlenZeigen();
     farbModusKnopf();
     $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt";
-    kennzahlenOrt();
     szSeitenleiste();
     baueGraphen();
     hinweiseAnzeigen();
@@ -1690,10 +1682,8 @@
     })));
     $("x-svg").addEventListener("click", () => FF.export.svg(dateiname(), diagrammBilder(), exportTitel()));
     $("x-png").addEventListener("click", () => FF.export.png(dateiname(), diagrammBilder(), exportTitel()));
-    $("x-quellen").addEventListener("click", () => { Z.ansicht = "quellen"; alles(); });
     $("b-vb-ende").addEventListener("click", () => setzeVollbild(false));
     $("b-auswahl").addEventListener("click", () => wahlZeigen(!document.body.classList.contains("auswahl-offen")));
-    window.addEventListener("resize", kennzahlenOrt);
     // Die aufgeklappte Auswahl liegt über dem Diagramm; ein Griff ins Diagramm schließt sie
     $("ansicht-fluss").addEventListener("pointerdown", () => { if (document.body.classList.contains("auswahl-offen")) wahlZeigen(false); });
     // Ändert die Navigationsleiste ihre Höhe (Einstellungen auf- oder zugeklappt), rückt das Diagramm mit
@@ -1702,7 +1692,7 @@
       const vorher = document.documentElement.style.getPropertyValue("--vb-nav");
       vollbildKlassen();
       if (vorher !== document.documentElement.style.getPropertyValue("--vb-nav")) requestAnimationFrame(neuZeichnen);
-    }).observe(document.querySelector(".steuerung"));
+    }).observe(document.querySelector(".band"));
     $("b-details").addEventListener("click", () => umschaltenDetails());
     $("b-legende").addEventListener("click", umschaltenLegende);
     document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && vollbild) setzeVollbild(false); });
