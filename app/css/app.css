@@ -1272,7 +1272,7 @@ body.band-an .kz { flex: 1 1 0; min-width: 140px; }
 @media screen {
   body.fest { --oben: 0px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   body.fest main { position: relative; scroll-padding-top: 8px; overflow-x: hidden !important; } /* Einblenden von rechts darf keine Querleiste aufblitzen lassen */
-  body.fest .sz-laender .sz-ergebnis, body.fest:not(.vollbild) .szpanel, body.fest:not(.vollbild) #ansicht-fluss > .panel { max-height: calc(var(--feld-h, 100vh) - 32px); }
+  body.fest .sz-laender .sz-ergebnis, body.fest:not(.vollbild) .szpanel { max-height: calc(var(--feld-h, 100vh) - 32px); }
 }
 body.fest > header, body.fest > .band, body.fest > .ansichten { flex: none; }
 body.fest .ansichten { position: static; }
@@ -1303,7 +1303,11 @@ body.fest.ohne-positionen #b-positionen { background: transparent; }
 .positionen .pos-aus { width: 26px; height: 26px; min-width: 0; padding: 0; background: none; border-color: transparent; opacity: .35; }
 .positionen .pos:hover .pos-aus, .positionen .pos-aus:focus-visible { opacity: 1; }
 body.fest .statusleiste { display: flex; flex: none; gap: 16px; padding: 3px var(--rand); border-top: 1px solid var(--linie); background: var(--surface-2); font-size: .76rem; color: var(--text-2); white-space: nowrap; overflow: hidden; }
-body.fest:not(.ohne-details):not(.mit-sz):not(.vollbild) .arbeitsflaeche { grid-template-columns: minmax(0, 1fr) var(--panel-b, 340px); }
+/* Spalte für die Details nur, wo sie als Spalte stehen; bis 1100 px sind sie ein Blatt von unten */
+@media (min-width: 1101px) {
+  body.fest:not(.ohne-details):not(.mit-sz):not(.vollbild) .arbeitsflaeche { grid-template-columns: minmax(0, 1fr) var(--panel-b, 340px); }
+  body.fest:not(.vollbild) #ansicht-fluss > .panel { max-height: calc(var(--feld-h, 100vh) - 32px); }
+}
 body.fest .arbeitsflaeche.zieht { cursor: col-resize; user-select: none; }
 /* Smartphone: Befehlsleiste unten, Auswahl, Werkzeuge und Export als Blatt darüber */
 @media (max-width: 700px), (max-height: 520px) {

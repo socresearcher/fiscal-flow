@@ -8,6 +8,12 @@ How the numbers are used here: major for changes that break saved links or remov
 views or data, patch for corrections only. Versions 2.1.0 to 2.5.0 were numbered afterwards on 23 December 2026: they had
 been published without an entry of their own and carried running file numbers from 2.0.1 to 2.0.25, which were not versions.
 
+## [2.8.1] - 2026-12-23
+
+### Fixed
+
+- Windows between 1001 and 1100 pixels wide, such as a tablet held sideways: the flow diagram uses the full width again instead of leaving an empty column for the details, which open as a sheet from below there. The sheet keeps its limited height, and the selected item scrolls into view above it.
+
 ## [2.8.0] - 2026-12-23
 
 ### Added

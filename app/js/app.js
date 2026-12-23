@@ -1324,7 +1324,7 @@
     // Im Vollbild rollt die Diagrammfläche selbst, in der festen Arbeitsfläche der Inhalt, sonst die Seite
     const roller = vollbild ? $("diagramme") : FF.rahmen.roller();
     const oben = vollbild || fest ? roller.getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 40;
-    const unten = seitlich || fest ? roller.getBoundingClientRect().bottom : window.innerHeight - $("panel").offsetHeight - 16;
+    const unten = seitlich ? roller.getBoundingClientRect().bottom : window.innerHeight - $("panel").offsetHeight - 16;
     const mitte = Math.min(r.top + 40, (r.top + r.bottom) / 2);
     if (r.top < oben + 8 || r.top + 40 > unten) roller.scrollBy({ top: mitte - (oben + unten) / 2, behavior: weniger() ? "auto" : "smooth" });
   }
