@@ -1294,7 +1294,7 @@
       if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr] && !genannt) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
     }
     for (const x of texte) h("p", null, x, ziel);
-    ziel.hidden = !texte.size;
+    ziel.hidden = !texte.size || Z.ansicht === "planung"; // betrifft nur die Flussdaten; die Planung nennt ihren Datenstand selbst
   }
 
   /* ───────── Zeitansicht ───────── */

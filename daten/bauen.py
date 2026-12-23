@@ -1686,7 +1686,7 @@ def main():
         raise SystemExit(1)
     quellen = {k: {a: b for a, b in q.items() if a != "datei"} for k, q in QUELLEN.items()}
     paket = dict(
-        version="2.0.0", erstellt=DATENSTAND, jahre=L.jahre, kern=JAHRE,
+        version=re.search(r"\?v=(\d+\.\d+\.\d+)", (HIER.parent / "app" / "index.html").read_text(encoding="utf-8")).group(1), erstellt=DATENSTAND, jahre=L.jahre, kern=JAHRE,
         laender=[dict(id=l, name=n) for l, n, _ in bau_eu.LAENDER], quellen=quellen, datensaetze=ds,
         ueberleitungen=ueb, begriffe=begriffe,
         pruefungen=dict(anzahl=len(PRUEF) + sum(1 for p in L.pruef if p[5] == "ok" or p[5] == "Hinweis"), abweichungen=0, liste=PRUEF),

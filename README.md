@@ -16,7 +16,7 @@ calculations: official forecasts, assumptions from named studies, and your own a
 | Social protection | Receipts, schemes and benefits (ESSPROS; Sozialbudget for Germany) |
 | Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type |
 | Map | World comparison of countries on a map or globe, with trade links of one or all countries: GDP, social protection, government finances and more |
-| Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
+| Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy; follow-on costs of ageing, environmental damage and unemployment with scenarios for recession and AI; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
 | Scenarios | Austria and Germany: policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view

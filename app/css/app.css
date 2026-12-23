@@ -1449,6 +1449,8 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
 .planungsansicht .kz .kz-w { font-size: 1.15rem; }
 .planungsansicht .kz .kz-d { font-size: .8rem; line-height: 1.35; }
 .pl-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: auto; }
+.pl-dreier { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.pl-satz { margin: 0 0 12px; font-weight: 600; }
 .pl-kz { cursor: pointer; }
 .pl-kz:hover { background: var(--surface-3); }
 .pl-kz[aria-pressed="true"] { background: var(--accent-ton); border-color: var(--accent); }
@@ -1476,6 +1478,7 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
 .um-raster.null { stroke: var(--text-2); }
 @media (max-width: 700px) {
   .pl-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pl-dreier { grid-template-columns: minmax(0, 1fr); }
   .planungsansicht .kz { padding: 6px 8px; }
   .um-zeile.pl-balken { grid-template-columns: minmax(0, 1fr) 4.5em; row-gap: 2px; }
   .um-zeile.pl-balken .um-name { grid-column: 1; }

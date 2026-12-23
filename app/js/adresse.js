@@ -18,8 +18,10 @@
   // Felder der Klimaansicht → Parameter; der Standard wird nicht geschrieben
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
   // Felder der Planungsansicht → Parameter
-  const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null]];
-  const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", vergleich: "countries" };
+  const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null],
+    ["f", "cost", "alterung"], ["al", "joblosses", null], ["aw", "rehired", null], ["ap", "output", null], ["lo", "wage", null], ["mi", "emissioncut", null]];
+  const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", folgekosten: "costs", vergleich: "countries" };
+  const KOSTEN = { alterung: "ageing", umwelt: "environment", arbeit: "unemployment" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale" };
@@ -87,8 +89,9 @@
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
     if (Z.ansicht === "planung" && Z.pl) {
-      for (const [f, name, vor] of PLANUNG) wenn(Z.pl[f] != null && Z.pl[f] !== vor, name, f === "t" ? THEMA[Z.pl.t] : String(Z.pl[f]));
+      for (const [f, name, vor] of PLANUNG) wenn(Z.pl[f] != null && Z.pl[f] !== vor, name, f === "t" ? THEMA[Z.pl.t] : f === "f" ? KOSTEN[Z.pl.f] : String(Z.pl[f]));
       wenn(Z.pl.a, "ageing", "1");
+      wenn(Z.pl.ue, "inpath", "1");
       wenn(Z.pl.m.length, "measures", FF.planung.alsText(Z.pl.m));
     }
     if (Z.ansicht === "kette" && Z.gk) {
@@ -148,8 +151,9 @@
     }
     if (z.ansicht === "planung") {
       z.pl = {};
-      for (const [f, name] of PLANUNG) nimm(name, (v) => { z.pl[f] = f === "t" ? rueck(THEMA, v) : v; });
+      for (const [f, name] of PLANUNG) nimm(name, (v) => { z.pl[f] = f === "t" ? rueck(THEMA, v) : f === "f" ? rueck(KOSTEN, v) : v; });
       nimm("ageing", (v) => { z.pl.a = v === "1"; });
+      nimm("inpath", (v) => { z.pl.ue = v === "1"; });
       nimm("measures", (v) => { z.pl.m = FF.planung.ausText(v); });
     }
     if (z.ansicht === "umwelt") {

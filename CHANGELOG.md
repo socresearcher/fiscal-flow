@@ -4,7 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+How the numbers are used here: major for changes that break saved links or remove functions or data, minor for new functions,
+views or data, patch for corrections only. Versions 2.1.0 to 2.5.0 were numbered afterwards on 23 December 2026: they had
+been published without an entry of their own and carried running file numbers from 2.0.1 to 2.0.25, which were not versions.
+
+## [2.6.0] - 2026-12-23
+
+### Added
+
+- Planning, new topic “Follow-on costs”: official projection of ageing costs to 2070 with sensitivities, damage from greenhouse gases and air pollutants, and the cost of unemployment (benefits, lost taxes, lost value added) with scenarios for a weak economy, recession and AI. Ageing and unemployment can be carried into the debt path.
+
+### Changed
+
+- Debt path: “Include ageing” now uses the Commission's 2024 Ageing Report instead of an own calculation where it covers the country.
+
+## [2.5.0] - 2026-12-23
 
 ### Added
 
@@ -12,18 +26,6 @@ All notable changes to this project are documented here. The format follows
 - Planning view for 30 countries and the EU: public finances with the European Commission forecast, distribution, population and pensions, economy and labour, climate and energy, and a country ranking with CSV export. Tax and spending changes show their static effect on the balance, on VAT burden by income quintile and on the debt ratio to 2050.
 - Year selector with previous and next buttons, period selection in the time view, mini chart and full table of all years in the details.
 - `python daten/aktualisieren.py [--laden]` fetches, builds and checks the whole data set. `tools/check-planung.js` recomputes the debt path.
-- Phones: no horizontal page overflow in the time view; indicator tiles with label and value together, value table as one card per item, item names above the change bars, charts redrawn on rotation.
-- Changes are coloured by their effect on the budget balance (green improves, red worsens), not by sign; areas without a fiscal reading stay neutral.
-- Item list beside the diagram, resizable details panel and status bar on large screens.
-- Command bar at the bottom on phones, including export.
-- The search also finds countries, views and commands; map, chain and climate selectors are in their own ribbon tab.
-- One ribbon for all window sizes: the views are the tabs, and below them sit named groups (selection, period, content, display, window, export) in a fixed order. The former Home, Display and Data tabs are gone. Zoom, expand/collapse and full screen stay reachable at every width; on phones the same groups form the menu sheet. Indicator cards are evenly sized.
-- Reworked phone layout: one header row, a line showing country, area and year, navigation at the bottom, the item list below the diagram, and a diagram that starts collapsed so that it fits the screen.
-- The item list is a tree with expand, collapse and depth buttons; the ribbon wraps on narrow tablets and can be collapsed (Ctrl+F1).
-- From 701 px width: a flat ribbon with the tabs Home, Display and Data; on large screens the window height is fixed and
-  only the work area scrolls
-- Export of the flow view as CSV, SVG and PNG
-- Two-tone icons
 
 ### Changed
 
@@ -31,12 +33,52 @@ All notable changes to this project are documented here. The format follows
 - Time view: stacked columns over the chosen period, newest year first, sum row highlighted and its change coloured like the others; the data status card uses the format of the other cards.
 - Uniform table heads, sum rows and column formats in all views; years never break across lines.
 - Climate view uses the population projection EUROPOP2025 instead of EUROPOP2023.
-- The app opens with the flow diagram instead of the globe
 
 ### Fixed
 
 - Column headings of the diagram no longer run into each other on narrow phones.
 - Share of GDP in a comparison year uses the GDP of that year.
+
+## [2.4.1] - 2026-12-23
+
+### Changed
+
+- Changes are coloured by their effect on the budget balance (green improves, red worsens), not by sign; areas without a fiscal reading stay neutral.
+
+### Fixed
+
+- Phones: no horizontal page overflow in the time view; indicator tiles with label and value together, value table as one card per item, item names above the change bars, charts redrawn on rotation.
+
+## [2.4.0] - 2026-12-23
+
+### Changed
+
+- One ribbon for all window sizes: the views are the tabs, and below them sit named groups (selection, period, content, display, window, export) in a fixed order. The former Home, Display and Data tabs are gone. Zoom, expand/collapse and full screen stay reachable at every width; on phones the same groups form the menu sheet. Indicator cards are evenly sized.
+
+## [2.3.0] - 2026-12-23
+
+### Changed
+
+- Reworked phone layout: one header row, a line showing country, area and year, navigation at the bottom, the item list below the diagram, and a diagram that starts collapsed so that it fits the screen.
+
+## [2.2.0] - 2026-12-22
+
+### Added
+
+- Export of the flow view as CSV, SVG and PNG
+- Item list beside the diagram, resizable details panel and status bar on large screens.
+- The item list is a tree with expand, collapse and depth buttons; the ribbon wraps on narrow tablets and can be collapsed (Ctrl+F1).
+- From 701 px width: a flat ribbon with the tabs Home, Display and Data; on large screens the window height is fixed and
+  only the work area scrolls
+- Command bar at the bottom on phones, including export.
+- The search also finds countries, views and commands; map, chain and climate selectors are in their own ribbon tab.
+- Two-tone icons
+
+### Changed
+
+- The app opens with the flow diagram instead of the globe
+
+## [2.1.0] - 2026-12-22
 
 ### Added
 

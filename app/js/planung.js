@@ -5,6 +5,8 @@
                                                 g nominales Wachstum; bis zum letzten Prognosejahr gilt die Kommission
      Maßnahme: Abstand Δ zur amtlichen Prognose, Δ_t = Δ_(t−1) · (1 + i)/(1 + g) − Δs, ab dem ersten Jahr nach dem laufenden
      stabilisierender Primärsaldo: s* = d · (i − g)/(1 + g)
+     Alterung: Veränderung der amtlichen Projektion (Ageing Report) seit dem letzten Prognosejahr, sonst Pensionen × Altenquotient
+     Szenario aus „Folgekosten“ (js/folgekosten.js): wirkt wie eine Maßnahme auf Δ und senkt das BIP dauerhaft um v; Quoten durch (1 − v)
    Statisch gerechnet: ohne Verhaltensänderung und ohne Rückwirkung auf Wachstum oder Zinsen. */
 (function (FF) {
   "use strict";
@@ -53,10 +55,11 @@
 
   /* ───────── Zustand ───────── */
   const THEMEN = [["haushalt", "Haushalt und Maßnahmen", ["haushalt"]], ["verteilung", "Verteilung", ["verteilung"]], ["demografie", "Bevölkerung und Pensionen", ["demografie"]],
-    ["wirtschaft", "Wirtschaft und Arbeit", ["wirtschaft", "arbeit"]], ["klima", "Klima und Energie", ["klima"]], ["vergleich", "Ländervergleich", []]];
+    ["wirtschaft", "Wirtschaft und Arbeit", ["wirtschaft", "arbeit"]], ["klima", "Klima und Energie", ["klima"]], ["folgekosten", "Folgekosten", []], ["vergleich", "Ländervergleich", []]];
   const GRENZEN = { z: [0, 8, 0.1], g: [-2, 8, 0.1], s: [-6, 6, 0.1] };
   function pruefe(roh) {
-    const p = Object.assign({ t: "haushalt", v: "EU", k: null, z: null, g: null, s: null, a: false, m: [], j: null }, roh);
+    const p = Object.assign({ t: "haushalt", v: "EU", k: null, z: null, g: null, s: null, a: false, m: [], j: null, f: "alterung", al: null, aw: null, ap: null, lo: null, mi: null, ue: false }, roh);
+    FF.folgekosten.pruefe(p);
     if (!THEMEN.some(([x]) => x === p.t)) p.t = "haushalt";
     const ind = D();
     if (typeof p.v !== "string" || (p.v !== "EU" && !window.FISKAL.laender.some((l) => l.id === p.v))) p.v = "EU";
@@ -256,16 +259,21 @@
   }
   const rund = (v) => Math.round(v * 10) / 10;
   const annahme = (k, b) => (Z.pl[k] == null ? b[k] : Z.pl[k]);
-  /** Zusätzliche Pensionsausgaben (% des BIP), wenn sich nur die Altersstruktur ändert */
+  /** Zusätzliche Ausgaben durch die Alterung (% des BIP) gegenüber dem Jahr ab: amtliche Projektion, wo es sie gibt;
+      sonst Pensionsausgaben, wenn sich nur die Altersstruktur ändert */
   function alterung(j, ab) {
+    const amtlich = FF.folgekosten.alter(Z.land, j);
+    if (amtlich != null) return amtlich - FF.folgekosten.alter(Z.land, ab);
     const B = D().bevoelkerung, w = B.werte[Z.land], pj = letztes("pensionen", Z.land);
     if (!w || !pj) return null;
     const q = (x) => w.alt[B.jahre.indexOf(x)];
     return wert("pensionen", Z.land, pj) * (q(j) / q(ab) - 1);
   }
-  function rechne(b, delta, mitAlter, primaer) {
+  function rechne(b, delta, mitAlter, primaer, folge) {
     const l = Z.land, start = D().prognoseAb + 1, aus = [];
     const z = annahme("z", b), g = annahme("g", b), s = primaer == null ? annahme("s", b) : primaer;
+    const v = folge ? 1 - folge.verlust / 100 : 1; // gerechnet wird in Einheiten des BIP ohne Szenario
+    if (folge) delta += folge.bip;
     let abstand = 0, d = null;
     for (let j = start - 1; j <= ENDE; j++) {
       if (j <= b.jahr) {
@@ -279,7 +287,7 @@
         aus.push([j, d, pb - zins]);
       }
     }
-    return aus;
+    return folge ? aus.map((x) => (x[0] >= start ? [x[0], x[1] == null ? null : x[1] / v, x[2] == null ? null : x[2] / v] : x)) : aus;
   }
   /** Primärsaldo ab dem ersten Jahr nach der Prognose, der im Endjahr genau das Ziel trifft (die Schuld ist darin linear) */
   function noetig(b, delta, mitAlter, zielwert) {
@@ -287,8 +295,8 @@
     const a = ende(0), c = ende(1);
     return (zielwert - a) / (c - a);
   }
-  function regler(box, feld, titel, w, f, hinweis, neu) {
-    const [min, max, schritt] = GRENZEN[feld], l = h("label", "um-regler", null, box), kopf = h("span", "um-regler-kopf", null, l);
+  function regler(box, feld, titel, w, f, hinweis, neu, grenzen) {
+    const [min, max, schritt] = grenzen || GRENZEN[feld], l = h("label", "um-regler", null, box), kopf = h("span", "um-regler-kopf", null, l);
     h("span", null, titel, kopf);
     const aus = h("output", null, f(w), kopf), r = h("input", null, null, l);
     r.type = "range"; r.id = "pl-" + feld; r.min = min; r.max = max; r.step = schritt; r.value = w;
@@ -365,35 +373,44 @@
     if (alterung(ENDE, b.jahr) != null) {
       const l = h("label", "pl-haken", null, zeile), c = h("input", null, null, l);
       c.type = "checkbox"; c.id = "pl-alter"; c.checked = Z.pl.a;
-      h("span", null, t("Alterung einrechnen: Pensionsausgaben wachsen mit dem Altenquotienten"), l);
+      h("span", null, FF.folgekosten.alter(Z.land, ENDE) != null ? t("Alterung einrechnen: Pensionen, Gesundheit, Pflege und Bildung laut EU-Kommission") : t("Alterung einrechnen: Pensionsausgaben wachsen mit dem Altenquotienten"), l);
       c.addEventListener("change", () => { Z.pl.a = c.checked; aendern(); });
+    }
+    const folge = FF.folgekosten.fuerPfad(Z);
+    if (folge) {
+      const l = h("label", "pl-haken", null, zeile), c = h("input", null, null, l);
+      c.type = "checkbox"; c.id = "pl-szenario"; c.checked = true;
+      h("span", null, t("Szenario „Arbeitslosigkeit“ eingerechnet: Saldo {saldo}, BIP {bip}", { saldo: punkte2(folge.bip) + " " + t("Pp."), bip: proz(-folge.verlust) }), l);
+      c.addEventListener("change", () => { Z.pl.ue = false; aendern(); });
     }
     const z = h("button", "btn", t("Auf Prognosewerte zurücksetzen"), zeile);
     z.type = "button";
-    z.disabled = Z.pl.s == null && Z.pl.g == null && Z.pl.z == null && !Z.pl.a;
-    z.addEventListener("click", () => { Z.pl.s = Z.pl.g = Z.pl.z = null; Z.pl.a = false; aendern(); });
+    z.disabled = Z.pl.s == null && Z.pl.g == null && Z.pl.z == null && !Z.pl.a && !Z.pl.ue;
+    z.addEventListener("click", () => { Z.pl.s = Z.pl.g = Z.pl.z = null; Z.pl.a = Z.pl.ue = false; aendern(); });
     k.insertBefore(zeile, ergebnis);
     neu();
   }
   function pfadErgebnis(box, b, M) {
     box.replaceChildren();
-    const ohne = rechne(b, 0, Z.pl.a), mit = rechne(b, M.summe, Z.pl.a), hat = Math.abs(M.summe) > 1e-9;
+    const ohne = rechne(b, 0, Z.pl.a), folge = FF.folgekosten.fuerPfad(Z), mit = rechne(b, M.summe, Z.pl.a, null, folge), m = Math.abs(M.summe) > 1e-9, hat = m || !!folge;
     const eigen = hat ? mit : ohne, ende = eigen[eigen.length - 1], z = annahme("z", b), g = annahme("g", b);
-    const stabil = (b.d * (z - g)) / 100 / (1 + g / 100), ist = annahme("s", b) + M.summe, reicht = noetig(b, 0, Z.pl.a, 60);
+    const stabil = (b.d * (z - g)) / 100 / (1 + g / 100), ist = annahme("s", b) + M.summe + (folge ? folge.bip : 0), reicht = noetig(b, 0, Z.pl.a, 60);
     const werte = h("div", "pl-gitter", null, box);
     const kachel = (titel, w, zusatz, art) => { const x = h("div", "kz", null, werte); h("span", "kz-t", titel, x); h("span", "kz-w", w, x); if (zusatz) h("span", "kz-d" + (art ? " " + art : ""), zusatz, x); };
     kachel(t("Schuldenquote {jahr}", { jahr: ENDE }), proz(ende[1]), t("{jahr}: {wert}", { jahr: b.jahr, wert: proz(b.d) }), ende[1] > b.d ? "schlecht" : "gut");
-    if (hat) kachel(t("Wirkung der Maßnahmen {jahr}", { jahr: ENDE }), punkte(ende[1] - ohne[ohne.length - 1][1]), t("gegenüber dem Pfad ohne Maßnahmen"), M.summe > 0 ? "gut" : "schlecht");
+    const abstand = ende[1] - ohne[ohne.length - 1][1];
+    if (hat) kachel(!folge ? t("Wirkung der Maßnahmen {jahr}", { jahr: ENDE }) : m ? t("Wirkung von Maßnahmen und Szenario {jahr}", { jahr: ENDE }) : t("Wirkung des Szenarios {jahr}", { jahr: ENDE }), punkte(abstand), folge ? t("gegenüber der eigenen Fortschreibung") : t("gegenüber dem Pfad ohne Maßnahmen"), abstand < 0 ? "gut" : "schlecht");
     kachel(t("Finanzierungssaldo {jahr}", { jahr: ENDE }), proz(ende[2]), t("Referenzwert der EU: −3 %").replace(/ (?=%)/, "\u00a0"), ende[2] < -3 ? "schlecht" : "gut");
     kachel(t("Schuldenstabilisierender Primärsaldo"), proz(stabil), t("angenommen: {wert}", { wert: proz(ist) }), ist >= stabil ? "gut" : "schlecht");
     kachel(t("Primärsaldo für 60 % im Jahr {jahr}", { jahr: ENDE }), proz(reicht), t("dauerhaft ab {jahr}", { jahr: b.jahr + 1 }));
     const l = Z.land, vor = punkteVon("schuld", l), ab = D().prognoseAb;
     const reihen = mitPrognose(t("Schuldenquote"), "r1", vor);
     reihen.push({ name: t("Eigene Fortschreibung"), art: "r2 pfad", punkte: ohne.filter((p) => p[0] >= b.jahr) });
-    if (hat) reihen.push({ name: t("Mit Maßnahmen"), art: "r3 pfad", punkte: mit });
+    if (hat) reihen.push({ name: !folge ? t("Mit Maßnahmen") : m ? t("Mit Maßnahmen und Szenario") : t("Mit Szenario „Arbeitslosigkeit“"), art: "r3 pfad", punkte: mit });
     h("h3", null, t("Schuldenquote (% des BIP)"), box);
     linien(box, reihen, { titel: t("Schuldenquote (% des BIP)"), form: (v) => proz(v), ab, marken: [[60, t("Referenzwert 60 %")]], null0: true });
-    h("p", "um-hinweis", t("Rechenweg: Schuldenquote = Vorjahr × (1 + Zins) / (1 + Wachstum) − Primärsaldo. Vermögensverkäufe, Garantien und Wechselkurse sind nicht enthalten.") + (Z.pl.a ? " " + t("Alterung: Pensionsausgaben in % des BIP steigen im selben Verhältnis wie die Zahl der Personen ab 65 je 100 im Alter von 15 bis 64 (Eurostat EUROPOP2025). Reformen, Erwerbsbeteiligung und Pensionshöhe bleiben unverändert.") : ""), box);
+    h("p", "um-hinweis", t("Rechenweg: Schuldenquote = Vorjahr × (1 + Zins) / (1 + Wachstum) − Primärsaldo. Vermögensverkäufe, Garantien und Wechselkurse sind nicht enthalten.") + (!Z.pl.a ? "" : FF.folgekosten.alter(l, ENDE) != null ? " " + t("Alterung: Veränderung der Ausgaben für Pensionen, Gesundheit, Pflege und Bildung seit {jahr} laut Ageing Report 2024 bei unveränderter Rechtslage.", { jahr: b.jahr }) : " " + t("Alterung: Pensionsausgaben in % des BIP steigen im selben Verhältnis wie die Zahl der Personen ab 65 je 100 im Alter von 15 bis 64 (Eurostat EUROPOP2025). Reformen, Erwerbsbeteiligung und Pensionshöhe bleiben unverändert.")), box);
+    if (folge) h("p", "um-hinweis", t("Szenario: Der Verlust an Haushaltsmitteln und Wertschöpfung gilt ab {jahr} dauerhaft und in jedem Jahr gleich.", { jahr: ab + 1 }), box);
   }
   const amecoStand = () => D().amecoStand[en() ? "en" : "de"];
 
@@ -495,19 +512,27 @@
   /* ───────── Quellen ───────── */
   function quellen() {
     const k = karte(t("Datenstand und Methode"), null, "um-quellen");
-    const datum = new Date(D().stand + "T12:00:00").toLocaleDateString(en() ? "en-GB" : "de-AT");
-    h("p", null, t("Abgerufen am {datum}. Staatsfinanzen und Prognosen bis {ende}: AMECO, Europäische Kommission ({stand}). Alle übrigen Reihen: Eurostat, auf Grundlage der Meldungen der nationalen Statistikämter. Fehlende Werte bleiben leer und werden nicht geschätzt.", { datum, ende: D().jahre[D().jahre.length - 1], stand: amecoStand() }), k);
-    h("p", "um-hinweis", t("AMECO und Eurostat können sich um kleine Beträge unterscheiden, weil sie zu verschiedenen Zeitpunkten erstellt werden; die Schuldenquote der EU zählt AMECO ohne Bereinigung um Kredite zwischen den Staaten. Einkommensjahre der Verteilungsstatistik liegen meist ein Jahr vor dem Erhebungsjahr."), k);
+    const folgen = Z.pl.t === "folgekosten";
+    const datum = new Date((folgen && window.FF_FK ? window.FF_FK.stand : D().stand) + "T12:00:00").toLocaleDateString(en() ? "en-GB" : "de-AT");
+    if (folgen) h("p", null, t("Abgerufen am {datum}. Amtliche Veröffentlichungen und Reihen von Eurostat, siehe Liste. Fehlende Werte bleiben leer und werden nicht geschätzt.", { datum }), k);
+    else h("p", null, t("Abgerufen am {datum}. Staatsfinanzen und Prognosen bis {ende}: AMECO, Europäische Kommission ({stand}). Alle übrigen Reihen: Eurostat, auf Grundlage der Meldungen der nationalen Statistikämter. Fehlende Werte bleiben leer und werden nicht geschätzt.", { datum, ende: D().jahre[D().jahre.length - 1], stand: amecoStand() }), k);
+    if (!folgen) h("p", "um-hinweis", t("AMECO und Eurostat können sich um kleine Beträge unterscheiden, weil sie zu verschiedenen Zeitpunkten erstellt werden; die Schuldenquote der EU zählt AMECO ohne Bereinigung um Kredite zwischen den Staaten. Einkommensjahre der Verteilungsstatistik liegen meist ein Jahr vor dem Erhebungsjahr."), k);
     const liste = h("ul", null, null, k);
     const link = (text, url) => { const a = h("a", null, text, h("li", null, null, liste)); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; };
-    link("AMECO", "https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en");
+    if (!folgen) link("AMECO", "https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en");
     const gruppen = (THEMEN.find(([x]) => x === Z.pl.t) || [])[2] || [];
     const codes = new Set(Object.values(D().reihen).filter((r) => r.quelle === "Eurostat" && (gruppen.includes(r.gruppe) || Z.pl.t === "vergleich")).map((r) => r.code));
     if (Z.pl.t === "verteilung") for (const c of Object.values(D().klassenQuellen)) codes.add(c);
     if (Z.pl.t === "haushalt") codes.add(D().klassenQuellen.mwst).add("spr_exp_pens").add(D().bevoelkerung.quelle);
     if (Z.pl.t === "demografie") codes.add(D().bevoelkerung.quelle);
+    if (folgen) for (const q of FF.folgekosten.QUELLEN[Z.pl.f]) if (Array.isArray(q)) link(q[0], q[1]); else codes.add(q);
+    if (Z.pl.t === "haushalt" && Z.pl.a) link(...FF.folgekosten.QUELLEN.alterung[0]);
     for (const c of codes) link("Eurostat: " + c, "https://ec.europa.eu/eurostat/databrowser/view/" + c + "/default/table?lang=" + (en() ? "en" : "de"));
   }
+
+  /** Bausteine für js/folgekosten.js */
+  const WERKZEUG = { h, en, karte, tabelle, linien, regler, zahl, proz, geld, punkte, punkte2, mitZeichen, land, runde: rund,
+    link: (eltern, text, url) => { const a = h("a", null, text, eltern); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; } };
 
   /* ───────── Aufbau ───────── */
   function zeichne(box, zustand, beiAenderung) {
@@ -553,7 +578,8 @@
         b.type = "button";
         b.addEventListener("click", () => { Z.ansicht = "umwelt"; aendern(); });
       }
-    } else vergleich();
+    } else if (Z.pl.t === "folgekosten") FF.folgekosten.zeichne(WERKZEUG, Z, aendern);
+    else vergleich();
     quellen();
     if (offen.length) [...ziel.querySelectorAll("details")].forEach((d, i) => { d.open = !!offen[i]; });
     if (fokus) { const e = document.getElementById(fokus); if (e) e.focus({ preventScroll: true }); }

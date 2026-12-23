@@ -7,8 +7,10 @@ global.window = global;
 require("./load-data.js");
 Object.assign(window.FF, { t: (s) => s, daten: window.FISKAL, sprache: { aktuell: () => "de" } });
 require(path.join(app, "daten", "indikatoren.js"));
+require(path.join(app, "daten", "folgekosten.js"));
+require(path.join(app, "js", "folgekosten.js"));
 require(path.join(app, "js", "planung.js"));
-const R = window.FF.planung.rechnen, D = window.FF_IND, probleme = [], ohne = [];
+const K = window.FF.folgekosten.rechnen, F = window.FF_FK, R = window.FF.planung.rechnen, D = window.FF_IND, probleme = [], ohne = [];
 let n = 0;
 const pruefe = (was, a, b, tol) => { n++; if (!(Math.abs(a - b) <= tol)) probleme.push(`${was}: ${a} / ${b}`); };
 for (const { id: land } of window.FISKAL.laender) {
@@ -49,6 +51,32 @@ for (const { id: land } of window.FISKAL.laender) {
   Z.pl.m = [["ein:STEUERN", 1], ["ein:D211", 1]];
   m = R.massnahmen();
   pruefe(`${land} keine Doppelzählung`, m.mio, m.P.ein.karte.get("STEUERN").wert / 100, 1e-6);
+}
+// Folgekosten: unabhängig aus den Rohwerten nachgerechnet
+for (const l of window.FISKAL.laender.map((x) => x.id).concat("EU")) {
+  const a = F.arbeit[l], p = a.person, n0 = a.lose.zahl, bj = Object.keys(a.bip).pop(), bip = a.bip[bj];
+  // Haushalt des Staates je Person: Einnahmen mit Arbeit minus (Einnahmen ohne Arbeit minus Leistung)
+  const mw = a.mwst[1] / 100, mit = p.kosten - p.netto + p.netto * mw, ohneA = p.leistung * mw - p.leistung;
+  pruefe(`${l} Kosten je Person`, K.jePerson(l).gesamt, mit - ohneA, 1e-6);
+  pruefe(`${l} Kosten heute`, K.heute(l).mio, (n0 * (mit - ohneA)) / 1000, 1e-6);
+  const h = { al: 2, aw: 25, ap: 40, lo: 100 }, s = K.szenario(l, h), M = a.erwerb[1] * 0.02 * 0.75, f = 100 / 67;
+  const u = a.unternehmen ? a.unternehmen[1] / 100 : 0;
+  pruefe(`${l} Szenario`, s.mio, (M * f * (p.kosten * 0.4 * u - (mit - ohneA))) / 1000, 1e-6);
+  pruefe(`${l} Wertschöpfung`, s.wert[0] + s.wert[1], -(M * 0.6 * (p.kosten * f + (bip * 1000) / a.erwerb[1])) / 1000, 1e-6);
+  const null0 = K.szenario(l, { al: 0, aw: 0, ap: 0, lo: 67 });
+  pruefe(`${l} ohne Stellenverlust keine Wirkung`, null0.mio, 0, 1e-9);
+  const U = K.umwelt(l);
+  pruefe(`${l} Klimaschäden`, U.klima.mio[0], F.umwelt.thg[l][1] * K.co2(F.umwelt.thg[l][0], 1), 1e-6);
+}
+pruefe("Klimakosten 2024 zwischen den Stützjahren", K.co2(2024, 1), 310 + (35 * 4) / 5, 1e-9);
+for (const { id: land } of window.FISKAL.laender) {
+  const Z = { land, pl: window.FF.planung.pruefe({ ue: true, al: 3 }) };
+  R.setze(Z);
+  const b = R.basis(), folge = window.FF.folgekosten.fuerPfad(Z);
+  if (!b) continue;
+  // Das Szenario wirkt wie eine Maßnahme gleicher Höhe, geteilt durch das kleinere BIP; Prognosejahre bis zum laufenden bleiben
+  const x = R.rechne(b, 0, true, null, folge), y = R.rechne(b, folge.bip, true), z0 = R.rechne(b, 0, true);
+  x.forEach((q, i) => { if (q[1] != null) pruefe(`${land} ${q[0]} Pfad mit Szenario`, q[1], q[0] > D.prognoseAb ? y[i][1] / (1 - folge.verlust / 100) : z0[i][1], 1e-9); });
 }
 console.log(`${n} Prüfungen, ${probleme.length} Probleme; ohne vollständige Schuldenprognose: ${ohne.join(", ") || "keine"}`);
 if (probleme.length) { console.log(probleme.slice(0, 40).join("\n")); process.exit(1); }

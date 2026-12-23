@@ -16,7 +16,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/app.css?v=2.0.25">
+  <link rel="stylesheet" href="css/app.css?v=2.6.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -184,6 +184,7 @@
         <p>Under <em>Scenarios</em> you move policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and see revenue, expenditure and balance next to the official figures of 2024. The calculation is static: no avoidance and no effects on the economy. Amounts with a source come from the study named there; two sources are not automatically compatible, and measures can overlap. The costs of not acting are listed separately and are not added in.</p>
         <h3>Planning</h3>
         <p>Under <em>Planning</em> you see indicators for all 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy. The European Commission forecast is drawn as a dashed line. Change taxes or expenditure by a percentage and see the effect on the balance and on the debt ratio to 2050. After the forecast years the line is a calculation from your assumptions, not a prediction. The country comparison ranks all countries for one indicator and year.</p>
+        <p><em>Follow-on costs</em> covers three things that appear in no budget as a single figure: ageing, environmental damage and unemployment. For unemployment you can run a weak economy, a recession or job losses through AI and carry the result into the debt path. The three areas must not be added up.</p>
         <h3>Years</h3>
         <p>The diagrams go back to 1995, social protection in many countries to 1990. Years differ by country and breakdown. If a year is not available for the chosen breakdown, the app switches to a coarser one and says so. Missing years stay empty.</p>
         <h3>Simulation in the key figures</h3>
@@ -233,6 +234,7 @@
         <p>Unter <em>Szenarien</em> drehst du an Stellschrauben (Steuern, CO₂-Preis, Vermögensteuer, Pensionen, schädliche Subventionen, Ausgaben) und siehst Einnahmen, Ausgaben und Saldo neben den amtlichen Werten von 2024. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Beträge mit Quelle stammen aus der dort genannten Studie; zwei Quellen passen nicht automatisch zusammen, und Maßnahmen können sich überschneiden. Die Kosten des Nicht-Handelns stehen getrennt und werden nicht eingerechnet.</p>
         <h3>Planung</h3>
         <p>Unter <em>Planung</em> stehen Kennzahlen für alle 30 Länder und die EU: Staatsfinanzen, Verteilung, Bevölkerung und Pensionen, Wirtschaft und Arbeit, Klima und Energie. Die Prognose der Europäischen Kommission ist gestrichelt gezeichnet. Du änderst Steuern oder Ausgaben um einen Prozentsatz und siehst die Wirkung auf den Saldo und auf die Schuldenquote bis 2050. Nach den Prognosejahren ist die Linie eine Rechnung aus deinen Annahmen, keine Vorhersage. Der Ländervergleich reiht alle Länder nach einer Kennzahl und einem Jahr.</p>
+        <p><em>Folgekosten</em> zeigt drei Dinge, die in keinem Haushalt als eine Zahl stehen: Alterung, Umweltschäden und Arbeitslosigkeit. Bei der Arbeitslosigkeit kannst du Konjunkturschwäche, Rezession oder Stellenabbau durch KI durchrechnen und in den Schuldenpfad übernehmen. Die drei Bereiche dürfen nicht zusammengezählt werden.</p>
         <h3>Jahre</h3>
         <p>Die Diagramme reichen bis 1995 zurück, der Sozialschutz in vielen Ländern bis 1990. Welche Jahre es gibt, hängt von Land und Gliederung ab. Fehlt ein Jahr in der gewählten Gliederung, wechselt die App auf eine gröbere und weist darauf hin. Fehlende Jahre bleiben leer.</p>
         <h3>Simulation in den Kennzahlen</h3>
@@ -280,6 +282,7 @@
         <ul class="einfach">
           <li>Source: Eurostat. Content licensed under CC BY 4.0; own selection and calculations.</li>
           <li>Source: AMECO, European Commission, Directorate-General for Economic and Financial Affairs (planning view). Content licensed under CC BY 4.0; own selection and calculations.</li>
+          <li>Follow-on costs: European Commission (2024 Ageing Report), European Environment Agency and International Labour Organization, each under CC BY; single values from the German Environment Agency. Own selection and calculations. The adaptation of the ILO data has not been reviewed or endorsed by the ILO.</li>
           <li>Source: STATISTIK AUSTRIA. The data were edited: own selection and calculations.</li>
           <li>Data source: Statistisches Bundesamt (Destatis), Genesis-Online, <a href="https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413" target="_blank" rel="noopener noreferrer">table 81000-0413</a>, 13 December 2026; data licence <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; own calculations and presentation.</li>
           <li>Data source: Bundesministerium für Arbeit und Soziales (BMAS), <a href="https://www.govdata.de/suche/daten/sozialbudget-2024" target="_blank" rel="noopener noreferrer">Sozialbudget 2024</a> and <a href="https://www.govdata.de/suche/daten/sozialbudget-2025" target="_blank" rel="noopener noreferrer">Sozialbudget 2025</a>; data licence <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; own calculations and presentation.</li>
@@ -300,6 +303,7 @@
         <ul class="einfach">
           <li>Quelle: Eurostat. Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
           <li>Quelle: AMECO, Europäische Kommission, Generaldirektion Wirtschaft und Finanzen (Planungsansicht). Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
+          <li>Folgekosten: Europäische Kommission (Ageing Report 2024), Europäische Umweltagentur und Internationale Arbeitsorganisation, jeweils unter CC BY; Einzelwerte des Umweltbundesamts. Eigene Auswahl und Berechnung. Die Bearbeitung der IAO-Daten hat die IAO weder geprüft noch gebilligt.</li>
           <li>Quelle: STATISTIK AUSTRIA. Die Daten wurden bearbeitet: eigene Auswahl und Berechnung.</li>
           <li>Datenquelle: Statistisches Bundesamt (Destatis), Genesis-Online, <a href="https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413" target="_blank" rel="noopener noreferrer">Tabelle 81000-0413</a>, 13.12.2026; Datenlizenz <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; eigene Berechnung und Darstellung.</li>
           <li>Datenquelle: Bundesministerium für Arbeit und Soziales (BMAS), <a href="https://www.govdata.de/suche/daten/sozialbudget-2024" target="_blank" rel="noopener noreferrer">Sozialbudget 2024</a> und <a href="https://www.govdata.de/suche/daten/sozialbudget-2025" target="_blank" rel="noopener noreferrer">Sozialbudget 2025</a>; Datenlizenz <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; eigene Berechnung und Darstellung.</li>
@@ -322,36 +326,38 @@
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=2.0.25"></script>
-  <script src="daten/texte-en.js?v=2.0.25"></script>
-  <script src="daten/szenarien.js?v=2.0.25"></script>
-  <script src="daten/umwelt.js?v=2.0.25"></script>
-  <script src="daten/indikatoren.js?v=2.0.25"></script>
-  <script src="js/icons.js?v=2.0.25"></script>
-  <script src="js/symbole.js?v=2.0.25"></script>
-  <script src="js/sprache.js?v=2.0.25"></script>
-  <script src="js/adresse.js?v=2.0.25"></script>
-  <script src="js/format.js?v=2.0.25"></script>
-  <script src="js/modell.js?v=2.0.25"></script>
-  <script src="js/simulation.js?v=2.0.25"></script>
-  <script src="js/gesten.js?v=2.0.25"></script>
-  <script src="js/laden.js?v=2.0.25"></script>
-  <script src="js/verbund.js?v=2.0.25"></script>
-  <script src="js/layout.js?v=2.0.25"></script>
-  <script src="js/sankey.js?v=2.0.25"></script>
-  <script src="js/vergleich.js?v=2.0.25"></script>
-  <script src="js/panel.js?v=2.0.25"></script>
-  <script src="js/ueberleitung.js?v=2.0.25"></script>
-  <script src="js/szenarien.js?v=2.0.25"></script>
-  <script src="js/welt.js?v=2.0.25"></script>
-  <script src="js/kettenmodell.js?v=2.0.25"></script>
-  <script src="js/kette.js?v=2.0.25"></script>
-  <script src="js/umwelt.js?v=2.0.25"></script>
-  <script src="js/planung.js?v=2.0.25"></script>
-  <script src="js/export.js?v=2.0.25"></script>
-  <script src="js/befehle.js?v=2.0.25"></script>
-  <script src="js/band.js?v=2.0.25"></script>
-  <script src="js/rahmen.js?v=2.0.25"></script>
-  <script src="js/app.js?v=2.0.25"></script>
+  <script src="daten/fiskaldaten.js?v=2.6.0"></script>
+  <script src="daten/texte-en.js?v=2.6.0"></script>
+  <script src="daten/szenarien.js?v=2.6.0"></script>
+  <script src="daten/umwelt.js?v=2.6.0"></script>
+  <script src="daten/indikatoren.js?v=2.6.0"></script>
+  <script src="daten/folgekosten.js?v=2.6.0"></script>
+  <script src="js/icons.js?v=2.6.0"></script>
+  <script src="js/symbole.js?v=2.6.0"></script>
+  <script src="js/sprache.js?v=2.6.0"></script>
+  <script src="js/adresse.js?v=2.6.0"></script>
+  <script src="js/format.js?v=2.6.0"></script>
+  <script src="js/modell.js?v=2.6.0"></script>
+  <script src="js/simulation.js?v=2.6.0"></script>
+  <script src="js/gesten.js?v=2.6.0"></script>
+  <script src="js/laden.js?v=2.6.0"></script>
+  <script src="js/verbund.js?v=2.6.0"></script>
+  <script src="js/layout.js?v=2.6.0"></script>
+  <script src="js/sankey.js?v=2.6.0"></script>
+  <script src="js/vergleich.js?v=2.6.0"></script>
+  <script src="js/panel.js?v=2.6.0"></script>
+  <script src="js/ueberleitung.js?v=2.6.0"></script>
+  <script src="js/szenarien.js?v=2.6.0"></script>
+  <script src="js/welt.js?v=2.6.0"></script>
+  <script src="js/kettenmodell.js?v=2.6.0"></script>
+  <script src="js/kette.js?v=2.6.0"></script>
+  <script src="js/umwelt.js?v=2.6.0"></script>
+  <script src="js/folgekosten.js?v=2.6.0"></script>
+  <script src="js/planung.js?v=2.6.0"></script>
+  <script src="js/export.js?v=2.6.0"></script>
+  <script src="js/befehle.js?v=2.6.0"></script>
+  <script src="js/band.js?v=2.6.0"></script>
+  <script src="js/rahmen.js?v=2.6.0"></script>
+  <script src="js/app.js?v=2.6.0"></script>
 </body>
 </html>

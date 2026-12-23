@@ -48,12 +48,48 @@ What is official and what is calculated:
   forecast for 2028; interest, growth and primary balance can be changed. This is a calculation, not a forecast.
 - Measures: percentage change of a published amount, permanent from 2027, without behavioural change and without
   feedback on growth or interest. General public services (COFOG 01) as a whole cannot be selected because they contain interest.
-- Ageing: pension expenditure in % of GDP multiplied by the change in the old-age dependency ratio. It ignores reforms,
-  employment and pension levels, and is not comparable with the Commission's Ageing Report.
+- Ageing in the debt path: change in public expenditure on pensions, health, long-term care and education since 2028
+  according to the Commission's 2024 Ageing Report. Iceland and Switzerland are not covered there; for them (debt path: only
+  Iceland) pension expenditure is multiplied by the change in the old-age dependency ratio.
 - Distributional effect: only for VAT, from the median burden per income quintile (Eurostat statistics under development,
   2020) and full pass-through. For other measures the app states that comparable data are missing.
 - Missing: Switzerland has no AMECO debt forecast, so there is no projection. Structural balance and current account are
   missing for Norway, Iceland and Switzerland; tax burden by quintile for IS, NO, CH (VAT) and IS, NO, CH (direct taxes).
+
+## Follow-on costs (part of the planning view)
+
+| Office | Data | Licence and attribution |
+|---|---|---|
+| European Commission and Ageing Working Group | [2024 Ageing Report](https://economy-finance.ec.europa.eu/publications/2024-ageing-report-economic-and-budgetary-projections-eu-member-states-2022-2070_en), statistical annex: expenditure on pensions, health, long-term care and education, eight sensitivity scenarios, employment, economic old-age dependency; 2022–2070 | CC BY 4.0 |
+| European Environment Agency / ETC HE | [Costs of industrial air pollution, technical note](https://www.eea.europa.eu/en/analysis/publications/the-costs-to-health-and-the-environment-from-industrial-air-pollution-in-europe-2024-update), table A1.1: damage per tonne and country (emissions of 2019, prices of 2021) | CC BY |
+| Umweltbundesamt (German Environment Agency) | [Handbuch Umweltkosten, Methodenkonvention 4.0](https://www.umweltbundesamt.de/publikationen/handbuch-umweltkosten): climate damage per tonne of CO₂ at 1% and 0% time preference, prices of 2025 | single values quoted with source |
+| European Commission | Mourre, Poissonnier, Lausegger (2019), [Discussion Paper 98](https://economy-finance.ec.europa.eu/publications/semi-elasticities-underlying-cyclically-adjusted-budget-balance-update-and-further-analysis_en), table IV.3: semi-elasticities | single values quoted with source |
+| International Labour Organization | Gmyrek et al. (2025), [Working Paper 140](https://doi.org/10.54394/HETP0387): exposure of 427 occupations to generative AI | CC BY 4.0, see note |
+| Eurostat | `earn_nt_unemtrp`, `earn_nt_net`, `earn_nt_taxwedge`, `lfsi_sla_a`, `lfsa_egai2d`, `une_rt_a_h`, `gov_10a_exp`, `gov_10a_taxag`, `nama_10_gdp`, `nama_10_a10_e`, `nasa_10_nf_tr`, `env_air_gge`, `env_air_emis`, `cli_iad_loss`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+
+ILO note: This is an adaptation of a copyrighted work of the International Labour Organization (ILO). This adaptation has
+not been prepared, reviewed or endorsed by the ILO and should not be considered an official ILO adaptation. The ILO disclaims
+all responsibility for its content and accuracy. Responsibility rests solely with the author(s) of the adaptation.
+Adaptation: scores counted and averaged by two-digit ISCO-08 group.
+
+`python daten/folgekosten.py` builds `app/daten/folgekosten.js`: 3,037 checks, 0 deviations; `daten/folgekosten_pruefung.csv`
+lists 27 peculiarities of the sources. `tools/check-planung.js` recomputes the model.
+
+- The three areas are defined differently and must not be added up.
+- Environment: emissions × damage per tonne. Climate rates are interpolated between the published years, as the source
+  prescribes. Greenhouse gases exclude land use. The share of GDP uses GDP in the prices of the cost rate. This is damage to
+  society, not government expenditure, so it does not enter the debt path. PM10 is left out because it contains PM2.5.
+- Unemployment, per person and year: Eurostat/OECD model case (single, 67% of the average wage). Government loses the gap
+  between labour cost and net pay, pays the benefit (net pay − gross pay × (1 − unemployment trap)) and loses VAT on the lost
+  income (average ratio of VAT to household consumption). One case stands in for all unemployed people.
+- Value added lost: from labour cost (lower) to GDP per person employed (upper). The debt path uses the lower value.
+- Scenarios are assumptions. “Recession” repeats the steepest rise of the unemployment rate within five years since the
+  start of the series. “AI replaces office work” is a worked example: one in ten jobs in the occupational groups in which
+  every occupation is exposed is lost, half of those affected find new work, production is maintained and the wage saved
+  becomes profit, taxed at the observed ratio of corporate income tax to operating surplus. Exposure is technical potential, not a
+  prediction of job losses.
+- Plausibility for Germany: the model gives about EUR 39,500 per person; the Institute for Employment Research (IAB)
+  reports about EUR 33,000 (unemployment insurance) and EUR 27,000 (basic income support) for 2024, on a different count.
 
 ## Tariffs and central government (world map)
 
