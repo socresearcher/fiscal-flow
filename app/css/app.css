@@ -175,7 +175,8 @@ select { width: auto; max-width: min(100%, 300px); text-overflow: ellipsis; }
 .steuerung .zeile + .zeile { margin-top: 8px; }
 
 html { scrollbar-gutter: stable; }
-main { margin: 0 auto; padding: 12px var(--rand) 24px; outline: none; }
+/* width/min-width: in der Spaltenanordnung würde margin auto den Inhalt sonst auf die Breite der breitesten Tabelle ziehen */
+main { width: 100%; min-width: 0; box-sizing: border-box; margin: 0 auto; padding: 12px var(--rand) 24px; outline: none; }
 
 /* ───── Kennzahlen ───── */
 .kennzahlen { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; }
@@ -441,8 +442,8 @@ table.daten tr.aktuell th { font-weight: 600; }
 table.daten tr.summe th, table.daten tr.summe td { font-weight: 600; }
 table.daten tr.intern, table.daten tr.nebensache { color: var(--text-2); }
 table.daten tr.auffaellig { background: var(--hinweis); color: var(--hinweis-text); }
-table.daten td.plus { color: var(--text); }
-table.daten td.minus { color: var(--text); }
+table.daten td.gut, .kz-d.gut { color: var(--gut); }
+table.daten td.schlecht, .kz-d.schlecht { color: var(--schlecht); }
 table.kompakt th, table.kompakt td { padding: 4px 6px; }
 
 /* ───── Zeitansicht und Quellen ───── */
@@ -1361,11 +1362,14 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
   .blatt .btn[aria-pressed="true"] { background: var(--accent-ton); color: var(--accent); font-weight: 600; }
 
   /* Kennzahlen als Liste: nichts kann überstehen, und das Diagramm beginnt weiter oben */
-  body:not(.band-an) .kz-gruppe { display: flex; flex-direction: column; gap: 0; width: 100%; background: var(--surface-2); border-radius: var(--rund); padding: 4px 10px; }
-  body:not(.band-an) .kz { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; padding: 3px 0; background: none; min-width: 0; flex: none; }
-  body:not(.band-an) .kz > * { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
-  body:not(.band-an) .kz > .kz-t { grid-column: 1; font-size: .82rem; }
-  body:not(.band-an) .kz > .kz-w, body:not(.band-an) .kz > .kz-s { grid-column: 2; font-size: .95rem; text-align: right; padding: 0; }
+  /* Kacheln zu zweit: Beschriftung und Wert stehen direkt untereinander */
+  body:not(.band-an) .kz-gruppe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  body:not(.band-an) .kz-land { grid-column: 1 / -1; }
+  body:not(.band-an) .kz-status { grid-column: auto; background: var(--surface-2); padding: 6px 10px; }
+  body:not(.band-an) .kz { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1px; padding: 6px 10px; min-width: 0; flex: none; }
+  body:not(.band-an) .kz > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  body:not(.band-an) .kz > .kz-t { font-size: .74rem; line-height: 1.3; }
+  body:not(.band-an) .kz > .kz-w, body:not(.band-an) .kz > .kz-s { font-size: 1rem; padding: 0; }
   body:not(.band-an) #ansicht-welt table { width: 100%; font-size: .8rem; }
   body:not(.band-an) #ansicht-welt th, body:not(.band-an) #ansicht-welt td { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
 }
@@ -1383,6 +1387,20 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
   body:not(.band-an) .pos-leer { width: 40px; }
   body:not(.band-an) .positionen .pos-aus { opacity: .55; }
 }
+.zeitansicht > .werkzeug:has(> #zeit-info:empty:only-child) { display: none; }
+/* Smartphone hochkant: Verlaufstabelle als Karten je Position (Jahre nebeneinander), ohne seitliches Schieben */
+@media (max-width: 700px) {
+  body.vollbild:not(.band-an) .kz-gruppe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #z-tabelle table.daten, #z-tabelle tbody { display: block; }
+  #z-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #z-tabelle tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; padding: 8px; margin-bottom: 6px; border: 1px solid var(--linie); border-radius: var(--rund); }
+  #z-tabelle table.daten th, #z-tabelle table.daten td { display: block; min-width: 0; padding: 0; border: 0; }
+  #z-tabelle table.daten tbody th { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
+  #z-tabelle table.daten .zahl { text-align: left; white-space: normal; }
+  #z-tabelle td::before { content: attr(data-l); display: block; font-size: .7rem; font-weight: 400; color: var(--text-2); }
+  #z-tabelle td[data-l*="Δ"] { grid-column: 1 / -1; }
+  #z-tabelle td[data-l*="Δ"]::before { display: inline; margin-right: 6px; }
+}
 /* Details am Smartphone: zuerst Werte und Erklärung, die Simulation am Ende */
 @media (max-width: 700px) {
   body:not(.band-an) .panel:not(.leer) { display: flex; flex-direction: column; }
@@ -1392,8 +1410,16 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
 /* Smartphone quer: Höhe ist knapp, also ohne Titelzeile und mit Kennzahlen nebeneinander */
 @media (max-height: 520px) and (max-width: 1000px) {
   body:not(.band-an) .kopfzeile { display: none; }
-  body:not(.band-an) .kz-gruppe { flex-direction: row; flex-wrap: wrap; column-gap: 20px; }
-  body:not(.band-an) .kz { display: flex; gap: 8px; }
+  body:not(.band-an) .kz-gruppe { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   body:not(.band-an):not(.vollbild) .unten .btn { flex-direction: row; gap: 6px; height: 40px; font-size: .78rem; }
   body:not(.band-an):not(.vollbild) .blatt { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+/* Am Smartphone steht die Positionsliste unter dem Diagramm: nichts zu schließen */
+@media (max-width: 700px) { body:not(.band-an) .positionen .pos-zu { display: none; } }
+/* Übrige Tabellen am Smartphone: nur im eigenen Rahmen schieben, die erste Spalte bleibt als Bezug stehen */
+@media (max-width: 700px) {
+  body:not(.band-an) .tabelle-huelle table.daten tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: 42vw; overflow-wrap: anywhere; background: var(--surface-2); }
+  body:not(.band-an) .tabelle-huelle table.daten tr > .zahl:first-child { white-space: normal; }
+  body:not(.band-an) #z-tabelle table.daten tr > :first-child { position: static; max-width: none; background: none; }
 }

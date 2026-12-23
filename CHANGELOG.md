@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Phones: no horizontal page overflow in the time view; indicator tiles with label and value together, value table as one card per item, item names above the change bars, charts redrawn on rotation.
+- Changes are coloured by their effect on the budget balance (green improves, red worsens), not by sign; areas without a fiscal reading stay neutral.
 - Item list beside the diagram, resizable details panel and status bar on large screens.
 - Command bar at the bottom on phones, including export.
 - The search also finds countries, views and commands; map, chain and climate selectors are in their own ribbon tab.

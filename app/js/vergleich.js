@@ -60,12 +60,22 @@
     return null;
   }
 
+  /* Wirkung einer Zunahme auf den Saldo: +1 verbessert, −1 verschlechtert, 0 ohne fiskalische Wertung */
+  function wirkung(bereich, dim) {
+    if (bereich !== "staat" && bereich !== "sozial") return 0;
+    if (dim === "ein" || dim === "sektor" || dim === "art") return 1;
+    if (dim === "cofog" || dim === "ausart" || dim === "funktion") return -1;
+    return 0;
+  }
+  const urteil = (p, w) => (!w || !p ? "" : p * w > 0 ? "gut" : "schlecht");
+
   /* 100-%-Strukturbalken je Jahr (und Land) */
   function struktur(ziel, bloecke, opt) {
     const C = FF.sankey.farben();
     const J = FF.daten.jahre;
-    const breite = Math.max(300, ziel.clientWidth || 600);
-    const beschr = 74, rechts = 8, zh = 30, gap = 10;
+    const breite = Math.max(240, ziel.clientWidth || 600);
+    const schmal = breite < 520;
+    const beschr = schmal ? (bloecke.length > 1 ? 62 : 42) : 74, rechts = 8, zh = 30, gap = 10;
     const zeilen = [];
     for (const b of bloecke) J.forEach((jahr, ji) => zeilen.push({ b, ji, label: (bloecke.length > 1 ? b.land + " " : "") + jahr }));
     const H = zeilen.length * (zh + gap) + 6;
@@ -90,10 +100,10 @@
         const farbe = farbeFuer(z.b.ds, r, C);
         const rect = svgEl("rect", { x: x, y: y, width: Math.max(0, w - 2), height: zh, rx: 3, fill: farbe, class: "seg" }, svg);
         rect._info = { r, ji: z.ji, b: z.b, anteil: (v / s) * 100 };
-        if (w > 64) {
+        if (schmal ? w > 46 : w > 64) {
           const tt = svgEl("text", { x: x + 6, y: y + zh / 2, "dominant-baseline": "middle", class: "seg-t" + (hell(farbe) ? " dunkel" : "") }, svg);
           const name = r.name.length > Math.floor(w / 7) - 6 ? r.name.slice(0, Math.max(3, Math.floor(w / 7) - 8)) + "…" : r.name;
-          tt.textContent = name + " " + FF.fmt.prozent((v / s) * 100);
+          tt.textContent = schmal ? FF.fmt.prozent((v / s) * 100) : name + " " + FF.fmt.prozent((v / s) * 100);
         }
         x += w;
       }
@@ -134,8 +144,10 @@
   function veraenderung(ziel, bloecke, ja, jb, opt) {
     const C = FF.sankey.farben();
     const J = FF.daten.jahre;
-    const breite = Math.max(300, ziel.clientWidth || 600);
-    const namen = Math.min(260, Math.max(130, breite * 0.36));
+    const breite = Math.max(240, ziel.clientWidth || 600);
+    const schmal = breite < 520; // Hochformat: Name steht über dem Balken statt daneben
+    const namen = schmal ? 0 : Math.min(260, Math.max(130, breite * 0.36));
+    const kopfZeile = schmal ? 19 : 0;
     const zeilen = [];
     const ids = [];
     for (const b of bloecke) for (const r of b.daten.zeilen) if (!r.intern && !ids.includes(r.id)) ids.push(r.id);
@@ -148,42 +160,47 @@
       zeilen.push({ id, name: r0.r.name, proLand });
     }
     const zh = bloecke.length > 1 ? 13 : 16, zabst = bloecke.length > 1 ? 10 : 6;
-    const H = zeilen.length * (zh * bloecke.length + zabst) + 30;
+    const H = zeilen.length * (zh * bloecke.length + zabst + kopfZeile) + 30;
     const svg = svgEl("svg", { viewBox: `0 0 ${breite} ${H}`, width: breite, height: H, class: "veraenderung", role: "img", "aria-label": FF.t("Veränderung {a} bis {b} in Prozent", { a: J[ja], b: J[jb] }) });
     const alle = zeilen.flatMap((z) => z.proLand.map((p) => p.p)).filter((p) => p != null && isFinite(p));
     const maxAbs = Math.min(100, Math.max(5, ...alle.map(Math.abs)));
-    const x0 = namen + (breite - namen - 60) / 2;
-    const sk = (breite - namen - 60) / 2 / maxAbs;
+    const rand = bloecke.length > 1 ? 84 : 62; // Platz für die Zahl am Balkenende
+    const x0 = namen + (breite - namen) / 2;
+    const sk = Math.max(10, (breite - namen) / 2 - rand) / maxAbs;
     svgEl("line", { x1: x0, x2: x0, y1: 18, y2: H - 4, class: "nulllinie" }, svg);
     const kopf = svgEl("text", { x: x0, y: 11, "text-anchor": "middle", class: "achse" }, svg);
     kopf.textContent = `${FF.fmt.prozent(0)} (${J[ja]} → ${J[jb]})`;
     let y = 24;
     for (const z of zeilen) {
-      const t = svgEl("text", { x: 0, y: y + (zh * bloecke.length) / 2, "dominant-baseline": "middle", class: "achse name" }, svg);
-      const maxZ = Math.floor(namen / 6.6);
-      t.textContent = z.name.length > maxZ ? z.name.slice(0, maxZ - 1) + "…" : z.name;
+      const t = svgEl("text", { x: 0, y: y + (schmal ? 9 : (zh * bloecke.length) / 2), "dominant-baseline": "middle", class: "achse name" }, svg);
+      const maxZ = Math.floor((schmal ? breite : namen) / 6.6);
+      const kurz = z.name.length > maxZ ? z.name.replace(/\s*\([^)]*\)\s*$/, "") : z.name; // zuerst den Code weglassen
+      t.textContent = kurz.length > maxZ ? kurz.slice(0, maxZ - 1) + "…" : kurz;
       z.proLand.forEach((p, i) => {
-        const yy = y + i * zh;
+        const yy = y + kopfZeile + i * zh;
         if (p.p == null || !isFinite(p.p)) {
           const tt = svgEl("text", { x: x0 + 4, y: yy + zh / 2, "dominant-baseline": "middle", class: "achse leer" }, svg);
           tt.textContent = (bloecke.length > 1 ? p.b.land + ": " : "") + "–";
           return;
         }
         const w = Math.max(1, Math.abs(Math.max(-maxAbs, Math.min(maxAbs, p.p))) * sk);
-        const farbe = p.p >= 0 ? C.pos : C.neg;
+        const u = urteil(p.p, wirkung(p.b.ds.bereich, p.r.dim));
+        const farbe = u === "gut" ? C.gut : u === "schlecht" ? C.schlecht : p.p >= 0 ? C.pos : C.intern;
         const r = svgEl("rect", { x: p.p >= 0 ? x0 : x0 - w, y: yy + 1, width: w, height: zh - 3, rx: 2, fill: farbe, class: "bar" + (bloecke.length > 1 && i === 1 ? " bar-2" : "") }, svg);
         r._info = { z, p, ja, jb };
         const tt = svgEl("text", { x: p.p >= 0 ? x0 + w + 4 : x0 - w - 4, y: yy + zh / 2, "text-anchor": p.p >= 0 ? "start" : "end", "dominant-baseline": "middle", class: "wert" }, svg);
         tt.textContent = (bloecke.length > 1 ? p.b.land + " " : "") + FF.fmt.prozent(p.p, true);
       });
-      y += zh * bloecke.length + zabst;
+      y += zh * bloecke.length + zabst + kopfZeile;
     }
     svg.addEventListener("pointermove", (ev) => {
       const r = ev.target.closest(".bar");
       if (!r) { opt.tooltip.weg(); return; }
       const i = r._info;
+      const u = urteil(i.p.p, wirkung(i.p.b.ds.bereich, i.p.r.dim));
       opt.tooltip.zeige([{ wert: FF.fmt.prozent(i.p.p, true) }, { titel: `${i.z.name} (${i.p.b.land})` },
-        { zeile: `${J[i.ja]}: ${FF.fmt.wert(i.p.r.werte[i.ja], "mrd")}` }, { zeile: `${J[i.jb]}: ${FF.fmt.wert(i.p.r.werte[i.jb], "mrd")}` }], ev.clientX, ev.clientY);
+        { zeile: `${J[i.ja]}: ${FF.fmt.wert(i.p.r.werte[i.ja], "mrd")}` }, { zeile: `${J[i.jb]}: ${FF.fmt.wert(i.p.r.werte[i.jb], "mrd")}` },
+        ...(u ? [{ hinweis: FF.t(u === "gut" ? "Verbessert den Saldo" : "Verschlechtert den Saldo") }] : [])], ev.clientX, ev.clientY);
     });
     svg.addEventListener("pointerleave", () => opt.tooltip.weg());
     ziel.replaceChildren(svg);
@@ -203,13 +220,14 @@
     const tb = h("tbody", null, null, t);
     const ids = [];
     for (const b of bloecke) for (const r of b.daten.zeilen) if (!ids.includes(r.id)) ids.push(r.id);
-    const zeile = (name, werteVon, cls) => {
+    const zeile = (name, werteVon, cls, dim) => {
       const tr = h("tr", cls, null, tb);
       const th = h("th", null, name, tr);
       th.scope = "row";
-      for (const b of bloecke) J.forEach((_, ji) => {
+      for (const b of bloecke) J.forEach((j, ji) => {
         const v = werteVon(b, ji);
-        h("td", "zahl", v == null ? "–" : FF.fmt.wert(v, opt.einheit, basisFuer(b.ds, opt.einheit, b.daten.summe, ji)), tr);
+        const td = h("td", "zahl", v == null ? "–" : FF.fmt.wert(v, opt.einheit, basisFuer(b.ds, opt.einheit, b.daten.summe, ji)), tr);
+        td.dataset.l = (bloecke.length > 1 ? b.land + " " : "") + j; // Spaltenname für die Kartenansicht am Smartphone
       });
       for (const b of bloecke) {
         // Veränderung zwischen erstem und letztem verfügbaren Jahr (in Prozent des Werts)
@@ -217,12 +235,14 @@
         const i0 = vs.findIndex((v) => v != null), i1 = vs.length - 1 - [...vs].reverse().findIndex((v) => v != null);
         const p = i0 >= 0 && i1 > i0 ? FF.fmt.aenderung(vs[i1], vs[i0]) : null;
         const td = h("td", "zahl", p == null ? "–" : FF.fmt.prozent(p, true) + (i0 !== 0 || i1 !== 2 ? ` (${J[i0].slice(2)}→${J[i1].slice(2)})` : ""), tr);
-        if (p != null) td.classList.add(p > 0 ? "plus" : p < 0 ? "minus" : "null");
+        td.dataset.l = (bloecke.length > 1 ? b.land + " " : "") + FF.t("Δ nominal") + " " + J[0].slice(2) + "→" + J[2].slice(2);
+        const u = p == null || !dim ? "" : urteil(p, wirkung(b.ds.bereich, dim));
+        if (u) { td.classList.add(u); td.title = FF.t(u === "gut" ? "Verbessert den Saldo" : "Verschlechtert den Saldo"); }
       }
     };
     for (const id of ids) {
       const r0 = bloecke.map((b) => b.daten.zeilen.find((x) => x.id === id)).find(Boolean);
-      zeile(r0.name + (r0.intern ? " (" + FF.t("intern") + ")" : ""), (b, ji) => { const r = b.daten.zeilen.find((x) => x.id === id); return r ? r.werte[ji] : null; }, r0.intern ? "intern" : "");
+      zeile(r0.name + (r0.intern ? " (" + FF.t("intern") + ")" : ""), (b, ji) => { const r = b.daten.zeilen.find((x) => x.id === id); return r ? r.werte[ji] : null; }, r0.intern ? "intern" : "", r0.intern ? null : r0.dim);
     }
     zeile(FF.t("Summe (ohne interne)"), (b, ji) => b.daten.summe[ji], "summe");
     const huelle = h("div", "tabelle-huelle");
@@ -260,7 +280,8 @@
           const va = ds.summen[J[vgl]] ? ds.summen[J[vgl]][art] : null;
           if (va != null) {
             const p = art === "saldo" ? null : FF.fmt.aenderung(v, va);
-            h("div", "kz-d", art === "saldo" ? `${J[vgl]}: ${FF.fmt.wert(va, einheit === "anteil" ? "mrd" : einheit, einheit === "bip" ? ds.bip.werte[J[vgl]] : null)}` : FF.t("{p} gegenüber {jahr}", { p: FF.fmt.prozent(p, true), jahr: J[vgl] }), kachel);
+            const u = p == null || (ds.bereich !== "staat" && ds.bereich !== "sozial") ? "" : urteil(p, art === "einnahmen" ? 1 : art === "ausgaben" ? -1 : 0);
+            h("div", "kz-d" + (u ? " " + u : ""), art === "saldo" ? `${J[vgl]}: ${FF.fmt.wert(va, einheit === "anteil" ? "mrd" : einheit, einheit === "bip" ? ds.bip.werte[J[vgl]] : null)}` : FF.t("{p} gegenüber {jahr}", { p: FF.fmt.prozent(p, true), jahr: J[vgl] }), kachel);
           }
         }
       }
@@ -283,5 +304,5 @@
     h("span", null, spanne(d, plus), z);
   }
 
-  FF.vergleich = { reihen, struktur, veraenderung, tabelle, kennzahlen, basisFuer };
+  FF.vergleich = { reihen, struktur, veraenderung, tabelle, kennzahlen, basisFuer, wirkung };
 })(window.FF = window.FF || {});

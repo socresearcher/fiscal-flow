@@ -1291,6 +1291,7 @@
       h("p", "klein", t("Bitte ein späteres „bis“-Jahr wählen."), z);
     } else FF.vergleich.veraenderung($("z-veraenderung"), bloecke, ja, jb, opt);
     FF.vergleich.tabelle($("z-tabelle"), bloecke, opt);
+    $("ansicht-zeit").querySelector(".wirkung-hinweis").hidden = !FF.vergleich.wirkung(Z.bereich, dim);
   }
 
   /* ───────── Überleitungen ───────── */
@@ -1797,6 +1798,16 @@
         raf = requestAnimationFrame(() => { for (const hh of document.querySelectorAll("#diagramme .huelle")) hh._geom = null; zeichneAlle(false); });
       });
       ro.observe($("diagramme"));
+      // Verlaufsdiagramme haben feste Pixelbreiten: beim Drehen oder Verbreitern neu zeichnen
+      let zeitBreite = 0, zr = 0;
+      new ResizeObserver((eintraege) => {
+        const b = Math.round(eintraege[0].contentRect.width);
+        if (!b || Math.abs(b - zeitBreite) < 3) return;
+        zeitBreite = b;
+        if (Z.ansicht !== "zeit") return;
+        clearTimeout(zr);
+        zr = setTimeout(zeitansicht, 60);
+      }).observe($("ansicht-zeit"));
     }
     window.addEventListener("hashchange", () => {
       const alt = FF.adresse.alterLink(), a = alt ? null : FF.adresse.lies(location.hash.slice(1));

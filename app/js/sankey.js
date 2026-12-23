@@ -29,7 +29,7 @@
     const g = (n) => cs.getPropertyValue(n).trim();
     return {
       ein: g("--ein"), aus: g("--aus"), saldo: g("--saldo"), intern: g("--intern"), hub: g("--hub"), text: g("--text"), text2: g("--text-2"),
-      surface: g("--surface"), pos: g("--pos"), neg: g("--neg"), mitte: g("--mitte"), akzent: g("--accent"),
+      surface: g("--surface"), pos: g("--pos"), neg: g("--neg"), gut: g("--gut"), schlecht: g("--schlecht"), mitte: g("--mitte"), akzent: g("--accent"),
       kat: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => g("--k" + i)),
     };
   }
@@ -103,7 +103,10 @@
       const p = FF.fmt.aenderung(l.werte[opt.ji], l.werte[vj]);
       if (p == null) return C.mitte;
       const t = Math.max(-1, Math.min(1, p / 15));
-      return t >= 0 ? mische(C.mitte, C.pos, t) : mische(C.mitte, C.neg, -t);
+      // Farbe nach Wirkung auf den Saldo, nicht nach Vorzeichen; ohne Wertung: Zunahme blau, Abnahme grau
+      const w = graph && (graph.ds.bereich === "staat" || graph.ds.bereich === "sozial") ? (l.seite === "ein" ? 1 : -1) : 0;
+      if (!w) return mische(C.mitte, t >= 0 ? C.pos : C.intern, Math.abs(t));
+      return mische(C.mitte, t * w >= 0 ? C.gut : C.schlecht, Math.abs(t));
     }
     if (opt.faerbung === "kategorie") {
       const k = farbEnde(l, graph);
@@ -782,10 +785,11 @@
       const s = document.createElement("span");
       s.className = "leg leg-skala";
       if (vj < 0 || vj === opt.ji) { s.textContent = FF.t("Veränderung: kein Vorjahr in den Daten – Vergleichsjahr wählen"); ziel.appendChild(s); return; }
-      const a = document.createElement("span"); a.textContent = FF.fmt.prozent(-15);
+      const wertend = graph.ds.bereich === "staat" || graph.ds.bereich === "sozial";
+      const a = document.createElement("span"); a.textContent = wertend ? FF.t("Saldo schlechter") : FF.fmt.prozent(-15);
       const b = document.createElement("i"); b.className = "leg-verlauf";
-      b.style.background = `linear-gradient(90deg, ${C.neg}, ${C.mitte}, ${C.pos})`;
-      const c = document.createElement("span"); c.textContent = FF.fmt.prozent(15, true);
+      b.style.background = `linear-gradient(90deg, ${wertend ? C.schlecht : C.intern}, ${C.mitte}, ${wertend ? C.gut : C.pos})`;
+      const c = document.createElement("span"); c.textContent = wertend ? FF.t("Saldo besser") : FF.fmt.prozent(15, true);
       const d = document.createElement("span"); d.className = "leg-t"; d.textContent = FF.t("Veränderung {a} → {b}", { a: FF.daten.jahre[vj], b: FF.daten.jahre[opt.ji] });
       s.append(d, a, b, c);
       ziel.appendChild(s);
