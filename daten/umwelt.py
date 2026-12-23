@@ -180,9 +180,22 @@ def main():
         print("\n".join(fehler[:30]))
         raise SystemExit(1)
 
+    # Amtliche Klimaziele: am Gesetzestext geprüft, von Hand gepflegt (klimaziele.json)
+    z = json.loads((Path(__file__).parent / "klimaziele.json").read_text(encoding="utf-8"))
+    lt = z["lastenteilung"]
+    for l, d in laender.items():
+        eigen = z["laender"].get(l, {})
+        texte = list(eigen.get("texte", []))
+        if l in lt["werte"]:
+            wert = str(lt["werte"][l])
+            texte.append({"de": lt["de"].replace("{wert}", wert.replace(".", ",")), "en": lt["en"].replace("{wert}", wert), "quellen": lt["quellen"]})
+            texte += z["eu"]
+        d["ziele"] = {"netto": eigen.get("netto", False), "marken": eigen.get("marken", []), "texte": texte}
+
     aus = {
         "stand": date.today().isoformat(),
         "projektionJahre": prj_jahre,
+        "zieleGeprueft": z["geprueft"],
         "bereiche": {b: {"de": namen_de.get(b, namen_en[b]), "en": namen_en[b]} for b in [*BEREICHE, *HAUSHALTE]},
         "herkunftNamen": {o: herkunft_en[o] for l in LAENDER for o, _ in laender[l]["herkunft"]},
         "quellen": [{"code": code, "titel": titel, "aktualisiert": q[name].d.get("updated", "")[:10],

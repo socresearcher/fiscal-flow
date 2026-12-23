@@ -6,21 +6,26 @@
   const $ = (id) => document.getElementById(id);
   const breit = matchMedia("(min-width: 701px) and (min-height: 521px)");
   const hoch = matchMedia("(min-width: 1001px) and (min-height: 600px)");
-  // Gruppe, Beschriftung, Inhalt
+  // Gruppe, Beschriftung, Inhalt. ["Titel", …] ist eine Zelle: ihr Titel steht wie bei den Auswahlfeldern über den Knöpfen
   const GRUPPEN = [
-    ["auswahl", "Auswahl", ["w-land", "s-bereich", "b-kombi"]],
+    ["auswahl", "Auswahl", [["Land", "w-land"], ["Bereich", "s-bereich", "b-kombi"]]],
     ["zeit", "Zeitraum", ["f-jahr", "f-vgl", "f-von", "f-bis"]],
     ["inhalt", "Inhalt", ["f-kette", "f-zeitdim", "band-eigen"]],
-    ["darstellung", "Darstellung", ["f-einheit", "f-faerbung", "b-tabelle", "b-ebenen", "b-szenarien", "s-simfarbe", "b-zuruecksetzen"]],
-    ["fenster", "Fenster", ["b-positionen", "b-details", "b-legende", "zoomleiste", "b-vollbild"]],
-    ["export", "Export", ["x-csv", "x-svg", "x-png"]],
-    ["allgemein", "Allgemein", ["m-zurueck", "m-vor", "m-teilen", "m-thema", "m-sprache", "m-hilfe"]]
+    ["darstellung", "Darstellung", ["f-einheit", "f-faerbung", ["Werkzeuge", "b-tabelle", "b-ebenen", "b-szenarien"], ["Farben der Simulation", "s-simfarbe"]]],
+    ["fenster", "Fenster", [["Ein- und ausblenden", "b-positionen", "b-details", "b-legende"], ["Zoom", "zoomleiste"]]],
+    ["export", "Export", [["Export", "x-csv", "x-svg", "x-png"]]],
+    ["allgemein", "Allgemein", ["m-zurueck", "m-rueck", "m-vor", "m-zuruecksetzen", "m-vollbild", "m-neustart", "m-teilen", "m-thema", "m-sprache", "m-hilfe"]]
   ];
   // wirken nur in der Flussansicht
-  const NUR_FLUSS = ["b-tabelle", "b-ebenen", "b-szenarien", "s-simfarbe", "b-zuruecksetzen", "b-positionen", "b-details",
-    "b-legende", "zoomleiste", "b-vollbild"];
+  const NUR_FLUSS = ["b-tabelle", "b-ebenen", "b-szenarien", "s-simfarbe", "b-positionen", "b-details",
+    "b-legende", "zoomleiste"];
   // wirken überall, wo Diagramme mit eigenen Datenreihen stehen
-  const NUR_BILD = ["x-csv", "x-svg", "x-png"], BILD_ANSICHTEN = ["fluss", "zeit", "planung", "umwelt"];
+  const NUR_BILD = ["x-csv", "x-svg", "x-png"], BILD_ANSICHTEN = ["fluss", "zeit", "planung", "umwelt", "welt", "laender"];
+  // Menüblatt des Smartphones: Knopf, Symbol, Text, Vorbild in Kopfzeile oder Ansichtsleiste
+  const MENUE = [["m-zurueck", "zurueck", "Zurück", "b-zurueck"], ["m-rueck", "undo", "Rückgängig", "b-rueck"], ["m-vor", "redo", "Wiederholen", "b-vor"],
+    ["m-zuruecksetzen", "reset", "Zurücksetzen", "b-zuruecksetzen"], ["m-vollbild", "vollbild", "Vollbild", "b-vollbild"], ["m-neustart", "neustart", "Neustart", "b-neustart"],
+    ["m-teilen", "link", "Link kopieren", "b-teilen"], ["m-thema", "moon", "Hell oder dunkel", "b-thema"],
+    ["m-sprache", "globus", "Deutsch / English", "b-sprache"], ["m-hilfe", "help", "Anleitung", "b-hilfe"]];
   let band, eigen;
 
   function el(tag, klasse, eltern) {
@@ -49,9 +54,7 @@
     };
     neu["b-positionen"].classList.add("spiegel");
     // Am Smartphone ist die Kopfzeile zu schmal: diese Knöpfe lösen die dortigen aus
-    for (const [id, ic, text, ziel] of [["m-zurueck", "undo", "Rückgängig", "b-zurueck"], ["m-vor", "redo", "Wiederholen", "b-vor"],
-      ["m-teilen", "link", "Link kopieren", "b-teilen"], ["m-thema", "moon", "Hell oder dunkel", "b-thema"],
-      ["m-sprache", "globus", "Deutsch / English", "b-sprache"], ["m-hilfe", "help", "Anleitung", "b-hilfe"]]) {
+    for (const [id, ic, text, ziel] of MENUE) {
       neu[id] = knopf(id, ic, text);
       neu[id].addEventListener("click", () => $(ziel).click());
     }
@@ -64,12 +67,19 @@
       const g = el("div", "band-gruppe g-" + id, band);
       g.setAttribute("role", "group");
       const inhalt = el("div", "gruppe-inhalt", g);
-      for (const t of teile) {
+      const stelle = (t, box) => {
         const e = neu[t] || $(t);
-        if (!e) continue;
+        if (!e) return;
         if (NUR_FLUSS.includes(t)) e.classList.add("nur-fluss");
         if (NUR_BILD.includes(t)) e.classList.add("nur-bild");
-        inhalt.appendChild(e);
+        box.appendChild(e);
+      };
+      for (const t of teile) {
+        if (!Array.isArray(t)) { stelle(t, inhalt); continue; }
+        const zelle = el("div", "zelle", inhalt);
+        el("span", "zelle-l", zelle).dataset.text = t[0];
+        const reihe = el("div", "zelle-r", zelle);
+        for (const x of t.slice(1)) stelle(x, reihe);
       }
       el("span", "gruppe-name", g).dataset.text = name;
     }
@@ -87,14 +97,18 @@
     document.body.classList.toggle("band-an", breit.matches);
     document.body.classList.toggle("fest", breit.matches && hoch.matches);
     document.body.classList.remove("pos-offen");
+    aktionen();
     const fuss = document.querySelector(".fuss");
     if (breit.matches && hoch.matches) $("inhalt").appendChild(fuss); else $("meldung").after(fuss);
   }
   /* Gruppen ohne wirksames Bedienelement verschwinden, die übrigen behalten ihre Reihenfolge */
   function gruppen() {
-    for (const g of band.querySelectorAll(".band-gruppe")) {
-      g.hidden = ![...g.firstChild.children].some((e) => !e.hidden && getComputedStyle(e).display !== "none" && (e !== eigen || e.firstChild));
-    }
+    const da = (e) => !e.hidden && getComputedStyle(e).display !== "none" && (e !== eigen || e.firstChild);
+    // von innen nach außen; erst alles aufdecken, sonst gilt Verdecktes als leer
+    const hoehlen = [...band.querySelectorAll(".zelle, .band-gruppe")];
+    for (const x of hoehlen) x.hidden = false;
+    for (const z of band.querySelectorAll(".zelle")) z.hidden = ![...z.lastChild.children].some(da);
+    for (const g of band.querySelectorAll(".band-gruppe")) g.hidden = ![...g.firstChild.children].some((e) => (e.classList.contains("zelle") ? !e.hidden : da(e)));
   }
   function bildknoepfe() {
     const ansicht = document.body.dataset.ansicht;
@@ -110,7 +124,18 @@
     band.setAttribute("aria-label", FF.t("Menüband"));
     for (const g of band.querySelectorAll(".band-gruppe")) g.setAttribute("aria-label", g.lastChild.textContent);
   }
+  /* Zurücksetzen, Vollbild usw. stehen in der Ansichtsleiste; am Smartphone in der Kopfzeile, weil dort die Auswahl die
+     Leiste füllt. Im Vollbild ist die Kopfzeile weg, dann immer in der Leiste. */
+  let voll = false;
+  function aktionen() {
+    if (breit.matches || voll) document.querySelector(".ansichten").appendChild($("nav-aktionen"));
+    else document.querySelector(".kopf-rechts").prepend($("b-zurueck"), $("nav-aktionen"));
+    if (breit.matches || voll) $("s-ansicht").before($("b-zurueck"));
+  }
   FF.band = {
+    /* Die Knöpfe im Menü des Smartphones sind gesperrt, wenn es ihre Vorbilder sind */
+    spiegeln() { for (const [id, , , ziel] of MENUE) $(id).disabled = $(ziel).disabled; },
+    ordneAktionen(an) { voll = an; aktionen(); },
     start(neuZeichnen) {
       baue();
       ordne();

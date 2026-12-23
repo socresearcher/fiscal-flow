@@ -58,7 +58,7 @@
     ["wirtschaft", "Wirtschaft und Arbeit", ["wirtschaft", "arbeit"]], ["preise", "Preise und Kaufkraft", ["preise"]], ["klima", "Klima und Energie", ["klima"]], ["folgekosten", "Folgekosten", []], ["vergleich", "Ländervergleich", []]];
   const GRENZEN = { z: [0, 8, 0.1], g: [-2, 8, 0.1], s: [-6, 6, 0.1] };
   function pruefe(roh) {
-    const p = Object.assign({ t: "haushalt", v: "EU", k: null, z: null, g: null, s: null, a: false, m: [], j: null, f: "alterung", al: null, aw: null, ap: null, lo: null, mi: null, ue: false }, roh);
+    const p = Object.assign({ t: "haushalt", v: "EU", k: null, z: null, g: null, s: null, a: false, m: [], j: null, y: null, f: "alterung", al: null, aw: null, ap: null, lo: null, mi: null, ue: false }, roh);
     FF.folgekosten.pruefe(p);
     FF.preise.pruefe(p);
     if (!THEMEN.some(([x]) => x === p.t)) p.t = "haushalt";
@@ -68,6 +68,7 @@
     if (!ind || !Object.prototype.hasOwnProperty.call(ind.reihen, p.k)) p.k = null;
     for (const k of ["z", "g", "s"]) p[k] = p[k] == null || p[k] === "" || !isFinite(+p[k]) ? null : Math.min(GRENZEN[k][1], Math.max(GRENZEN[k][0], +p[k]));
     p.a = p.a === true || p.a === "1";
+    p.y = ind && ind.jahre.includes(+p.y) && +p.y < ind.prognoseAb ? String(+p.y) : null;
     p.j = /^(19|20)\d\d$/.test(p.j) ? String(p.j) : null;
     const gesehen = new Set();
     p.m = (Array.isArray(p.m) ? p.m : []).filter((m) => Array.isArray(m) && /^(ein|cofog):[A-Za-z0-9_.]+$/.test(m[0]) && isFinite(+m[1]) && !gesehen.has(m[0]) && gesehen.add(m[0]))
@@ -85,6 +86,13 @@
   function letztes(k, l) {
     const r = reihe(k, l), js = D().jahre;
     if (r) for (let i = js.length - 1; i >= 0; i--) if (js[i] < D().prognoseAb && da(r[i])) return js[i];
+    return null;
+  }
+  /** Jahr der Kennzahlkarten: das neueste mit Wert, bei gewähltem Stichjahr das neueste bis dorthin */
+  function stand(k, l) {
+    if (!Z.pl.y) return letztes(k, l);
+    const r = reihe(k, l), js = D().jahre;
+    if (r) for (let i = js.indexOf(+Z.pl.y); i >= 0; i--) if (da(r[i])) return js[i];
     return null;
   }
   const kennzeichen = (k, l, j) => {
@@ -136,7 +144,7 @@
   function linien(box, reihen, o) {
     const legende = h("div", "um-legende", null, box);
     for (const r of reihen) h("span", "um-leg " + r.art, r.name, legende);
-    const B = Math.max(280, Math.min(1100, (ziel.clientWidth || 600) - 34)), H = B < 500 ? 220 : 270, li = 46, re = 10, ob = 10, un = 22;
+    const B = Math.max(280, Math.min(1100, (o.breite || ziel.clientWidth || 600) - 34)), H = B < 500 ? 220 : 270, li = 46, re = 10, ob = 10, un = 22;
     const alle = reihen.flatMap((r) => r.punkte).filter((p) => da(p[1])), marken = (o.marken || []).map((m) => m[0]);
     if (!alle.length) { h("p", "leer-box", t("Keine Werte veröffentlicht."), box); return; }
     const von = Math.min(...alle.map((p) => p[0])), bis = Math.max(...alle.map((p) => p[0]), von + 1);
@@ -187,7 +195,7 @@
     const gitter = h("div", "pl-gitter", null, k);
     gitter.setAttribute("role", "group");
     for (const x of liste) {
-      const j = letztes(x, l), w = j && wert(x, l, j), vor = j && wert(x, l, j - 1), f = form(x), jv = letztes(x, v);
+      const j = stand(x, l), w = j && wert(x, l, j), vor = j && wert(x, l, j - 1), f = form(x), jv = stand(x, v);
       const b = h("button", "kz pl-kz", null, gitter);
       b.type = "button";
       b.id = "pl-k-" + x;
@@ -438,7 +446,7 @@
     const l = Z.land, v = Z.pl.v, K = D().klassen;
     kennzahlen(["verteilung"], t("Einkommen und Armut in {land}", { land: land(l) }));
     // Umverteilung: dieselbe Quelle vor und nach Sozialleistungen
-    const j = letztes("gini", l);
+    const j = stand("gini", l);
     if (j && da(wert("gini_vor", l, j))) {
       const k = karte(t("Was Pensionen und Sozialleistungen verändern ({jahr})", { jahr: j }), t("Alle Werte nach direkten Steuern. Der Vergleich zeigt die Rechenwirkung der Leistungen, nicht was ohne sie geschähe."));
       const zeile = (n, kx, x) => ({ zellen: [n, form(kx)(wert(kx, l, x))].concat(v !== l ? [form(kx)(wert(kx, v, x))] : []) });
@@ -562,6 +570,8 @@
     if (!D()) { h("p", "leer-box", t("Die Kennzahlen konnten nicht geladen werden. Seite neu laden."), ziel); return; }
     const wahl = h("div", "um-wahl", null, ziel);
     auswahl(wahl, t("Vergleichen mit"), "pl-mit", [["EU", land("EU")]].concat(window.FISKAL.laender.map((l) => [l.id, l.name]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell()))), Z.pl.v, (v) => { Z.pl.v = v; aendern(); });
+    // Das Stichjahr gilt für die Kennzahlkarten; Vergleich, Projektionen und Rechnungen führen ihre Jahre selbst
+    if (["haushalt", "verteilung", "wirtschaft", "klima"].includes(Z.pl.t)) auswahl(wahl, t("Jahr"), "pl-stand", [["", t("neueste Werte")]].concat(D().jahre.filter((j) => j < D().prognoseAb).reverse().map((j) => [j, j])), Z.pl.y || "", (v) => { Z.pl.y = v || null; aendern(); });
     if (FF.band) FF.band.felder(wahl);
     const themen = h("div", "seg pl-themen", null, ziel);
     themen.setAttribute("role", "radiogroup");
@@ -602,5 +612,5 @@
     if (offen.length) [...ziel.querySelectorAll("details")].forEach((d, i) => { d.open = !!offen[i]; });
     if (fokus) { const e = document.getElementById(fokus); if (e) e.focus({ preventScroll: true }); }
   }
-  FF.planung = { zeichne, pruefe, alsText, ausText, positionen, wert, rechnen: { folgen, rechne, noetig, basis, massnahmen, setze: (z) => { Z = z; } } };
+  FF.planung = { linien, zeichne, pruefe, alsText, ausText, positionen, wert, rechnen: { folgen, rechne, noetig, basis, massnahmen, setze: (z) => { Z = z; } } };
 })(window.FF = window.FF || {});

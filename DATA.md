@@ -156,7 +156,33 @@ Definitions and comparability:
   notes of the country. Ireland publishes a statistical discrepancy between the GDP approaches.
 - Gaps stay gaps: functions of government mostly end in 2024 and social protection ends in 2024;
   Denmark has revenue by type only up to 2023, Bulgaria sector accounts only up to 2022.
-- Bridges, scenarios and the full chain exist only for Austria and Germany.
+- Scenarios exist only for Austria and Germany. Bridges and the full chain cover all 30 countries (see below).
+
+## Comparison and long series (since 2.8.0)
+
+`python daten/laendervergleich.py` builds `app/daten/laendervergleich.js`; `--laden` fetches the files again. The raw OECD
+files are not part of this repository, so run it with `--laden` once.
+
+| Source | Content | Terms |
+|---|---|---|
+| Eurostat | `gov_10a_main`, `gov_10a_taxag`, `gov_10a_exp`, `spr_exp_func`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind_1`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+| OECD | Revenue Statistics (taxes by type, % of GDP, since 1965), Social Expenditure Database SOCX (since 1980), Government at a Glance, yearly updates (OECD average of government finances and functions); via the public SDMX service, retrieved 23 December 2026 | Reuse with attribution, see [terms](https://www.oecd.org/en/about/terms-conditions.html). |
+| European Commission | AMECO, autumn 2026 forecast, observed years only: real GDP, national consumer price index, unemployment rate (from 1960), government debt linked with former definitions (from 1970) | CC BY 4.0. Source: AMECO |
+
+OECD note: This is an adaptation of original works by the OECD. The opinions expressed and arguments employed in this
+adaptation should not be reported as representing the official views of the OECD or of its member countries.
+
+- Ratios to GDP and amounts per person are divisions of published values of the same table year. The debt ratio of Eurostat
+  is taken as published, because debt is converted at the exchange rate of the end of the year.
+- “Adjusted for purchasing power” uses the price level index of GDP (EU-27 = 100).
+- The OECD average is the published one and counts every member equally. It is shown only where the OECD uses the same definition; tax types
+  and social benefits of the OECD are separate topics, because they differ from ESA 2010 and ESSPROS.
+- Without a chosen year, a row uses the latest year for which all countries shown and the EU have a value. If the OECD average is
+  older by up to two years, its year is given.
+- 5,475 cross-checks. In eight cases for Luxembourg the functions do not add up to the total because Eurostat tables have different
+  vintages; for Ireland in 1996 the OECD table itself does not add up. Both are left as published.
+- No EU value is shown for the long debt series, because AMECO counts loans between governments in the EU sum.
+- German values before 1991 are linked with West German series by the Commission; debt before 1995 uses former definitions.
 
 ## Climate view (since 1.8.0, all 30 countries since 2.7.0)
 
@@ -172,12 +198,28 @@ responses in `daten/quellen/Original/Umwelt/`; `--laden` fetches them again.
 - Emissions by activity end in 2023 for Switzerland and in 2024 for Iceland. Iceland has no published footprint.
   For Sweden in 2022, Eurostat does not report about 6 million tonnes from energy by source; the app says so.
 - The pathway to 2050 is a calculation from annual rates the user sets, not a forecast.
+- Official targets are kept by hand in `daten/klimaziele.json` and were checked against the legal texts on 23 December 2026:
+  Regulations (EU) 2021/1119, 2026/667 and 2018/842 as amended by 2023/857 (Annex I), Bundes-Klimaschutzgesetz §§ 3 and 3a
+  (DE), Klimaloven § 1 (DK), Klimaatwet art. 2 (NL), Ley 7/2021 art. 3 (ES), Climate Action and Low Carbon Development
+  (Amendment) Act 2021 (IE), Klimaloven §§ 2–5 (NO). A mark is drawn only where the base year is 1990 and the scope matches
+  the inventory series: Germany without land use, Denmark and the Netherlands with land use. Its height is the inventory
+  value of 1990 less the statutory reduction. Other national targets are not covered.
+
+## Bridges between the areas
+
+`daten/ueberleitungen.py` calculates five bridges per country and year from Eurostat `nama_10_gdp`, `nasa_10_nf_tr`,
+`gov_10a_main`, `gov_10a_taxag` and the social protection statistics. Amounts are published values or differences of them.
+A difference between two tables is shown as a row. A year is left out, with the reason, if values are missing or if subsidies
+derived as a difference would be negative (Luxembourg in seven years, Switzerland from 2000, Iceland 2025, Estonia 2003).
 
 ## Full chain (since 1.7.0)
 
 Sources: Eurostat `nama_10_a64` (value added B.1g, D.1, D.11 and D.29−D.39 by industry) and `nasa_10_nf_tr` (D.1 and
 B.2a3g by sector), retrieved 22 December 2026, CC BY 4.0; all government and social protection values are the same as in
-the diagrams. `python daten/kette.py` (568 checks) and `node tools/check-kette.js` recompute the structure.
+the diagrams. `python daten/kette.py` (8,401 checks) and `node tools/check-kette.js` recompute the structure for
+all 30 countries. Bulgaria (from 2023) and Norway have no sector accounts at Eurostat; value added by industry is missing for
+Bulgaria and Switzerland in 2025. Where Eurostat tables have different vintages (Bulgaria, Sweden 2025, Norway, Iceland,
+Switzerland), the app states the difference. `daten/kette_pruefung.csv` lists the checks with such a difference. Years: 2023–2025.
 
 | Link | Type | Amount shown |
 |---|---|---|

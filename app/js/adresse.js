@@ -14,11 +14,13 @@
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   // Eurostat-Kürzel der EU-Staaten, in der Adresse klein geschrieben
   const LAND = Object.fromEntries("AT BE BG HR CY CZ DK DE EE FI FR EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH".split(" ").map((l) => [l, l.toLowerCase()]));
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate", planung: "planning" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate", planung: "planning", laender: "compare" };
   // Felder der Klimaansicht → Parameter; der Standard wird nicht geschrieben
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
+  // Felder des Ländervergleichs → Parameter; „with“ ist eine Liste
+  const LAENDERVERGLEICH = [["j", "period", null], ["k", "item", "TE"], ["m", "per", "bip"]];
   // Felder der Planungsansicht → Parameter
-  const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null],
+  const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["y", "asof", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null],
     ["f", "cost", "alterung"], ["al", "joblosses", null], ["aw", "rehired", null], ["ap", "output", null], ["lo", "wage", null], ["mi", "emissioncut", null],
     ["n", "quantity", "bip"], ["e", "energy", "strom_haushalt"], ["ps", "power", null], ["po", "fuel", null], ["pw", "passthrough", null], ["pc", "payrise", null], ["pi", "indexation", null], ["pz", "rates", null], ["pb", "gdp", null]];
   const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", folgekosten: "costs", preise: "prices", vergleich: "countries" };
@@ -90,6 +92,10 @@
       wenn(Z.welt.d != null, "detail", Z.welt.d || "-");
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
+    if (Z.ansicht === "laender" && Z.lv) {
+      for (const [f, name, vor] of LAENDERVERGLEICH) wenn(Z.lv[f] != null && Z.lv[f] !== vor, name, String(Z.lv[f]));
+      wenn(Z.lv.l, "with", Z.lv.l && (Z.lv.l.join(",") || "-"));
+    }
     if (Z.ansicht === "planung" && Z.pl) {
       for (const [f, name, vor] of PLANUNG) wenn(Z.pl[f] != null && Z.pl[f] !== vor, name, f === "t" ? THEMA[Z.pl.t] : f === "f" ? KOSTEN[Z.pl.f] : String(Z.pl[f]));
       wenn(Z.pl.a, "ageing", "1");
@@ -102,7 +108,7 @@
       wenn(Z.gk.a !== "cofog", "expenditure", Z.gk.a);
       wenn(Z.gk.k, "item", Z.gk.k);
     }
-    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette" && Z.ansicht !== "umwelt" && Z.ansicht !== "planung") {
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette" && Z.ansicht !== "umwelt" && Z.ansicht !== "planung" && Z.ansicht !== "laender") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -160,6 +166,11 @@
       nimm("inpath", (v) => { z.pl.ue = v === "1"; });
       nimm("pricesinpath", (v) => { z.pl.up = v === "1"; });
       nimm("measures", (v) => { z.pl.m = FF.planung.ausText(v); });
+    }
+    if (z.ansicht === "laender") {
+      z.lv = {};
+      for (const [f, name] of LAENDERVERGLEICH) nimm(name, (v) => { z.lv[f] = v; });
+      nimm("with", (v) => { z.lv.l = v === "-" ? [] : v.split(","); });
     }
     if (z.ansicht === "umwelt") {
       z.um = {};

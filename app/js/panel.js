@@ -74,6 +74,15 @@
     if (q.hinweis) h("div", "klein", q.hinweis, li);
   }
 
+  /* Klappt den ganzen Detailbereich ein, wie der Knopf „Details“ im Band; nur, wo er eine feste Spalte ist */
+  function einklappKnopf(zeile) {
+    const b = h("button", "btn icon panel-ein", null, zeile);
+    b.type = "button";
+    b.title = FF.t("Detailbereich ausblenden (D)");
+    b.setAttribute("aria-label", b.title);
+    b.appendChild(FF.icon("chevron-right"));
+    b.addEventListener("click", () => document.getElementById("b-details").click());
+  }
   /* Kopfzeile mit Schließen-Knopf */
   function kopfZeile(ziel, ctx, landText, titel, symbol) {
     const kopf = h("div", "panel-kopf", null, ziel);
@@ -87,6 +96,7 @@
       b.appendChild(FF.icon("x"));
       b.addEventListener("click", ctx.schliessen);
     }
+    einklappKnopf(zeile);
     const h2 = h("h2", "panel-titel", null, kopf);
     if (symbol) h2.appendChild(FF.icon(symbol));
     h2.appendChild(document.createTextNode(titel));
@@ -199,6 +209,9 @@
       if (k.art !== "zwischen") knopf(FF.t(ctx.inAuswahl ? "Vorgemerkt" : "Vormerken"), FF.t(ctx.inAuswahl ? "Nicht mehr zum Zusammenführen vormerken" : "Zum Zusammenführen mit anderen Positionen derselben Stufe vormerken (auch mit Strg-Klick)"), () => aktionen.auswahl(k), leiste, ctx.inAuswahl ? "an" : "", "merge");
     }
 
+    const gleich = FF.laender.fuer(k.dim, k.id);
+    if (gleich && aktionen.laender) knopf(FF.t("Länder vergleichen"), FF.t("Diese Position im Ländervergleich mit EU und OECD zeigen"), () => aktionen.laender(gleich), leiste, null, "vergleich");
+
     // Zusammenhang mit anderen Bereichen
     const bruecken = FF.ueberleitung.fuer(ds.simId || ds.id, k.dim, k.id);
     if (bruecken.length && aktionen.ueberleitung) {
@@ -282,7 +295,9 @@
   /* ───── Startinhalt des Panels ───── */
   function start(ziel, graphen) {
     ziel.replaceChildren();
-    h("h2", "panel-titel", FF.t("Details"), ziel);
+    const kopf = h("div", "panel-kopfzeile", null, ziel);
+    h("h2", "panel-titel", FF.t("Details"), kopf);
+    einklappKnopf(kopf);
     h("p", null, FF.t("Eine Position oder einen Fluss anklicken: Bedeutung, Werte aller Jahre, Bestandteile und Quellen erscheinen hier."), ziel);
     const ul = h("ul", "tipps-ic", null, ziel);
     for (const [ic, t] of [

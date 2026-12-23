@@ -4,7 +4,7 @@
   "use strict";
   const t = (...a) => FF.t(...a);
   const NS = "http://www.w3.org/2000/svg";
-  let ziel, Z, aendern, laden = null, m = null, beobachter = null;
+  let ziel, Z, aendern, m = null, beobachter = null;
   const offen = new Set(); // aufgeklappte Positionen: nur für die Sitzung
   let gezeigt = null; // zuletzt aufgedeckte Auswahl
   const STAERKE = ["zahlung", "identitaet", "definition", "indirekt"];
@@ -159,8 +159,8 @@
     const alt = ziel.querySelector(".kette-stufen");
     const rollen = alt ? alt.scrollLeft : 0;
     const fokus = document.activeElement && ziel.contains(document.activeElement) ? document.activeElement.dataset.key || document.activeElement.id : null;
-    const land = Z.land === "DE" ? "DE" : "AT";
-    m = FF.kettenmodell.baue(land, window.FF_KETTE.jahre.includes(Z.jahr) ? Z.jahr : "2024", zust().a);
+    const land = Z.land, landName = FF.daten.laender.find((x) => x.id === land).name;
+    m = FF.kettenmodell.baue(land, window.FF_KETTE.jahre.includes(Z.jahr) ? Z.jahr : window.FF_KETTE.jahre[window.FF_KETTE.jahre.length - 1], zust().a);
     if (zust().k && !m.knoten.has(zust().k)) zust().k = null;
     // Eine neu gewählte Position (auch aus einem Link) sichtbar machen
     if (zust().k !== gezeigt) for (let e = zust().k && m.knoten.get(zust().k).eltern; e; e = m.knoten.get(e).eltern) offen.add(e);
@@ -176,13 +176,21 @@
       sel.value = wahl;
       sel.addEventListener("change", () => fn(sel.value));
     };
-    auswahl("jahr", t("Jahr"), window.FF_KETTE.jahre.map((j) => [j, j]), m.jahr, (v) => { Z.jahr = v; aendern(); });
+    auswahl("jahr", t("Jahr"), window.FF_KETTE.jahre.map((j) => [j, j]), m.jahr, (v) => { Z.jahr = v; Z.jahrAuto = false; aendern(); });
     auswahl("art", t("Staatsausgaben"), [["cofog", t("nach Aufgabenbereichen")], ["esvg", t("nach Ausgabenarten")]], zust().a, (v) => { zust().a = v; zust().k = null; aendern(); });
     const alleKeys = [...m.knoten.values()].map((k) => [k.key, `${k.name} – ${stufe(k.key)}`]);
     auswahl("pos", t("Position"), [["", t("wählen …")]].concat(alleKeys), zust().k || "", (v) => waehle(v || null));
     if (FF.band) FF.band.felder(leiste);
-    h("h2", null, t("Gesamtkette {land} {jahr}", { land: t(land === "AT" ? "Österreich" : "Deutschland"), jahr: m.jahr }), ziel);
+    h("h2", null, t("Gesamtkette {land} {jahr}", { land: landName, jahr: m.jahr }), ziel);
     h("p", "klein", t("Die Stufen sind keine durchlaufende Geldmenge: BIP-Bestandteile werden nicht an den Staat weitergeleitet, und Spalten dürfen nicht addiert werden. Jede Verbindung nennt ihre Art."), ziel);
+    const luecken = [], A = m.abweichung;
+    if (m.knoten.get("bip:B1G").wert == null) luecken.push(t("Für {jahr} hat Eurostat für dieses Land noch keine Werte. Ein früheres Jahr wählen.", { jahr: m.jahr }));
+    else if (![...m.knoten.values()].some((k) => k.stufe === "bereich" && k.wert != null)) luecken.push(t("Die Wertschöpfung je Wirtschaftsbereich ist für {jahr} noch nicht veröffentlicht.", { jahr: m.jahr }));
+    if (m.ohneSektoren) luecken.push(t("Eurostat führt für dieses Land keine Sektorkonten. Einkommen je Sektor und gezahlte Abgaben fehlen."));
+    if (A.B1G || A.D1 || A.B2A3G) luecken.push(t("Die Eurostat-Tabellen haben verschiedene Datenstände: Die Summe der Bereiche weicht um {b} Wertschöpfung von der BIP-Rechnung ab. Nichts wurde angeglichen.", { b: FF.fmt.mio(A.B1G || 0) }));
+    if (A.SEKTOR && !A.DIFF) luecken.push(t("Die Überschüsse aus den Sektorkonten weichen um {b} von der BIP-Rechnung ab.", { b: FF.fmt.mio(A.SEKTOR) }));
+    if (A.DIFF) luecken.push(t("Eurostat weist für Irland eine statistische Differenz von {b} zwischen den Rechenwegen und dem BIP aus.", { b: FF.fmt.mio(A.DIFF) }));
+    for (const x of luecken) h("p", "hinweis", x, ziel);
     const leg = h("ul", "kette-legende", null, ziel);
     for (const [a, [n, erkl]] of Object.entries(FF.kettenmodell.ARTEN)) {
       const li = h("li", "art-" + a, t(n), leg);
@@ -232,19 +240,14 @@
 
   function zeichne(box, zustand, beiAenderung) {
     ziel = box; Z = zustand; aendern = beiAenderung;
-    if (window.FF_KETTE) { aufbauen(); return; }
+    const da = () => !!(window.FF_KETTE && window.FF_KETTE.laender[Z.land]);
+    if (da()) { aufbauen(); return; }
     ziel.replaceChildren();
     h("p", "leer-box", t("Daten werden geladen …"), ziel);
-    const v = document.querySelector('script[src*="js/kette.js"]').src.split("?")[1];
-    laden = laden || new Promise((ok, nein) => {
-      const e = document.createElement("script");
-      e.src = "daten/kette.js?" + v;
-      e.onload = ok;
-      e.onerror = () => { e.remove(); nein(); };
-      document.head.appendChild(e);
-    });
-    laden.then(() => { if (!ziel.hidden) aufbauen(); }, () => {
-      laden = null;
+    FF.laden.kette(Z.land, (gut) => {
+      if (ziel.hidden) return;
+      if (da()) { aufbauen(); return; } // inzwischen kann ein anderes Land gewählt sein
+      if (gut) return;
       ziel.replaceChildren();
       h("p", "leer-box", t("Die Daten konnten nicht geladen werden. Seite neu laden."), ziel);
     });

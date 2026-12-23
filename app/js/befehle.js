@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   // Knopf-ID → Symbol
   const KNOEPFE = { "x-csv": "table", "x-svg": "flows", "x-png": "bild", "b-tabelle": "table", "b-ebenen": "layers",
-    "b-zuruecksetzen": "undo", "b-details": "seitenleiste", "b-legende": "legende", "b-vollbild": "vollbild",
+    "b-zurueck": "zurueck", "b-rueck": "undo", "b-vor": "redo", "b-neustart": "neustart", "b-zuruecksetzen": "reset", "b-details": "seitenleiste", "b-legende": "legende", "b-vollbild": "vollbild",
     "b-positionen": "seitenleiste", "b-teilen": "link", "b-thema": "moon", "b-sprache": "globus", "b-hilfe": "help" };
   FF.befehle = {
     liste() {

@@ -408,6 +408,30 @@
     zeige();
     requestAnimationFrame(zeige); // erst jetzt steht die Größe auf dem Bildschirm fest
     male = { svg, zeige };
+    svg._bild = {
+      titel: ziel.querySelector("h2").textContent, breite: globus ? 700 : 1100,
+      vor() {
+        const einheit = svg.viewBox.baseVal.width / this.breite;
+        if (handel) handel.zeige(einheit); else if (netzAlle) netzAlle.zeige(einheit);
+        return zeige;
+      },
+      get legende() {
+        const aus = [...box.querySelectorAll(".welt-legende li")].map((li) => ({ name: li.textContent.trim(), farbe: getComputedStyle(li.querySelector("rect")).fill, flaeche: true }));
+        for (const [klasse, text] of [["ueberschuss", "Exportüberschuss"], ["defizit", "Importüberschuss"]]) {
+          const bahn = svg.querySelector(".welt-strom." + klasse + " .welt-bahn");
+          if (bahn) aus.push({ name: `${landName(fokus())}: ${t(text)}`, farbe: getComputedStyle(bahn).stroke });
+        }
+        return aus;
+      },
+      get quelle() {
+        const namen = [D().quellen[k.quelle].name].concat(handel || netzAlle ? [t("Warenhandel: Eurostat und IMF")] : []);
+        return t("Daten: {quellen}; Grenzen: Natural Earth (vereinfacht). Eigene Darstellung.", { quellen: namen.join("; ") });
+      },
+      get tabelle() {
+        return { titel: this.titel, zeilen: [["ISO", t("Land"), t(EINHEITEN[k.einheit]), t("Jahr"), t("Kennzeichnung")]].concat(
+          werteAlle(k.id, zust().j).slice().sort((a, b) => b[1].v - a[1].v).map(([iso, w]) => [iso, landName(iso), w.v, String(w.jahr), w.flag ? marke(w.flag) : ""])) };
+      },
+    };
     if (globus) {
       starte();
       // Unter dem Mauszeiger steht der Globus, damit man lesen und gezielt antippen kann
@@ -518,10 +542,12 @@
     aside.setAttribute("aria-label", t("Details"));
     const kopf = h("div", "welt-detail-kopf", null, aside);
     h("h2", null, landName(iso), kopf);
-    const zu = h("button", "btn", "×", kopf);
+    const zu = h("button", "btn icon", null, kopf);
     zu.type = "button";
     zu.id = "welt-zu";
-    zu.setAttribute("aria-label", t("Details schließen"));
+    zu.title = t("Details schließen");
+    zu.setAttribute("aria-label", zu.title);
+    zu.appendChild(FF.icon("chevron-right"));
     zu.addEventListener("click", () => oeffne("", false));
     const knoepfe = h("div", "welt-chips", null, aside);
     const knopf = (text, fn) => { const b = h("button", "btn", text, knoepfe); b.type = "button"; b.addEventListener("click", fn); };
@@ -560,6 +586,7 @@
       h("span", "defizit", t("Importüberschuss"), leg);
       h("p", "klein", t("Breite und Deckkraft zeigen das Handelsvolumen. Die Lichtpunkte laufen beim Exportüberschuss zum Partner, beim Importüberschuss zurück."), aside);
       const tab = h("table", "daten", null, h("div", "tabelle-huelle", null, aside));
+      tab._titel = `${t("Warenhandel")} ${landName(iso)} ${hd.jahr}`;
       const tr0 = h("tr", null, null, h("thead", null, null, tab));
       for (const [text, klasse] of [[t("Partner")], [t("Exporte"), "zahl"], [t("Importe"), "zahl"]]) h("th", klasse, text, tr0).scope = "col";
       const tb = h("tbody", null, null, tab);
@@ -618,7 +645,8 @@
       if (w && max) s("rect", { width: (100 * w.v) / max, height: 10 }, b);
       h("span", null, w ? `${zahl(w.v, k)} ${t(EINHEITEN[k.einheit])} (${w.jahr})` : t("keine Daten"), zeile);
     }
-    const tab = h("table", "daten welt-tabelle", null, h("div", "tabelle-huelle", null, box));
+    const tab = h("table", "daten welt-tabelle pl-karten", null, h("div", "tabelle-huelle", null, box));
+    tab._titel = t("Ländervergleich");
     const kopf = h("tr", null, null, h("thead", null, null, tab));
     h("th", null, t("Kennzahl"), kopf).scope = "col";
     for (const iso of l) h("th", "zahl", landName(iso), kopf).scope = "col";
@@ -635,11 +663,14 @@
         h("span", "welt-einheit", t(EINHEITEN[x.einheit]), zelle);
         for (const iso of l) {
           const w = wert(x.id, iso, zust().j), td = h("td", "zahl", w ? zahl(w.v, x) : "–", tr);
+          td.dataset.l = landName(iso);
           if (!w) { td.title = t("keine Daten"); continue; }
           const zusatz = [zust().j === "neu" ? w.jahr : "", w.flag ? marke(w.flag) : "", uneinig(x.id, iso) ? t("Quelle uneinheitlich") : ""].filter(Boolean).join(", ");
           if (zusatz) h("span", "welt-einheit", zusatz, td);
         }
-        quelle(x, h("td", null, null, tr));
+        const herkunft = h("td", "welt-herkunft", null, tr);
+        herkunft.dataset.l = t("Quelle");
+        quelle(x, herkunft);
       }
     }
     h("p", "klein", t("„–“: für dieses Land und Jahr nicht veröffentlicht. Nichts wird geschätzt oder fortgeschrieben. Abrufstand {datum}.", { datum: D().stand }), box);
@@ -723,6 +754,17 @@
       { n: (zust().n ? Math.min(zust().n, paare().length) : paare().length).toLocaleString(de() ? "de-AT" : "en-GB") }), haupt);
     if (k.hinweis) h("p", "klein", k.hinweis[de() ? 0 : 1], haupt);
     if (offen) detail(buehne, offen);
+    else {
+      // Griff am Rand wie bei den Seitenleisten der Flussansicht: öffnet die Details des gewählten Landes
+      const g = h("button", "welt-griff", null, buehne);
+      g.type = "button";
+      g.id = "welt-auf";
+      g.title = t("Details zu {land} zeigen", { land: landName(ISO[Z.land]) });
+      g.setAttribute("aria-label", g.title);
+      g.appendChild(FF.icon("chevron-left"));
+      h("span", null, t("Details"), g);
+      g.addEventListener("click", () => oeffne(ISO[Z.land], true));
+    }
     h("p", "klein", t("Grenzen: Natural Earth (gemeinfrei), vereinfacht; keine Aussage zu völkerrechtlichen Ansprüchen. Kleinstaaten fehlen auf der Karte, stehen aber in Auswahl und Rangliste."), ziel);
     vergleich(ziel);
     rangliste(ziel, k, liste);

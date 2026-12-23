@@ -25,8 +25,9 @@
     if (!teil || fertig.has(land)) return !!teil;
     for (const ds of teil.datensaetze) P.datensaetze.push(strecke(ds, P.jahre));
     P.pruefungen.liste.push(...teil.pruefungen);
+    P.ueberleitungen.push(...teil.ueberleitungen);
     fertig.add(land);
-    if (FF.sprache && FF.sprache.ergaenze) FF.sprache.ergaenze(teil.datensaetze, teil.pruefungen);
+    if (FF.sprache && FF.sprache.ergaenze) FF.sprache.ergaenze(teil.datensaetze, teil.pruefungen, teil.ueberleitungen);
     return true;
   }
   const hat = (land) => fertig.has(land) || uebernehmen(land);
@@ -47,16 +48,27 @@
     const ende = (gut) => { const liste = offen.get(id) || []; offen.delete(id); for (const f of liste) f(gut); };
     datei("daten/land/" + id + ".js", (gut) => ende(gut && uebernehmen(id)));
   }
-  /* Klimadaten eines Landes (daten/umwelt/XX.js), gleiches Verfahren */
-  const klimaOffen = new Map();
-  function klima(id, beiFertig) {
-    if (klimaOffen.has(id)) { klimaOffen.get(id).push(beiFertig); return; }
-    klimaOffen.set(id, [beiFertig]);
-    datei("daten/umwelt/" + id + ".js", () => {
-      const liste = klimaOffen.get(id), gut = !!(window.FISKAL_UMWELT && window.FISKAL_UMWELT.laender[id]);
-      klimaOffen.delete(id);
-      for (const f of liste) f(gut);
+  /* Eine Zusatzdatei höchstens einmal laden; da() sagt, ob ihr Inhalt vorliegt */
+  const wartend = new Map();
+  function einmal(pfad, da, beiFertig) {
+    if (da()) { beiFertig(true); return; }
+    if (wartend.has(pfad)) { wartend.get(pfad).push(beiFertig); return; }
+    wartend.set(pfad, [beiFertig]);
+    datei(pfad, () => {
+      const liste = wartend.get(pfad);
+      wartend.delete(pfad);
+      for (const f of liste) f(da());
     });
   }
-  FF.laden = { land, klima, hat, uebernehmen };
+  /* Klimadaten (daten/umwelt/XX.js) und Gesamtkette (daten/kette.js, daten/kette/XX.js) eines Landes */
+  const klima = (id, beiFertig) => einmal("daten/umwelt/" + id + ".js", () => !!(window.FISKAL_UMWELT && window.FISKAL_UMWELT.laender[id]), beiFertig);
+  function kette(id, beiFertig) {
+    einmal("daten/kette.js", () => !!window.FF_KETTE, (gut) => {
+      if (gut) einmal("daten/kette/" + id + ".js", () => !!window.FF_KETTE.laender[id], beiFertig);
+      else beiFertig(false);
+    });
+  }
+  /* Ländervergleich und lange Reihen (Eurostat, OECD, AMECO) */
+  const vergleich = (beiFertig) => einmal("daten/laendervergleich.js", () => !!window.FF_LV, beiFertig);
+  FF.laden = { land, vergleich, klima, kette, hat, uebernehmen };
 })(window.FF = window.FF || {});

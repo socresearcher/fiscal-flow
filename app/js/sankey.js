@@ -218,7 +218,8 @@
      Rückgabe: um wie viel die Seite senkrecht rollen muss (außerhalb des Vollbilds) */
   function zoome(svg, z, anker) {
     const r = svg._r, cam = kameraVon(r.id), box = svg.getBoundingClientRect();
-    const oben = Math.max(box.top, 0), unten = Math.min(box.bottom, window.innerHeight);
+    const roller = FF.rahmen.roller(), feld = roller === window ? 0 : roller.getBoundingClientRect().top;
+    const oben = Math.max(box.top, feld), unten = Math.min(box.bottom, window.innerHeight);
     const drin = anker && anker.x >= box.left && anker.x <= box.right && anker.y >= box.top && anker.y <= box.bottom;
     const x = (drin ? anker.x : box.left + box.width / 2) - box.left;
     const y = (drin ? anker.y : (oben + Math.max(oben, unten)) / 2) - box.top;
@@ -775,6 +776,31 @@
   }
 
   /* Legende passend zur Färbung */
+  /* Ein Eintrag mit Auge: blendet die Kategorie aus und an derselben Stelle wieder ein. e: { farbe, text, symbol, tag, aus, beiAuge } */
+  function legendenEintrag(ziel, e) {
+    const paar = document.createElement("span");
+    paar.className = "leg-paar" + (e.aus ? " aus" : "");
+    const s = document.createElement(e.tag || e.aus ? "button" : "span");
+    s.className = "leg";
+    if (e.tag || e.aus) s.type = "button";
+    if (e.aus) { s.title = FF.t("Wieder einblenden") + ": " + e.text; s.addEventListener("click", e.beiAuge); }
+    else if (e.tag) { s.dataset.leg = e.tag; s.title = FF.t("Flüsse dieser Kategorie hervorheben"); s.addEventListener("click", () => legKlick(e.tag)); }
+    const m = document.createElement("i");
+    m.className = "leg-m";
+    m.style.background = e.farbe;
+    s.append(m);
+    if (e.symbol) s.append(FF.icon(e.symbol));
+    s.append(document.createTextNode(e.text));
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "leg-auge";
+    b.title = FF.t(e.aus ? "Wieder einblenden" : "Ausblenden") + ": " + e.text;
+    b.setAttribute("aria-label", b.title);
+    b.appendChild(FF.icon(e.aus ? "eye-off" : "eye"));
+    b.addEventListener("click", e.beiAuge);
+    paar.append(s, b);
+    ziel.appendChild(paar);
+  }
   function legende(ziel, graph, opt) {
     const C = farben();
     ziel.replaceChildren();
@@ -819,7 +845,7 @@
         const dim = graph.stufen[stufe];
         const D = FF.modell.vorbereiten(graph.ds).dims[dim];
         const slots = katSlots(graph.ds.bereich, dim);
-        const vorhanden = new Set(graph.knoten.filter((k) => k.dim === dim && D.map.has(k.id)).map((k) => D.pfad(k.id)[0]));
+        const vorhanden = new Set((opt.voll && !opt.voll.fehler ? opt.voll : graph).knoten.filter((k) => k.dim === dim && D.map.has(k.id)).map((k) => D.pfad(k.id)[0]));
         if (!vorhanden.size) return;
         const kopf = document.createElement("span");
         kopf.className = "leg leg-kopf";
@@ -828,8 +854,13 @@
         const im = FF.sprache.aktuell() === "en" ? name[0].toLowerCase() + name.slice(1) : name;
         kopf.textContent = kopfText ? `${kopfText}:` : `${vorsatz} ${im}:`;
         ziel.appendChild(kopf);
-        for (const [id, sl] of slots) if (vorhanden.has(id)) eintrag(C.kat[sl], D.map.get(id).name, null, FF.symbol(graph.ds, dim, id), "kat:" + dim + ":" + id);
-        if ([...vorhanden].some((id) => !slots.has(id))) eintrag(C.intern, FF.t("übrige"), null, null, "kat:" + dim + ":~");
+        const mitAuge = (ids, farbe, text, symbol, tag) => {
+          const aus = ids.every((id) => opt.kategorieAus(dim, id));
+          legendenEintrag(ziel, { farbe, text, symbol, tag, aus, beiAuge: () => opt.beiAuge(dim, ids, !aus) });
+        };
+        for (const [id, sl] of slots) if (vorhanden.has(id)) mitAuge([id], C.kat[sl], D.map.get(id).name, FF.symbol(graph.ds, dim, id), "kat:" + dim + ":" + id);
+        const uebrige = [...vorhanden].filter((id) => !slots.has(id));
+        if (uebrige.length) mitAuge(uebrige, C.intern, FF.t("übrige"), null, "kat:" + dim + ":~");
       };
       gruppe(fs.ein, FF.t("Einnahmen nach"), lg.ein);
       gruppe(fs.aus, FF.t("Ausgaben nach"), lg.aus);
@@ -847,5 +878,5 @@
     legAnwenden();
   }
 
-  FF.sankey = { zeichne, legende, farben, verschoben, ordne, endKnoten, rahme, schiebe, zoome, einpassen, kameraBewegt, kameraZurueck, _katSlots: katSlots };
+  FF.sankey = { zeichne, legende, legendenEintrag, farben, verschoben, ordne, endKnoten, rahme, schiebe, zoome, einpassen, kameraBewegt, kameraZurueck, _katSlots: katSlots };
 })(window.FF = window.FF || {});

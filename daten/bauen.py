@@ -1417,7 +1417,7 @@ def en(de, englisch):
 # Felder mit Anzeigetext – dieselbe Liste steht in app/js/sprache.js (FF.sprache.felder)
 TEXTFELDER = {"name", "kurz", "hinweis", "system", "pruefung", "titel", "stand", "einheit", "text", "kennung"}
 LISTENFELDER = {"hinweise", "grundsaetze", "gruende"}
-KARTENFELDER = {"jahrStatus", "jahrHinweis", "summenNamen", "bilanzNamen", "legende"}
+KARTENFELDER = {"jahrStatus", "jahrHinweis", "summenNamen", "bilanzNamen", "legende", "luecken"}
 
 
 def anzeigetexte(o, out):
@@ -1542,20 +1542,6 @@ def lange_hinweise(d, L):
                                 "1990–2022 only by type of receipt and function (tables 1, 2 and 6); schemes and individual benefits are available from 2023."))
 
 
-def lang_auffuellen(o, L):
-    """Überleitungen decken nur den Kernzeitraum ab; ihre Wertelisten bekommen die Länge der ganzen Reihe."""
-    vorn = [None] * (len(L.jahre) - len(JAHRE))
-    if isinstance(o, dict):
-        for k, v in o.items():
-            if k in ("werte", "bip") and isinstance(v, list) and len(v) == len(JAHRE) and all(x is None or isinstance(x, (int, float)) for x in v):
-                o[k] = vorn + v
-            else:
-                lang_auffuellen(v, L)
-    elif isinstance(o, list):
-        for v in o:
-            lang_auffuellen(v, L)
-
-
 def farb_plaetze(ds):
     """Feste Farbplätze je Bereich und Dimension: die acht größten Oberkategorien aller Länder im Kernzeitraum, in Baumreihenfolge.
     Steht im Kern, weil die App immer nur das gewählte Land lädt."""
@@ -1605,7 +1591,7 @@ def main():
             raise SystemExit("Diese Quelldateien fehlen im Ordner " + str(deg) + " (Bezug: DATA.md):\n  " + "\n  ".join(fehlt))
     from glossar import GLOSSAR, COFOG_TEXTE
     from englisch import TEXTE, pruef_en, ergebnis_en
-    from ueberleitungen import ueberleitungen
+    from ueberleitungen import alle_jahre
     eu = EU(deg)
     vgr = VGR(deg)
     de_s = sozial_de(deg)
@@ -1635,17 +1621,26 @@ def main():
             if d:
                 ds.append(auf_eu27(d))
     print("nicht gebaut:", ohne)
-    # Überleitungen zwischen den Bereichen (nur Kernzeitraum)
-    dsx = {d["id"]: d for d in ds}
-    ueb = ueberleitungen("AT", eu, vgr, dsx, JAHRE, r3, pruefe, en) + ueberleitungen("DE", eu, vgr, dsx, JAHRE, r3, pruefe, en)
     # Jahre davor: dieselben Bausteine, je Jahr einzeln
     farben = farb_plaetze(ds)
     L = bau_lang.Lang(sys.modules[__name__])
     for d in ds:
         L.verlaengere(d, stufen_vor_kern(d["land"], d["bereich"], deg, eu27, vgr27, ess), en)
         lange_hinweise(d, L)
-    for u in ueb:
-        lang_auffuellen(u, L)
+    # Überleitungen zwischen den Bereichen: je Land und Jahr einzeln gerechnet
+    dsx, ueb = {d["id"]: d for d in ds}, []
+    for land, _, _ in bau_eu.LAENDER:
+        neu = []
+        national = land in bau_eu.NATIONAL
+
+        def vergleich(id_, was, soll, ist, tol):
+            ok = soll is not None and ist is not None and abs(ist - soll) <= tol
+            # Bei den Eurostat-Staaten steht ein Unterschied als eigene Zeile in der Rechnung
+            neu.append([id_, was, f"{soll:.3f}", f"{ist:.3f}", f"{ist - soll:.3f}", "ok" if ok else "ABWEICHUNG" if national else "Hinweis"])
+        liste = alle_jahre(land, lambda j: (eu, vgr) if national and j in JAHRE else (eu27, vgr27), dsx, L.jahre, r3, vergleich, en, land not in ("NO", "IS", "CH"))
+        ueb += liste if national else auf_eu27(liste)
+        PRUEF.extend(x for x in neu if x[1][:4] in JAHRE)
+        L.pruef += [x for x in neu if x[1][:4] not in JAHRE]
     # Konsistenz der Datensätze: jede Faktenzeile verweist auf vorhandene Knoten
     for d in ds:
         for f in d["fakten"]:
@@ -1724,12 +1719,12 @@ def main():
     # Kern (Metadaten) und je Land eine Datei, die die App erst bei Bedarf lädt (js/laden.js)
     kopf = "/* erzeugt von daten/bauen.py – nicht von Hand bearbeiten */\n"
     knapp = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
-    kern = dict(paket, datensaetze=[], pruefungen=dict(paket["pruefungen"], liste=[]), farbPlaetze=farben)
+    kern = dict(paket, datensaetze=[], ueberleitungen=[], pruefungen=dict(paket["pruefungen"], liste=[]), farbPlaetze=farben)
     (ziel / "fiskaldaten.js").write_text(kopf + "window.FISKAL=" + knapp(kern) + ";\n", encoding="utf-8")
     (ziel / "land").mkdir(exist_ok=True)
     groesse = {}
     for land, _, _ in bau_eu.LAENDER:
-        teil = dict(datensaetze=[d for d in ds if d["land"] == land], pruefungen=[p for p in PRUEF if p[0].startswith(land + "-")])
+        teil = dict(datensaetze=[d for d in ds if d["land"] == land], ueberleitungen=[u for u in ueb if u["land"] == land], pruefungen=[p for p in PRUEF if p[0].startswith(land + "-")])
         text = kopf + "(window.FISKAL_LAND=window.FISKAL_LAND||{})." + land + "=" + knapp(teil) + ";\n"
         (ziel / "land" / f"{land}.js").write_text(text, encoding="utf-8")
         groesse[land] = round(len(text.encode()) / 1024)

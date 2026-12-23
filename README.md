@@ -14,10 +14,11 @@ calculations: official forecasts, assumptions from named studies, and your own a
 | Economy | GDP by industry and by type of income; taxes and social contributions by paying and receiving sector (ESA 2010) |
 | Government | Revenue and expenditure of general government by type and by function (ESA 2010, COFOG) |
 | Social protection | Receipts, schemes and benefits (ESSPROS; Sozialbudget for Germany) |
-| Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type |
+| Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type; 30 countries |
 | Map | World comparison of countries on a map or globe, with trade links of one or all countries: GDP, social protection, government finances and more |
+| Comparison | Countries side by side with the EU-27 and the OECD average: budget, taxes and contributions, expenditure by function and type, social protection; long series since 1960, 1965 and 1980 |
 | Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, prices and purchasing power, climate and energy; price shock scenario from the energy bill to the public budget; follow-on costs of ageing, environmental damage and unemployment with scenarios for recession and AI; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
-| Climate | Greenhouse gases of 30 countries next to population, GDP and energy: IPAT decomposition, emissions by activity, domestic source and country of origin, own pathway to 2050 |
+| Climate | Greenhouse gases of 30 countries next to population, GDP and energy: IPAT decomposition, emissions by activity, domestic source and country of origin, own pathway to 2050, official climate targets |
 | Scenarios | Austria and Germany: policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
@@ -62,7 +63,7 @@ keeps its address after `#`.
 
 ## Licence
 
-Code: [MIT](LICENSE). Data: terms of Eurostat, the European Commission (AMECO, Weekly Oil Bulletin), Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
+Code: [MIT](LICENSE). Data: terms of Eurostat, the European Commission (AMECO, Weekly Oil Bulletin), the OECD, Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
 Other notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---

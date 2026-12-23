@@ -1,0 +1,174 @@
+{
+ "hinweis": "Von Hand gepflegt. Nur Ziele, deren Wortlaut am Gesetzestext geprüft ist (Stand in „geprueft“). Eine Marke bekommt ein Ziel nur, wenn Bezugsjahr 1990 und Abgrenzung (mit oder ohne Landnutzung) zur gezeichneten Inventarreihe passen.",
+ "geprueft": "2026-12-23",
+ "eu": [
+  {
+   "de": "EU insgesamt, nicht je Land: Netto-Emissionen bis 2030 um mindestens 55 % und bis 2040 um 90 % unter 1990 (davon ab 2036 bis zu 5 Prozentpunkte über internationale Gutschriften), Klimaneutralität bis 2050.",
+   "en": "EU as a whole, not per country: net emissions at least 55% below 1990 by 2030 and 90% below by 2040 (of which up to 5 percentage points through international credits from 2036), climate neutrality by 2050.",
+   "quellen": [
+    [
+     "Verordnung (EU) 2021/1119",
+     "https://eur-lex.europa.eu/eli/reg/2021/1119/oj"
+    ],
+    [
+     "Verordnung (EU) 2026/667",
+     "https://eur-lex.europa.eu/eli/reg/2026/667/oj"
+    ]
+   ]
+  }
+ ],
+ "lastenteilung": {
+  "de": "EU-Lastenteilung für dieses Land: bis 2030 um mindestens {wert} % unter 2005. Das Ziel ist verbindlich, gilt aber nur für Emissionen außerhalb des EU-Emissionshandels (vor allem Verkehr, Gebäude, Landwirtschaft, Abfall). Deshalb keine Marke im Diagramm.",
+  "en": "EU effort sharing for this country: at least {wert}% below 2005 by 2030. The target is binding but only covers emissions outside the EU Emissions Trading System (mainly transport, buildings, agriculture, waste). Hence no mark in the chart.",
+  "quellen": [
+   [
+    "Verordnung (EU) 2018/842 in der Fassung von 2023/857, Anhang I",
+    "https://eur-lex.europa.eu/eli/reg/2023/857/oj"
+   ]
+  ],
+  "werte": {
+   "BE": 47,
+   "BG": 10,
+   "CZ": 26,
+   "DK": 50,
+   "DE": 50,
+   "EE": 24,
+   "IE": 42,
+   "EL": 22.7,
+   "ES": 37.7,
+   "FR": 47.5,
+   "HR": 16.7,
+   "IT": 43.7,
+   "CY": 32,
+   "LV": 17,
+   "LT": 21,
+   "LU": 50,
+   "HU": 18.7,
+   "MT": 19,
+   "NL": 48,
+   "AT": 48,
+   "PL": 17.7,
+   "PT": 28.7,
+   "RO": 12.7,
+   "SI": 27,
+   "SK": 22.7,
+   "FI": 50,
+   "SE": 50
+  }
+ },
+ "laender": {
+  "DE": {
+   "netto": false,
+   "marken": [
+    [
+     2030,
+     65
+    ],
+    [
+     2040,
+     88
+    ]
+   ],
+   "texte": [
+    {
+     "de": "Nationales Gesetz: bis 2030 um mindestens 65 %, bis 2040 um mindestens 88 % unter 1990, Netto-Treibhausgasneutralität bis 2045. Für Landnutzung und Wald gelten eigene Ziele.",
+     "en": "National law: at least 65% below 1990 by 2030 and 88% by 2040, net greenhouse gas neutrality by 2045. Separate targets apply to land use and forests.",
+     "quellen": [
+      [
+       "Bundes-Klimaschutzgesetz, §§ 3 und 3a",
+       "https://www.gesetze-im-internet.de/ksg/__3.html"
+      ]
+     ]
+    }
+   ]
+  },
+  "DK": {
+   "netto": true,
+   "marken": [
+    [
+     2025,
+     50
+    ],
+    [
+     2030,
+     70
+    ]
+   ],
+   "texte": [
+    {
+     "de": "Nationales Gesetz: bis 2025 um 50–54 %, bis 2030 um 70 % unter 1990, Klimaneutralität bis spätestens 2050. Landnutzung und Wald zählen mit. Die Marke für 2025 zeigt den unteren Wert.",
+     "en": "National law: 50–54% below 1990 by 2025, 70% by 2030, climate neutrality by 2050 at the latest. Land use and forests are included. The mark for 2025 shows the lower value.",
+     "quellen": [
+      [
+       "Klimaloven, § 1",
+       "https://www.retsinformation.dk/eli/lta/2021/2580"
+      ]
+     ]
+    }
+   ]
+  },
+  "NL": {
+   "netto": true,
+   "marken": [
+    [
+     2030,
+     55
+    ]
+   ],
+   "texte": [
+    {
+     "de": "Nationales Gesetz: angestrebt sind 55 % unter 1990 bis 2030, netto null bis spätestens 2050. Der Abbau durch Senken zählt mit.",
+     "en": "National law: the aim is 55% below 1990 by 2030 and net zero by 2050 at the latest. Removals by sinks are included.",
+     "quellen": [
+      [
+       "Klimaatwet, Artikel 2",
+       "https://wetten.overheid.nl/BWBR0042394/"
+      ]
+     ]
+    }
+   ]
+  },
+  "ES": {
+   "texte": [
+    {
+     "de": "Nationales Gesetz: bis 2030 um mindestens 23 % unter 1990, Klimaneutralität vor 2050. Das Gesetz nennt nicht, ob Landnutzung mitzählt; deshalb keine Marke.",
+     "en": "National law: at least 23% below 1990 by 2030, climate neutrality before 2050. The law does not say whether land use is included; hence no mark.",
+     "quellen": [
+      [
+       "Ley 7/2021, Artikel 3",
+       "https://www.boe.es/buscar/act.php?id=BOE-A-2021-8447"
+      ]
+     ]
+    }
+   ]
+  },
+  "IE": {
+   "texte": [
+    {
+     "de": "Nationales Gesetz: Die ersten beiden Kohlenstoffbudgets sollen die Emissionen bis 2030 um 51 % unter 2018 bringen. Die Abgrenzung regelt eine Verordnung; deshalb keine Marke.",
+     "en": "National law: the first two carbon budgets are to bring emissions 51% below 2018 by 2030. The scope is set by regulation; hence no mark.",
+     "quellen": [
+      [
+       "Climate Action and Low Carbon Development (Amendment) Act 2021",
+       "https://www.irishstatutebook.ie/eli/2021/act/32/enacted/en/print.html"
+      ]
+     ]
+    }
+   ]
+  },
+  "NO": {
+   "texte": [
+    {
+     "de": "Nationales Gesetz: bis 2030 um mindestens 55 %, bis 2035 um mindestens 70–75 %, bis 2050 um 90–95 % unter 1990. Senken und eine gemeinsame Erfüllung mit der EU können angerechnet werden; deshalb keine Marke.",
+     "en": "National law: at least 55% below 1990 by 2030, at least 70–75% by 2035 and 90–95% by 2050. Sinks and joint fulfilment with the EU can be counted; hence no mark.",
+     "quellen": [
+      [
+       "Klimaloven, §§ 2–5",
+       "https://lovdata.no/dokument/NLE/lov/2017-06-16-60"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

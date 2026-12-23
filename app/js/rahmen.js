@@ -4,7 +4,7 @@
 (function (FF) {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  let zuletzt = null, unten, status, baum, kontext, blatt = "";
+  let zuletzt = null, unten, status, baum, kontext, blatt = "", gedrueckt = () => {};
 
   function el(tag, klasse, eltern, text) {
     const e = document.createElement(tag);
@@ -33,6 +33,9 @@
     baum = el("aside", "positionen", rumpf);
     baum.id = "positionen";
     rumpf.appendChild(main);
+    // Eingeklappt bleibt am Rand ein schmaler Griff stehen: Dort, wo die Leiste war, kommt sie auch wieder
+    griff("links", "Positionen", "b-positionen", main);
+    griff("rechts", "Details", "b-details", null);
     status = el("div", "statusleiste");
     status.setAttribute("role", "status");
     rumpf.after(status);
@@ -40,20 +43,32 @@
     breite();
     schublade();
   }
+  function griff(seite, text, ziel, vor) {
+    const b = el("button", "griff griff-" + seite);
+    b.type = "button";
+    b.appendChild(FF.icon(seite === "links" ? "chevron-right" : "chevron-left"));
+    const s = el("span", null, b);
+    s.dataset.text = text;
+    s.dataset.titel = text + " einblenden";
+    b.addEventListener("click", () => $(ziel).click());
+    document.querySelector(".rumpf").insertBefore(b, vor);
+  }
   /* Positionsliste: breit und hoch als Spalte, sonst als Schublade, am Smartphone unter dem Diagramm */
   function schublade() {
     const b = $("b-positionen"), K = document.body.classList;
-    const gedrueckt = () => b.setAttribute("aria-pressed", String(K.contains("fest") ? !K.contains("ohne-positionen") : K.contains("pos-offen")));
+    // Im Vollbild liegt die Liste als Schublade über dem Diagramm
+    const spalte = () => K.contains("fest") && !K.contains("vollbild");
+    gedrueckt = () => b.setAttribute("aria-pressed", String(spalte() ? !K.contains("ohne-positionen") : K.contains("pos-offen")));
     const zu = () => { K.remove("pos-offen"); gedrueckt(); };
     b.addEventListener("click", () => {
-      if (K.contains("fest")) { K.toggle("ohne-positionen"); window.dispatchEvent(new Event("resize")); }
+      if (spalte()) { K.toggle("ohne-positionen"); window.dispatchEvent(new Event("resize")); }
       else if (K.contains("band-an")) K.toggle("pos-offen");
       else requestAnimationFrame(() => baum.scrollIntoView());
       gedrueckt();
     });
     document.addEventListener("pointerdown", (ev) => { if (K.contains("pos-offen") && !ev.target.closest(".positionen, #b-positionen")) zu(); });
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && K.contains("pos-offen")) zu(); });
-    baum.addEventListener("click", (ev) => { if (ev.target.closest(".pos-zu")) zu(); });
+    baum.addEventListener("click", (ev) => { if (ev.target.closest(".pos-zu")) { if (spalte()) b.click(); else zu(); } });
     gedrueckt();
   }
 
@@ -91,7 +106,7 @@
 
     // Befehle im Menüblatt schließen es; Auswahlfelder und Zoom lassen es offen
     document.querySelector(".band").addEventListener("click", (ev) => {
-      if (blatt === "menue" && ev.target.closest(".g-darstellung .btn, .g-fenster > .gruppe-inhalt > .btn, .g-export .btn, .g-allgemein .btn")) zeigeBlatt(blatt);
+      if (blatt === "menue" && ev.target.closest(".g-darstellung .btn, .g-fenster .zelle-r > .btn, .g-export .btn, .g-allgemein .btn")) zeigeBlatt(blatt);
     });
     $("suche-liste").addEventListener("click", () => { if (blatt === "suche") zeigeBlatt(blatt); });
     document.addEventListener("pointerdown", (ev) => { if (blatt && !ev.target.closest(".unten, .blatt, .band, .suche, .kontext")) zeigeBlatt(blatt); });
@@ -100,7 +115,7 @@
   function ansicht(v) {
     const b = document.querySelector(`#s-ansicht [data-v="${v}"]`);
     if (b) b.click();
-    window.scrollTo(0, 0);
+    FF.rahmen.roller().scrollTo(0, 0);
   }
   /* Kopfzeile und Leiste dem aktuellen Stand angleichen */
   function angleichen() {
@@ -169,14 +184,18 @@
     el("h2", null, titel, FF.t("Positionen"));
     const zu = el("button", "btn icon pos-klein pos-zu", titel);
     zu.type = "button";
-    zu.appendChild(FF.icon("x"));
-    zu.title = FF.t("Schließen");
+    zu.appendChild(FF.icon("chevron-left"));
+    zu.title = FF.t("Positionen ausblenden");
     zu.setAttribute("aria-label", zu.title);
     const g = zuletzt && zuletzt.graph;
     if (!g) return;
+    // Reihenfolge und Bestand aus dem Graphen ohne Ausblendungen: Ausgeblendetes bleibt an seinem Platz, nur blass
+    const voll = zuletzt.voll && !zuletzt.voll.fehler ? zuletzt.voll : g, sichtbar = new Map(g.knoten.map((k) => [k.key, k])), im = new Set(voll.knoten.map((k) => k.key));
+    const alle = voll === g ? g.knoten : voll.knoten.filter((k) => k.art !== "saldo" || sichtbar.has(k.key)).map((k) => (sichtbar.has(k.key) ? Object.assign({}, sichtbar.get(k.key), { col: k.col, ord: k.ord }) : k))
+      .concat(g.knoten.filter((k) => !im.has(k.key)));
     // je Stufe ein Baum: aufgeklappte Oberpositionen stehen als Zeile mit Zuklappen über ihren Teilen
     const stufen = new Map();
-    for (const k of [...g.knoten].sort((a, b) => a.col - b.col || a.ord - b.ord)) {
+    for (const k of [...alle].sort((a, b) => a.col - b.col || a.ord - b.ord)) {
       if (k.art === "zwischen") continue;
       if (!stufen.has(k.dim)) stufen.set(k.dim, []);
       stufen.get(k.dim).push(k);
@@ -208,7 +227,7 @@
           b.title = eltern.name;
           b.addEventListener("click", () => zuletzt.umschalten(eltern));
         });
-        zeile(g, k, Math.min(pf.length - 1, 4));
+        zeile(g, k, Math.min(pf.length - 1, 4), !sichtbar.has(k.key));
       }
     }
     baum.scrollTop = oben;
@@ -237,9 +256,9 @@
     b.setAttribute("aria-expanded", String(offen));
     b.addEventListener("click", () => zuletzt.umschalten(k));
   }
-  function zeile(g, k, tiefe) {
-    const z = el("div", "pos t" + tiefe, baum);
-    if (k.kannAuf) klappe(z, false, k); else el("span", "pos-leer", z);
+  function zeile(g, k, tiefe, fehlt) {
+    const z = el("div", "pos t" + tiefe + (fehlt ? " aus" : ""), baum), weg = fehlt && zuletzt.istAus(k);
+    if (k.kannAuf && !fehlt) klappe(z, false, k); else el("span", "pos-leer", z);
     const b = el("button", "pos-name", z);
     b.type = "button";
     const punkt = el("span", "pos-farbe", b);
@@ -247,15 +266,16 @@
     if (balken) punkt.appendChild(farbprobe(getComputedStyle(balken).fill));
     el("span", "pos-text", b, k.name);
     el("span", "pos-wert", b, zuletzt.wert(k));
-    b.title = k.name;
-    b.addEventListener("click", () => zuletzt.waehle(k));
-    if (k.col !== g.hub && k.art !== "saldo") {
+    b.title = weg ? FF.t("Wieder einblenden") + ": " + k.name : k.name;
+    if (fehlt && !weg) b.disabled = true; // ohne eigene Ausblendung kein Fluss mehr übrig
+    b.addEventListener("click", () => (weg ? zuletzt.einblenden(k) : zuletzt.waehle(k)));
+    if (k.col !== g.hub && k.art !== "saldo" && (!fehlt || weg)) {
       const aus = el("button", "btn icon pos-klein pos-aus", z);
       aus.type = "button";
-      aus.appendChild(FF.icon("eye-off"));
-      aus.title = FF.t("Ausblenden") + ": " + k.name;
+      aus.appendChild(FF.icon(weg ? "eye-off" : "eye"));
+      aus.title = FF.t(weg ? "Wieder einblenden" : "Ausblenden") + ": " + k.name;
       aus.setAttribute("aria-label", aus.title);
-      aus.addEventListener("click", () => zuletzt.ausblenden(k));
+      aus.addEventListener("click", () => (weg ? zuletzt.einblenden(k) : zuletzt.ausblenden(k)));
     }
   }
   /* Farbfeld als SVG: die CSP erlaubt keine style-Attribute */
@@ -268,13 +288,17 @@
   }
 
   FF.rahmen = {
+    /* Was rollt: in der festen Arbeitsfläche der Inhalt, sonst die Seite */
+    roller: () => (document.body.classList.contains("fest") ? document.getElementById("inhalt") : window),
     start: baue,
     kontext: angleichen,
+    schalter: () => gedrueckt(),
     /* info: { texte: [Statusangaben], graph, wert(k), waehle(k), ausblenden(k) } */
     stand(info) {
       zuletzt = info;
       status.replaceChildren(...info.texte.filter(Boolean).map((x) => el("span", null, null, x)));
       positionen();
+      gedrueckt();
     }
   };
 })(window.FF = window.FF || {});

@@ -8,6 +8,36 @@ How the numbers are used here: major for changes that break saved links or remov
 views or data, patch for corrections only. Versions 2.1.0 to 2.5.0 were numbered afterwards on 23 December 2026: they had
 been published without an entry of their own and carried running file numbers from 2.0.1 to 2.0.25, which were not versions.
 
+## [2.8.0] - 2026-12-23
+
+### Added
+
+- New view “Comparison” (`view=compare`): your country next to up to three others, the EU-27 and the OECD average, for the budget, single taxes and contributions, expenditure by function (with groups) and by type, and social protection. Units: % of GDP, € per person, € per person adjusted for purchasing power, € billion. The two OECD topics include 13 more countries such as the United States, the United Kingdom and Japan. With a ranking of all countries, the course over time, the reference year in every row, and export. “Compare countries” in the details of an item leads there.
+- Longer series: taxes and contributions by type since 1965 and social spending since 1980 (OECD), growth, inflation and unemployment since 1960 and government debt since 1970 (European Commission, AMECO), in the views Comparison and Over time. They use other definitions than the ESA series from 1995 and are therefore shown separately. Missing years stay empty.
+- Back button for the previous view, and “Restart” with the option to get the previous state back. “Restore factory state” in the help also resets design, language and window layout, and links to every earlier version.
+- Full screen in every view, and handles at the edge to reopen collapsed sidebars, also for the country details on the map.
+- Chain (2023–2025) and bridges (every year since 1995) for all 30 countries; before, both covered only Austria and Germany for 2023–2025. Every bridge is calculated per country and year; where the source has no values or its tables do not fit together, the year stays empty and the reason is given. Norway has no sector accounts at Eurostat, so three of the five bridges are missing there. The social protection comparison starts later in some countries.
+- Climate pathway: official targets with links to the legal texts. Statutory targets of Germany, Denmark and the Netherlands are marked in the chart; the effort sharing target of each EU member state, the EU targets and the laws of Spain, Ireland and Norway are listed as text, because their scope or base year does not match the series in the chart.
+- The map and the globe can be saved as SVG or PNG with legend and sources, the values of all countries as CSV.
+
+### Changed
+
+- Every view opens with the most recent available year and with Austria. If newer data exist than those in a saved state, the app says so and offers them.
+- Hidden items keep their place in the legend and the item list and are shown again with the eye next to them.
+- “Reset” sets back only the current view; undo, redo, reset, full screen and restart stand in the same place in all views.
+- Menus: every field has its label above it, all fields and buttons of a row are aligned, in all views.
+- Climate pathway: levers in the order P, A, T, on one line, target years in a row of their own.
+- Over time: the breakdown per year shows all available years and is named the same in all cases.
+- Bridges show differences between two Eurostat tables as a row of their own instead of adjusting them.
+- Chain and bridges open with the most recent year for which most parts are published.
+- Smartphone: the country comparison under the map appears as cards and no longer scrolls sideways.
+- Chain: the type of a link is shown with the same line sample as in the legend.
+
+### Fixed
+
+- On large screens the ribbon, sidebars and status bar stay in place again while the content scrolls; this had been lost when the menus were rebuilt.
+- Tablet: all views fit into the navigation bar.
+
 ## [2.7.0] - 2026-12-23
 
 ### Added

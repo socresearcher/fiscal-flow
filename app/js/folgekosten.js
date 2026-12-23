@@ -137,7 +137,7 @@
     const euro = (x) => (W.en() ? "€" : "") + zahl(x, 0) + (W.en() ? "" : " €");
     const tausend = (x) => (x >= 1000 ? t("{n} Mio.", { n: zahl(x / 1000, 2) }) : zahl(Math.round(x * 10) * 100, 0));
     const kachel = (box, titel, w, zusatz, art) => { const x = h("div", "kz", null, box); h("span", "kz-t", titel, x); h("span", "kz-w", w, x); for (const z of [].concat(zusatz || [])) h("span", "kz-d" + (art ? " " + art : ""), z, x); };
-    const U = umwelt(l), H = heute(l), jetzt = Math.min(2025, window.FF_IND.prognoseAb - 1);
+    const U = umwelt(l), H = heute(l), jetzt = window.FF_IND.prognoseAb - 1;
 
     // Überblick und Auswahl in einem
     const k0 = karte(t("Folgekosten in {land}", { land: land(l) }), t("Drei Arten von Kosten, die in keinem Haushaltsplan als eine Zahl stehen. Sie sind verschieden abgegrenzt und dürfen nicht zusammengezählt werden. Eine Karte antippen, um die Einzelheiten zu sehen."));

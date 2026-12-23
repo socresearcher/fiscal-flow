@@ -40,6 +40,12 @@
     if (dsId) delete stand[dsId]; else stand = {};
     merke();
   }
+  /** Stand aus der Zeit vor einem Neustart zurückholen */
+  function lade(text) {
+    stand = {};
+    try { for (const [ds, m] of Object.entries(JSON.parse(text) || {})) for (const [k, f] of Object.entries(m || {})) if (gueltig(f)) (stand[ds] = stand[ds] || {})[k] = f; } catch (e) { /* unlesbar: leer */ }
+    merke();
+  }
   const aenderungen = (dsId) => Object.entries(stand[dsId] || {}).map(([k, f]) => {
     const i = k.indexOf(":");
     return { dim: k.slice(0, i), id: k.slice(i + 1), f };
@@ -111,5 +117,5 @@
     return kasten;
   }
 
-  FF.sim = { fuer, faktor, setze, loesche, aenderungen, anzahl, prozentText, regler };
+  FF.sim = { fuer, faktor, setze, loesche, lade, aenderungen, anzahl, prozentText, regler };
 })(window.FF = window.FF || {});

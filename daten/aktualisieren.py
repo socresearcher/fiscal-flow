@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parent.parent
-BAU = [("eu27.py", True), ("bauen.py", False), ("kette.py", False), ("szenarien.py", False), ("umwelt.py", True), ("welt.py", True), ("indikatoren.py", True), ("folgekosten.py", True), ("preise.py", True)]
+BAU = [("eu27.py", True), ("bauen.py", False), ("laendervergleich.py", True), ("kette.py", True), ("szenarien.py", False), ("umwelt.py", True), ("welt.py", True), ("indikatoren.py", True), ("folgekosten.py", True), ("preise.py", True)]
 PRUEFUNG = ["check-names.js", "check-texts.js", "check-kette.js", "check-planung.js", "check-model.js"]
 
 

@@ -1,5 +1,5 @@
 /* Ansicht „Überleitungen“: Rechnungen zwischen den Bereichen als Tabelle mit Wasserfallbalken.
-   Daten: FISKAL.ueberleitungen (bauen.py). Jede Rechnung ist eine Liste von Schritten mit
+   Daten: FISKAL.ueberleitungen (bauen.py), je Land mit den Datensätzen geladen; Jahre ohne vollständige Werte sind null. Jede Rechnung ist eine Liste von Schritten mit
    art = start | teil | plus | minus | summe | ergebnis | rest | info. */
 (function (FF) {
   "use strict";
@@ -31,6 +31,12 @@
       return [0, v];
     });
   }
+  const da = (u, ji) => ji != null && u.schritte.some((s) => s.werte[ji] != null);
+  /* Zeilen ohne Betrag in den gezeigten Jahren weglassen; ein nicht veröffentlichter Abzug bleibt stehen */
+  function sichtbar(u, jahre) {
+    const klein = (v) => v != null && Math.abs(v) < 0.05;
+    return u.schritte.filter((s) => !["teil", "plus", "minus"].includes(s.art) || jahre.some((k) => s.werte[k] == null ? s.art === "minus" : !klein(s.werte[k])));
+  }
   function grenzen(u, jahre, teiler) {
     let lo = 0, hi = 0;
     for (const ji of jahre) {
@@ -50,7 +56,7 @@
     const J = FF.daten.jahre;
     const teiler = einheit === "bip" ? u.bip[ji] : 1;
     const block = h("div", "ueb-land", null, ziel);
-    const mitVgl = vgl != null && vgl !== ji;
+    const mitVgl = vgl != null && vgl !== ji, schritte = sichtbar(u, mitVgl ? [ji, vgl] : [ji]);
     const t = h("table", "daten ueb", null, block);
     h("caption", "unsichtbar", `${u.titel} – ${opt.landName(u.land)} ${J[ji]}`, t);
     const kopf = h("tr", null, null, h("thead", null, null, t));
@@ -61,14 +67,15 @@
     const tb = h("tbody", null, null, t);
     const [lo, hi] = bereich;
     const pos = (v) => ((v - lo) / (hi - lo)) * 100;
-    const bs = balken(u.schritte, ji);
+    const bs = balken(schritte, ji);
     const wert = (s, k) => FF.fmt.wert(s.werte[k], einheit, einheit === "bip" ? u.bip[k] : null);
-    u.schritte.forEach((s, i) => {
+    schritte.forEach((s, i) => {
       const tr = h("tr", "ueb-" + s.art, null, tb);
       const th = h("th", null, null, tr);
       th.scope = "row";
       h("span", null, s.name, th);
       if (s.hinweis) h("span", "klein ueb-h", s.hinweis, th);
+      if (s.art === "minus" && s.werte[ji] <= -0.05) h("span", "klein ueb-h", FF.t("Eurostat weist hier einen negativen Betrag aus; er erhöht die Einnahme des Staates."), th);
       const td = h("td", "ueb-b", null, tr);
       td.setAttribute("aria-hidden", "true");
       const spur = h("div", "spur", null, td);
@@ -111,21 +118,23 @@
       s.appendChild(document.createTextNode(FF.t(text)));
     }
     const bip = opt.einheit === "bip";
-    const jahre = FF.daten.jahre.map((_, i) => i);
-    for (const id of new Set(alle().map((u) => u.id))) {
-      const u0 = alle().find((u) => u.id === id && u.land === opt.land);
-      if (!u0) continue;
+    const liste = alle().filter((u) => u.land === opt.land);
+    if (!liste.some((u) => u.id === "d5")) h("p", "hinweis", FF.t("Eurostat führt für dieses Land keine Sektorkonten. Die Rechnungen zu Produktionsabgaben, Einkommensteuern und Sozialbeiträgen sind deshalb nicht möglich."), kopf);
+    for (const u0 of liste) {
+      const id = u0.id;
       const karte = h("section", "karte ueb-karte", null, ziel);
       karte.id = "ueb-" + id;
       karte.tabIndex = -1;
       const titel = h("div", "ueb-titel", null, karte);
       h("h2", null, u0.titel, titel);
-      const rest = u0.schritte.some((s) => s.art === "rest");
-      h("span", "etikett", FF.t(u0.vergleich ? "Vergleich, keine Rechnung" : rest ? "nicht genau zuordenbar" : "geht genau auf"), titel);
+      const rest = u0.schritte.some((s) => s.art === "rest"), voll = da(u0, opt.ji);
+      // Die letzte Zeile vor dem Ergebnis weist aus, wo zwei amtliche Tabellen nicht übereinstimmen
+      const ende = u0.schritte.findIndex((s) => s.art === "ergebnis"), offenerRest = ende > 0 && Math.abs(u0.schritte[ende - 1].werte[opt.ji] || 0) >= 0.05 && u0.schritte[ende - 1].art === "plus";
+      h("span", "etikett", FF.t(!voll ? "für dieses Jahr nicht möglich" : u0.vergleich ? "Vergleich, keine Rechnung" : rest ? "nicht genau zuordenbar" : offenerRest ? "mit Unterschied der Tabellen" : "geht genau auf"), titel);
       h("p", null, u0.text, karte);
       const reihe = h("div", "ueb-reihe", null, karte);
-      // Maßstab über alle Jahre fest
-      rechnung(reihe, u0, opt, grenzen(u0, jahre, (ji) => (bip ? u0.bip[ji] : 1)));
+      if (voll) rechnung(reihe, u0, opt, grenzen(u0, [opt.ji], (ji) => (bip ? u0.bip[ji] : 1)));
+      else h("p", "hinweis", (u0.luecken && u0.luecken[FF.daten.jahre[opt.ji]]) || FF.t("Eurostat führt für dieses Jahr nicht alle nötigen Werte."), reihe);
       if (u0.gruende) {
         h("h3", null, FF.t("Warum sich die Werte unterscheiden"), karte);
         const ul = h("ul", "einfach", null, karte);
@@ -135,8 +144,11 @@
       const leiste = h("div", "aktionen", null, karte);
       for (const v of u0.verweise) {
         const ds = FF.daten.datensaetze.find((d) => d.id === v.ds);
+        // Ziel nur anbieten, wenn das Land diese Gliederung hat
+        if (!ds || (v.kette && !ds.ketten.some((k) => k.id === v.kette)) || (v.dim && !ds.dims[v.dim])) continue;
         const D = v.dim ? FF.modell.vorbereiten(ds).dims[v.dim] : null;
         const k = D && v.knoten ? D.map.get(v.knoten) : null;
+        if (v.knoten && !k) continue;
         const b = h("button", "btn umbruch", null, leiste);
         b.type = "button";
         b.appendChild(FF.icon("flows"));
@@ -148,7 +160,7 @@
       det.open = offen.has(id);
       h("summary", null, FF.t("Herkunft der Werte"), det);
       const ul = h("ul", "quellen", null, det);
-      for (const q of new Set(u0.schritte.map((s) => s.quelle).filter(Boolean))) FF.panel.quelleEintrag(q, ul);
+      for (const q of new Set(sichtbar(u0, [opt.ji]).map((s) => s.quelle).filter(Boolean))) FF.panel.quelleEintrag(q, ul);
     }
   }
 

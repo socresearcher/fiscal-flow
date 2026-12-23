@@ -27,7 +27,7 @@
   const HAUSHALTE = ["S14_S15"], KAPITAL = ["S11", "S12"];
 
   function baue(land, jahr, gliederung) {
-    const K = window.FF_KETTE, de = () => FF.sprache && FF.sprache.aktuell() === "de";
+    const K = window.FF_KETTE, L = K.laender[land], de = () => FF.sprache && FF.sprache.aktuell() === "de";
     const jk = K.jahre.indexOf(jahr), jd = FF.daten.jahre.indexOf(jahr);
     const ds = (b) => FF.daten.datensaetze.find((d) => d.id === land + "-" + b);
     const w = ds("wirtschaft"), s = ds("staat"), soz = ds("sozial");
@@ -47,33 +47,35 @@
     const kern = (w) => K.jahre.map((j) => w[FF.daten.jahre.indexOf(j)]); // Werte der Datensätze auf die Jahre der Kette
     const NAMA = "Eurostat nama_10_a64", VGR = "Eurostat nama_10_gdp", NASA = "Eurostat nasa_10_nf_tr";
 
-    /* 1 Wirtschaftsbereiche */
-    for (const b of K.bereiche) {
-      if (b.id === "TOTAL") continue;
-      const v = K.werte[land][b.id];
+    const ohne = K.jahre.map(() => null), da = (r) => !!r && r.some((x) => x != null);
+    const posten = (id) => L.werte[id] || { B1G: ohne, D1: ohne, D11: ohne, D29X39: ohne };
+
+    /* 1 Wirtschaftsbereiche; eine Gliederung, von der ein Land gar nichts veröffentlicht, entfällt */
+    const bereiche = K.bereiche.filter((b) => b.id !== "TOTAL" && (!b.eltern || b.eltern === "TOTAL" || K.bereiche.some((x) => x.eltern === b.eltern && L.werte[x.id])));
+    for (const b of bereiche) {
+      const v = posten(b.id);
       neu("w:" + b.id, "bereich", de() ? b.de : b.en, v.B1G, {
         code: b.id, eltern: b.eltern && b.eltern !== "TOTAL" ? "w:" + b.eltern : null, quelle: NAMA, posten: v,
         def: t("Bruttowertschöpfung: Produktionswert minus Vorleistungen dieses Bereichs."),
       });
     }
     /* 2 BIP und Einkommensentstehung */
-    const bip = K.bip[land];
+    const bip = L.bip, gesamt = posten("TOTAL");
     neu("bip:B1GQ", "bip", t("Bruttoinlandsprodukt (BIP)"), bip.B1GQ, { quelle: VGR, def: begriff("B.1*g") || t("BIP = Bruttowertschöpfung + Gütersteuern − Gütersubventionen.") });
     neu("bip:B1G", "bip", t("Bruttowertschöpfung aller Bereiche"), bip.B1G, { eltern: "bip:B1GQ", quelle: VGR, def: t("Summe der Wertschöpfung aller Wirtschaftsbereiche.") });
     neu("bip:D21", "bip", t("Gütersteuern (D.21)"), bip.D21, { eltern: "bip:B1GQ", quelle: VGR, def: begriff("D.21") });
     neu("bip:D31", "bip", t("abzüglich Gütersubventionen (D.31)"), bip.D31, { eltern: "bip:B1GQ", quelle: VGR, abzug: true, def: t("Wird vom BIP abgezogen.") });
     neu("e:D1", "bip", t("Arbeitnehmerentgelt (D.1)"), bip.D1, { quelle: VGR, def: begriff("D.1"), verteilung: true });
-    neu("e:D11", "bip", t("Bruttolöhne und -gehälter (D.11)"), K.werte[land].TOTAL.D11, { eltern: "e:D1", quelle: NAMA, def: begriff("D.11") });
-    neu("e:D12", "bip", t("Sozialbeiträge der Arbeitgeber (D.12)"), diff(K.werte[land].TOTAL.D1, K.werte[land].TOTAL.D11), { eltern: "e:D1", quelle: NAMA, def: t("D.1 minus D.11, einschließlich unterstellter Beiträge und Beiträgen an nichtstaatliche Systeme.") });
+    neu("e:D11", "bip", t("Bruttolöhne und -gehälter (D.11)"), gesamt.D11, { eltern: "e:D1", quelle: NAMA, def: begriff("D.11") });
+    neu("e:D12", "bip", t("Sozialbeiträge der Arbeitgeber (D.12)"), diff(gesamt.D1, gesamt.D11), { eltern: "e:D1", quelle: NAMA, def: t("D.1 minus D.11, einschließlich unterstellter Beiträge und Beiträgen an nichtstaatliche Systeme.") });
     neu("e:B2A3G", "bip", t("Betriebsüberschuss und Selbstständigeneinkommen (B.2g + B.3g)"), bip.B2A3G, { quelle: VGR, def: begriff("B.2a3g"), verteilung: true });
     neu("e:D2X3", "bip", t("Produktions- und Importabgaben abzüglich Subventionen (D.2 − D.3)"), bip.D2X3, { quelle: VGR, def: t("Saldo aus allen Produktions- und Importabgaben und allen Subventionen."), verteilung: true });
     kante("bip:B1G", "bip:B1GQ", "identitaet", bip.B1G[jk]);
     kante("bip:D21", "bip:B1GQ", "identitaet", bip.D21[jk]);
     for (const e of ["e:D1", "e:B2A3G", "e:D2X3"]) kante(e, "bip:B1GQ", "identitaet", knoten.get(e).wert, t("Verteilungsrechnung: D.1 + B.2a3g + (D.2 − D.3) = BIP"));
     /* Bereich → BIP und Einkommen */
-    for (const b of K.bereiche) {
-      if (b.id === "TOTAL") continue;
-      const v = K.werte[land][b.id], x = (p) => v[p][jk], von = "w:" + b.id;
+    for (const b of bereiche) {
+      const v = posten(b.id), x = (p) => v[p][jk], von = "w:" + b.id;
       const rest = x("B1G") == null || x("D1") == null || x("D29X39") == null ? null : x("B1G") - x("D1") - x("D29X39");
       kante(von, "bip:B1G", "identitaet", x("B1G"));
       kante(von, "e:D1", "identitaet", x("D1"), t("Arbeitnehmerentgelt dieses Bereichs"));
@@ -83,21 +85,24 @@
 
     /* 3 Einkommen je Sektor */
     const sn = (id) => { const x = w.dims.sektor.knoten.find((k) => k.id === id); return x ? x.name : id; };
-    const E = K.einkommen[land];
-    neu("s:B2A3G", "sektor", t("Überschüsse und Selbstständigeneinkommen (B.2g + B.3g)"), E.PAID_B2A3G.S1, { quelle: NASA });
-    for (const x of SEKTOREN) neu("s:B2A3G:" + x, "sektor", sn(x), E.PAID_B2A3G[x], { eltern: "s:B2A3G", quelle: NASA, sektor: x });
-    neu("s:D1", "sektor", t("Empfangenes Arbeitnehmerentgelt (D.1)"), summe([E.RECV_D1.S14_S15, E.RECV_D1.S2]), { quelle: NASA, def: t("Nach Wohnsitz der Empfänger; enthält Grenzgänger und ist deshalb nicht gleich dem im Inland entstandenen D.1.") });
-    for (const x of ["S14_S15", "S2"]) neu("s:D1:" + x, "sektor", sn(x), E.RECV_D1[x], { eltern: "s:D1", quelle: NASA, sektor: x });
-    for (const x of SEKTOREN) kante("e:B2A3G", "s:B2A3G:" + x, "identitaet", E.PAID_B2A3G[x][jk], t("Anteil des Sektors am Betriebsüberschuss aller Bereiche"));
-    for (const x of ["S14_S15", "S2"]) kante("e:D1", "s:D1:" + x, "zahlung", E.RECV_D1[x][jk], t("Empfangen nach Wohnsitz; grenzüberschreitende Entgelte eingeschlossen"));
+    const E = L.einkommen; // fehlt für Länder ohne Sektorkonten
+    if (E) {
+      neu("s:B2A3G", "sektor", t("Überschüsse und Selbstständigeneinkommen (B.2g + B.3g)"), E.PAID_B2A3G.S1, { quelle: NASA });
+      for (const x of SEKTOREN) neu("s:B2A3G:" + x, "sektor", sn(x), E.PAID_B2A3G[x], { eltern: "s:B2A3G", quelle: NASA, sektor: x });
+      neu("s:D1", "sektor", t("Empfangenes Arbeitnehmerentgelt (D.1)"), summe([E.RECV_D1.S14_S15, E.RECV_D1.S2]), { quelle: NASA, def: t("Nach Wohnsitz der Empfänger; enthält Grenzgänger und ist deshalb nicht gleich dem im Inland entstandenen D.1.") });
+      for (const x of ["S14_S15", "S2"]) neu("s:D1:" + x, "sektor", sn(x), E.RECV_D1[x], { eltern: "s:D1", quelle: NASA, sektor: x });
+      for (const x of SEKTOREN) kante("e:B2A3G", "s:B2A3G:" + x, "identitaet", E.PAID_B2A3G[x][jk], t("Anteil des Sektors am Betriebsüberschuss aller Bereiche"));
+      for (const x of ["S14_S15", "S2"]) kante("e:D1", "s:D1:" + x, "zahlung", E.RECV_D1[x][jk], t("Empfangen nach Wohnsitz; grenzüberschreitende Entgelte eingeschlossen"));
+    }
     for (const b of knoten.values()) if (b.stufe === "bereich" && !b.eltern) kante(b.key, "s:B2A3G", "fehlt", null, t("Welcher Sektor die Einkommen eines Bereichs erhält, ist hier nicht veröffentlicht."));
 
     /* 4 Gezahlte Abgaben */
-    const zahl = w.fakten.find((f) => f.id === "sektor_abgabe").zeilen;
-    const an = w.fakten.find((f) => f.id === "abgabe_empfaenger").zeilen;
-    for (const a of w.dims.abgabe.knoten) {
-      const zeilen = zahl.filter((z) => z[1] === a.id);
-      neu("g:" + a.id, "abgabe", a.name, summe(zeilen.map((z) => kern(z[2]))), { quelle: NASA, def: begriff(a.begriff) });
+    const tabelle = (id) => (w.fakten.find((f) => f.id === id) || { zeilen: [] }).zeilen;
+    const zahl = tabelle("sektor_abgabe"), an = tabelle("abgabe_empfaenger");
+    for (const a of w.dims.abgabe ? w.dims.abgabe.knoten : []) {
+      const zeilen = zahl.filter((z) => z[1] === a.id), gezahlt = summe(zeilen.map((z) => kern(z[2])));
+      if (!da(gezahlt)) continue;
+      neu("g:" + a.id, "abgabe", a.name, gezahlt, { quelle: NASA, def: begriff(a.begriff) });
       for (const z of zeilen) neu(`g:${a.id}:${z[0]}`, "abgabe", sn(z[0]), kern(z[2]), { eltern: "g:" + a.id, quelle: NASA, sektor: z[0] });
     }
     for (const x of SEKTOREN.concat("S2")) {
@@ -107,7 +112,7 @@
         kante("s:D1:" + x, `g:${a}:${x}`, "indirekt", null, hin);
       }
     }
-    kante("e:D2X3", "g:D2", "identitaet", knoten.get("g:D2").wert, t("D.2 ist der Abgabenteil von D.2 − D.3 (alle Empfänger, auch EU)"));
+    if (knoten.has("g:D2")) kante("e:D2X3", "g:D2", "identitaet", knoten.get("g:D2").wert, t("D.2 ist der Abgabenteil von D.2 − D.3 (alle Empfänger, auch EU)"));
     kante("e:D12", "g:D61", "indirekt", null, t("Arbeitgeberbeiträge sind ein Teil der Sozialbeiträge; D.12 und D.61 sind verschieden abgegrenzt."));
     kante("e:D1", "g:D5", "indirekt", null, t("Lohnsteuer wird aus Arbeitsentgelten gezahlt; die Konten weisen sie nicht getrennt nach Einkommensart aus."));
     kante("e:B2A3G", "g:D5", "indirekt", null, t("Gewinn- und Einkommensteuern auf Überschüsse sind nicht getrennt nach Einkommensart veröffentlicht."));
@@ -146,6 +151,8 @@
     kante("bip:D21", "r:D21", "identitaet", knoten.has("r:D21") ? knoten.get("r:D21").wert : null, t("Anteil des Staates an den Gütersteuern im BIP; der Rest geht an die EU."));
     kante("e:D2X3", "r:D29", "indirekt", null, t("Sonstige Produktionsabgaben an den Staat sind in D.2 − D.3 enthalten."));
 
+    if (!knoten.has("g:D2")) kante("e:D2X3", "r:D2", "indirekt", null, t("Produktions- und Importabgaben an den Staat sind in D.2 − D.3 enthalten."));
+
     /* Einnahmen → Ausgaben: bewusst ohne Zuordnung */
     const oben = (stufe) => [...knoten.values()].filter((k) => k.stufe === stufe && !k.eltern);
     const deckung = t("Gesamtdeckung: Einnahmen fließen in den Haushalt. Keine Statistik ordnet eine Einnahme einer Ausgabe zu.");
@@ -162,7 +169,7 @@
         kante(art ? "u:SOZ" : "f:C10", "p:" + k.id, "fehlt", null, t("Andere Abgrenzung (auch außerhalb des Staates): nicht verknüpft, nicht addieren."));
       }
     }
-    return { land, jahr, knoten, kanten, gliederung: art ? "esvg" : "cofog" };
+    return { land, jahr, knoten, kanten, abweichung: L.abweichung[jahr] || {}, ohneSektoren: !E, gliederung: art ? "esvg" : "cofog" };
   }
 
   /* Verknüpfungen einer Position, in beide Richtungen */

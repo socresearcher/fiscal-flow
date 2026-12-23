@@ -50,11 +50,10 @@
     return u;
   }
   const L = (land) => U().laender[land];
-  /** Gewähltes Jahr; sonst das letzte, für das auch der Fußabdruck vorliegt (Island: das letzte überhaupt) */
+  /** Gewähltes Jahr; sonst das neueste Jahr der Emissionsrechnung. Reihen, die früher enden, nennen ihr eigenes Jahr. */
   function jahr() {
-    const { jahre, fussabdruckJahre: f } = L(Z.land);
-    if (jahre.includes(Z.um.j)) return Z.um.j;
-    return [...jahre].reverse().find((j) => f.includes(j)) || jahre[jahre.length - 1];
+    const { jahre } = L(Z.land);
+    return jahre.includes(Z.um.j) ? Z.um.j : jahre[jahre.length - 1];
   }
 
   /* ───────── Rechnen ───────── */
@@ -116,9 +115,13 @@
     const konsum = Z.um.m === "konsum";
     sim(kachel(k, konsum ? t("Konsum der Haushalte, real") : t("BIP, real (Preise 2020)") + (d.kennzeichen.bip[i] === "p" ? " (" + t("vorläufig") + ")" : ""), geld(x.Y)), s.Y, x.Y, true, geld);
     sim(kachel(k, t("Emissionsintensität"), intensitaet(x.T)), s.T, x.T, false, intensitaet);
-    const f = d.fussabdruckJahre.indexOf(j);
-    kachel(k, t("Fußabdruck je Kopf (Verbrauch)"), f < 0 ? "–" : zahl((d.fussabdruck[f] * 1000) / x.P) + " t", f >= 0 ? null : d.fussabdruckJahre.length ? t("für {jahr} noch nicht veröffentlicht", { jahr: j }) : t("für dieses Land nicht veröffentlicht"));
-    kachel(k, t("Erneuerbare Energie"), proz(d.erneuerbare[i]), d.erneuerbare[i] == null ? t("für {jahr} nicht veröffentlicht", { jahr: j }) : t("Anteil am Endenergieverbrauch"));
+    // Fehlt das gewählte Jahr am Ende einer Reihe, steht der letzte veröffentlichte Wert mit seinem Jahr da
+    const fj = [...d.fussabdruckJahre].reverse().find((q) => q <= j), f = d.fussabdruckJahre.indexOf(fj);
+    kachel(k, t("Fußabdruck je Kopf (Verbrauch)"), f < 0 ? "–" : zahl((d.fussabdruck[f] * 1000) / ipat(land, fj).P) + " t",
+      fj === j ? null : f >= 0 ? t("Wert für {alt}; {jahr} noch nicht veröffentlicht", { alt: fj, jahr: j }) : t("für dieses Land nicht veröffentlicht"));
+    let e = i;
+    while (e >= 0 && d.erneuerbare[e] == null) e--;
+    kachel(k, t("Erneuerbare Energie"), proz(d.erneuerbare[e]), e < 0 ? t("für {jahr} nicht veröffentlicht", { jahr: j }) : t("Anteil am Endenergieverbrauch") + (e === i ? "" : " (" + d.jahre[e] + ")"));
   }
 
   /* ───────── IPAT ───────── */
@@ -222,10 +225,15 @@
       { name: t("Verbrauchskonzept (Fußabdruck)"), art: "r3", werte: d.fussabdruckJahre.map((j, i) => [+j, d.fussabdruck[i] / 1000]) },
       { name: t("Eigener Pfad (Inländer)"), art: "r1 pfad", werte: p.punkte.map((q) => [q.j, q.I / 1000]) },
     ].filter((r) => r.werte.length);
+    // Amtliche Marken nur dort, wo Bezugsjahr und Abgrenzung des Gesetzes zur gezeichneten Inventarreihe passen
+    const amt = d.ziele, netto = (i) => d.inventar.TOTXMEMO[i], brutto = (i) => netto(i) - (d.inventar.CRF4[i] || 0);
+    if (amt.netto) reihen.splice(2, 0, { name: t("Inlandskonzept (mit Landnutzung)"), art: "r4", werte: d.inventarJahre.map((j, i) => [+j, netto(i)]) });
+    const marken = d.inventarJahre[0] === "1990" ? amt.marken.map(([j, m]) => ({ j, m, wert: (amt.netto ? netto(0) : brutto(0)) * (1 - m / 100) })) : [];
     const karte = h("section", "karte um-verlauf", null, box);
     h("h2", null, t("Verlauf und Pfad bis 2050 (Mio. t CO₂e)"), karte);
     const legende = h("div", "um-legende", null, karte);
     for (const r of reihen) h("span", "um-leg " + r.art, r.name, legende);
+    if (marken.length) h("span", "um-leg amtlich", t("Gesetzliches Ziel ({reihe})", { reihe: amt.netto ? t("mit Landnutzung") : t("ohne Landnutzung") }), legende);
     const B = Math.max(280, Math.min(1100, (box.clientWidth || 600) - 32)), H = B < 500 ? 220 : 280, li = 40, re = 8, o = 8, u = 22;
     const max = Math.max(...reihen.flatMap((r) => r.werte.map((w) => w[1])));
     const stufe = Math.pow(10, Math.floor(Math.log10(max))), schritt = max / stufe > 5 ? stufe * 2 : max / stufe > 2 ? stufe : stufe / 2;
@@ -241,13 +249,29 @@
     // Ziel: Minderung gegenüber dem ersten Jahr der Emissionsrechnung
     const zielwert = (d.gase.GHG[0] / 1000) * (1 - Z.um.red / 100);
     const marke = svg("circle", { cx: x(Z.um.zj), cy: y(zielwert), r: 5, class: "um-ziel" }, s);
-    svg("text", { x: x(Z.um.zj), y: y(zielwert) + 19 > H - u - 4 ? y(zielwert) - 11 : y(zielwert) + 19, "text-anchor": Z.um.zj > 2045 ? "end" : "middle" }, s, t("Ziel"));
+    svg("text", { x: x(Z.um.zj), y: y(zielwert) + 19 > H - u - 4 || marken.some((z) => Math.abs(z.j - Z.um.zj) < 6 && z.wert < zielwert) ? y(zielwert) - 11 : y(zielwert) + 19, "text-anchor": Z.um.zj > 2045 ? "end" : "middle" }, s, t("Ziel"));
     svg("title", {}, marke, t("Ziel {jahr}: {wert}", { jahr: Z.um.zj, wert: zahl(zielwert) + " " + t("Mio. t") }));
     for (const r of reihen) {
       svg("path", { d: r.werte.map(([j, v], i) => (i ? "L" : "M") + x(j).toFixed(1) + " " + y(v).toFixed(1)).join(""), class: "um-linie " + r.art }, s);
       for (const [j, v] of r.werte) svg("title", {}, svg("circle", { cx: x(j), cy: y(v), r: 4, class: "um-punkt" }, s), `${r.name} ${j}: ${zahl(v)} ${t("Mio. t")}`);
     }
+    for (const z of marken) {
+      const zx = x(z.j), zy = y(z.wert), g = svg("g", { class: "um-amtlich" }, s);
+      svg("path", { d: `M${zx} ${zy - 6}L${zx + 6} ${zy}L${zx} ${zy + 6}L${zx - 6} ${zy}Z` }, g);
+      svg("text", { x: zx, y: zy - 10 }, g, "−" + z.m + (en() ? "%" : " %"));
+      svg("title", {}, g, t("Gesetzliches Ziel {jahr}: {p} % unter 1990, das sind {wert}", { jahr: z.j, p: z.m, wert: zahl(z.wert) + " " + t("Mio. t") }));
+    }
     s._bild = { titel: t("Verlauf und Pfad bis 2050 (Mio. t CO₂e)"), reihen: reihen.map((r) => ({ name: r.name, punkte: r.werte })), get legende() { return FF.export.legende(s, reihen); } };
+    if (amt.texte.length) {
+      h("h3", null, t("Amtliche Klimaziele"), karte);
+      const liste = h("ul", "um-ziele", null, karte);
+      for (const z of amt.texte) {
+        const li = h("li", null, en() ? z.en : z.de, liste);
+        const wo = h("div", null, null, li);
+        for (const [name, url] of z.quellen) { const a = h("a", null, en() ? name.replace("Verordnung (EU)", "Regulation (EU)").replace("in der Fassung von", "as amended by").replace("Anhang", "Annex").replace("Artikel", "Article") : name, wo); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      }
+      h("p", "um-hinweis", t("Wortlaut geprüft am {datum}. Weitere nationale Ziele sind nicht erfasst. Der Kreis „Ziel“ im Diagramm ist deine eigene Annahme.", { datum: new Date(U().zieleGeprueft + "T12:00:00").toLocaleDateString(en() ? "en-GB" : "de-AT") }), karte);
+    }
     const tabelle = h("details", "um-mehr", null, karte);
     h("summary", null, t("Werte als Tabelle"), tabelle);
     const huelle = h("div", "tabelle-huelle", null, tabelle), tab = h("table", "daten pl-karten", null, huelle), kopf = h("tr", null, null, h("thead", null, null, tab));
@@ -284,11 +308,13 @@
     const tr = trend(land), mittel = (k) => Math.round(tr[k] * 10) / 10;
     const fort = (k) => t("Fortschreibung {von}–{bis}: {wert}", { von: tr.von, bis: tr.bis, wert: plusProz(tr[k]) });
     const proJahr = (v) => plusProz(v) + " " + t("je Jahr");
+    // Reihenfolge wie in der Formel: P, A, T
+    regler(gitter, "p", t("Bevölkerung: P, Abweichung von der Vorausschätzung"), Z.um.p || 0, proJahr, t("Grundlage: Eurostat EUROPOP2025, Basisszenario"));
     regler(gitter, "a", t("Wohlstand: A je Kopf"), Z.um.a == null ? mittel("a") : Z.um.a, proJahr, fort("a"));
     regler(gitter, "t", t("Technologie und Struktur: T"), Z.um.t == null ? mittel("t") : Z.um.t, proJahr, fort("t"));
-    regler(gitter, "p", t("Bevölkerung: Abweichung von der Vorausschätzung"), Z.um.p || 0, proJahr, t("Grundlage: Eurostat EUROPOP2025, Basisszenario"));
-    regler(gitter, "zj", t("Zieljahr"), Z.um.zj, (v) => String(v));
-    regler(gitter, "red", t("Ziel: Minderung gegenüber {jahr}", { jahr: L(land).jahre[0] }), Z.um.red, (v) => proz(v, 0), t("Eigene Annahme, kein gesetzliches Ziel"));
+    const ziele = h("div", "um-regler-gitter", null, karte);
+    regler(ziele, "zj", t("Zieljahr"), Z.um.zj, (v) => String(v));
+    regler(ziele, "red", t("Ziel: Minderung gegenüber {jahr}", { jahr: L(land).jahre[0] }), Z.um.red, (v) => proz(v, 0), t("Eigene Annahme, kein gesetzliches Ziel"));
     const zurueck = h("button", "btn", t("Auf Fortschreibung zurücksetzen"), karte);
     zurueck.type = "button";
     zurueck.disabled = Z.um.a == null && Z.um.t == null && !Z.um.p;
