@@ -4,6 +4,8 @@
   --surface: #ffffff;
   --surface-2: #f6f7f9;
   --surface-3: #eceef2;
+  --kopf: var(--surface-3); /* Kopfzeile aller Tabellen */
+  --summe: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); /* Summenzeile */
   --linie: #d9dde3;
   --text: #1b1d21;
   --text-2: #55595f;
@@ -185,8 +187,7 @@ main { width: 100%; min-width: 0; box-sizing: border-box; margin: 0 auto; paddin
 .kz { background: var(--surface-2); border-radius: var(--rund); padding: 8px 12px; min-width: 150px; }
 .kz-t { font-size: .8rem; color: var(--text-2); }
 .kz-w { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.kz-d, .kz-s { font-size: .8rem; color: var(--text-2); }
-.kz-s { font-size: .85rem; color: var(--text); padding-top: 4px; }
+.kz-d { font-size: .8rem; color: var(--text-2); }
 
 .hinweise { background: var(--hinweis); color: var(--hinweis-text); border-radius: var(--rund); padding: 6px 12px; margin-bottom: 8px; font-size: .85rem; }
 .hinweise p { margin: 3px 0; }
@@ -236,7 +237,6 @@ body.vollbild .werkzeug > #kennzahlen { display: none; }
   .werkzeug .kz { padding: 4px 10px; min-width: 140px; }
   .werkzeug .kz-t, .werkzeug .kz-d { font-size: .74rem; }
   .werkzeug .kz-w { font-size: .98rem; }
-  .werkzeug .kz-s { font-size: .78rem; padding-top: 0; }
 }
 /* Vollbild verbunden: zwei Legenden dürfen das Diagramm nicht verdrängen */
 
@@ -433,13 +433,22 @@ details[open] > summary::before { transform: rotate(45deg); }
 .tabelle-huelle { overflow-x: auto; max-width: 100%; }
 table.daten { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
 table.daten th, table.daten td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--linie); vertical-align: top; }
-table.daten thead th { font-weight: 600; color: var(--text-2); font-size: .8rem; position: sticky; top: 0; background: var(--surface); }
-.panel table.daten thead th { background: var(--surface-2); }
+/* Kopfzeile und Zahlenspalten: in jeder Tabelle der App gleich */
+table.daten thead th, table.daten thead td, table.sz-tab thead th { font-weight: 600; color: var(--text); font-size: .8rem; background: var(--kopf); border-bottom: 1px solid var(--grenze); vertical-align: bottom; }
+table.daten thead th { position: sticky; top: 0; z-index: 1; }
+/* Jahreszahlen brechen nie um */
+.jahr, table.daten thead .zahl { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+th.jahr, td.jahr { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+#w-jahr, #w-vgl, #w-von, #w-bis { min-width: 5.4em; flex: none; }
 table.daten tbody th { font-weight: 400; }
+table.daten.viele tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 11rem; max-width: 20rem; background: var(--karte-bg, var(--surface-2)); }
+table.daten.viele thead tr > :first-child { z-index: 2; background: var(--kopf); }
+table.daten.viele tr.summe > :first-child { background: var(--summe); }
+table.daten.viele .delta { white-space: nowrap; }
 table.daten .zahl { text-align: right; white-space: nowrap; }
 table.daten tr.aktuell, table.daten td.aktuell { background: var(--accent-ton); }
 table.daten tr.aktuell th { font-weight: 600; }
-table.daten tr.summe th, table.daten tr.summe td { font-weight: 600; }
+table.daten tr.summe th, table.daten tr.summe td { font-weight: 700; font-size: .95rem; padding-top: 9px; padding-bottom: 9px; background: var(--summe); border-top: 2px solid var(--text-2); border-bottom: 0; }
 table.daten tr.intern, table.daten tr.nebensache { color: var(--text-2); }
 table.daten tr.auffaellig { background: var(--hinweis); color: var(--hinweis-text); }
 table.daten td.gut, .kz-d.gut { color: var(--gut); }
@@ -455,7 +464,16 @@ table.kompakt th, table.kompakt td { padding: 4px 6px; }
 .feldzeile { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
 .struktur .achse, .veraenderung .achse { font-size: 12px; fill: var(--text-2); }
 .struktur .achse.leer, .veraenderung .achse.leer { font-style: italic; }
-.struktur .seg { stroke: var(--surface-2); stroke-width: 0; }
+.struktur .raster { stroke: var(--linie); stroke-width: 1; }
+.struktur .nulllinie { stroke: var(--text-2); stroke-width: 1; }
+.saeulen .stueck:hover { filter: brightness(1.12); }
+.mini-linie { display: block; width: 100%; max-width: 420px; height: auto; margin: 4px 0 8px; }
+.mini-linie .kurve { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.mini-linie .null { stroke: var(--linie); }
+.mini-linie .punkt { fill: var(--accent); stroke: var(--surface-2); stroke-width: 2; }
+.mini-linie text { font-size: 10px; fill: var(--text-2); }
+body[aria-busy="true"] { cursor: progress; }
+.struktur .stueck { stroke: var(--surface-2); stroke-width: 0; }
 .struktur .seg-t { font-size: 11px; fill: #ffffff; pointer-events: none; }
 .struktur .seg-t.dunkel { fill: #141414; }
 .veraenderung .name { fill: var(--text); }
@@ -474,7 +492,7 @@ table.kompakt th, table.kompakt td { padding: 4px 6px; }
 .ueb-reihe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; }
 .ueb-land > h3 { margin-top: 8px; }
 table.ueb { table-layout: auto; }
-table.ueb thead th { background: var(--surface-2); position: static; }
+table.ueb thead th { position: static; }
 table.ueb tbody th { width: 46%; }
 table.ueb .ueb-b { width: 40%; vertical-align: middle; }
 table.ueb .ueb-w { font-weight: 600; }
@@ -563,8 +581,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .steuerung .feld { flex: 1 1 calc(50% - 7px); flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
   .steuerung .feld.breit, .steuerung .feld-jahr { flex-basis: 100%; }
   .feld select, .feld.breit select { min-width: 0; width: 100%; }
-  .jahr-reihe .seg { flex: 1 1 auto; }
-  .jahr-reihe .seg-b { flex: 1 1 auto; }
+  .jahr-reihe select { flex: 1 1 auto; }
   .steuerung .zeile > .seg { flex: 1 1 100%; }
   .steuerung .zeile > .seg .seg-b { flex: 1 1 auto; }
   #s-bereich .seg-b { flex: 1 1 0; padding: 0 4px; }
@@ -613,7 +630,6 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .steuerung #b-kombi .ic + span { display: none; }
   .steuerung .zeile > #w-land { order: 1; flex: 1 1 90px; width: auto; min-width: 0; }
   .steuerung #f-jahr { order: 2; flex: 0 0 auto; }
-  .steuerung #s-jahr .seg-b { padding: 0 6px; }
   .steuerung #f-kette { order: 4; flex: 1 1 100%; }
   .steuerung:not(.optionen-offen) #f-kette { display: none; }
   .steuerung .feld.option { order: 5; }
@@ -628,8 +644,6 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kz { padding: 4px 8px; display: flex; flex-direction: column; justify-content: space-between; }
   .kz-t, .kz-d { font-size: .72rem; line-height: 1.3; overflow-wrap: anywhere; }
   .kz-w { font-size: 1rem; }
-  .kz-status { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 6px; background: none; padding: 0 2px; }
-  .kz-status .kz-s { font-size: .72rem; padding-top: 0; }
   /* Werkzeuge in zwei Zeilen: Suche, Details, Vollbild – darunter Ebenen, Tabelle, Zoom, Zurücksetzen */
   .werkzeug { gap: 6px; }
   .werkzeug-rechts { display: contents; }
@@ -679,7 +693,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
   .kennzahlen { gap: 6px 12px; margin-bottom: 6px; }
   .kz-gruppe { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; }
   .kz { padding: 3px 8px; min-width: 0; flex: 1 1 0; }
-  .kz-t, .kz-d, .kz-status .kz-s { font-size: .72rem; line-height: 1.3; padding-top: 0; }
+  .kz-t, .kz-d { font-size: .72rem; line-height: 1.3; padding-top: 0; }
   .kz-w { font-size: .95rem; }
   .werkzeug { gap: 6px; margin-bottom: 6px; }
   .werkzeug .btn:not(.zoomwert) .ic + span { display: none; }
@@ -723,8 +737,7 @@ kbd { font: inherit; font-size: .8rem; padding: 1px 6px; border: 1px solid var(-
 .sz-q { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: .75rem; color: var(--text-2); }
 .sz-q a { display: inline-flex; align-items: center; min-height: 32px; min-width: 0; overflow-wrap: anywhere; }
 table.sz-tab { width: 100%; table-layout: auto; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
-table.sz-tab th, table.sz-tab td { padding: 4px 3px; text-align: right; border-bottom: 1px solid var(--linie); vertical-align: top; }
-table.sz-tab thead th { position: static; background: none; }
+table.sz-tab th, table.sz-tab td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--linie); vertical-align: top; }
 table.sz-tab th:first-child { text-align: left; font-weight: 400; }
 .sz-neu { font-weight: 600; }
 .sz-ref { font-size: .85rem; font-weight: 600; margin: 8px 0 0; }
@@ -1014,7 +1027,6 @@ main:focus, main:focus-visible { outline: none; }
 /* ───── Karten der amtlichen Summen: gleicher Aufbau in allen Ansichten ───── */
 .kennzahlen .kz { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left; }
 .kennzahlen .kz > * { line-height: 1.3; }
-.kennzahlen .kz-s { padding-top: 0; font-weight: 650; }
 .kz-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; margin-top: 2px; padding-top: 2px; border-top: 1px dashed var(--linie); align-self: stretch; font-size: .74rem; font-variant-numeric: tabular-nums; }
 .kz-sim-l { color: var(--text-2); }
 .kz-sim.gut { color: var(--gut); }
@@ -1024,7 +1036,6 @@ main:focus, main:focus-visible { outline: none; }
 .sim-chips .chip.gut { border-color: var(--gut); }
 .sim-chips .chip.schlecht { border-color: var(--schlecht); }
 @media (max-width: 700px) {
-  .kennzahlen .kz-status { flex-direction: row; }
   .werkzeug > .kennzahlen .mit-sim .kz-sim { font-size: .64rem; }
   .werkzeug > .kennzahlen .kz-sim-l { display: none; }
 }
@@ -1176,7 +1187,7 @@ body.vollbild .huelle:has(svg.sankey) { touch-action: none; }
 /* Summen kompakt, wo sie nicht in der Werkzeugleiste stehen */
 @media (max-width: 1100px), (max-height: 699px) {
   #kennzahlen .kz { padding: 2px 8px; }
-  #kennzahlen .kz-t, #kennzahlen .kz-d, #kennzahlen .kz-s { font-size: .68rem; line-height: 1.25; }
+  #kennzahlen .kz-t, #kennzahlen .kz-d { font-size: .68rem; line-height: 1.25; }
   #kennzahlen .kz-w { font-size: .9rem; white-space: nowrap; }
 }
 .welt-rang summary { padding-top: 0; padding-bottom: 0; height: var(--hoehe); }
@@ -1224,7 +1235,9 @@ details.um-quellen > summary, .umweltansicht details > summary { height: var(--h
 .band .welt-leiste label, .band .um-wahl label { display: flex; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; font-size: .8rem; }
 .band .spiegel .ic { transform: scaleX(-1); }
 body:not([data-ansicht="fluss"]) .band .nur-fluss { display: none !important; }
-body:not([data-ansicht="zeit"]) #f-zeitdim { display: none !important; }
+/* Der Zeitverlauf hat eigene Jahre „von“ und „bis“; das einzelne Jahr gilt dort nur für die Kennzahlen */
+body[data-ansicht="zeit"] .band #f-vgl, body[data-ansicht="zeit"] .band #b-abspielen { display: none; }
+body:not([data-ansicht="zeit"]) #f-zeitdim, body:not([data-ansicht="zeit"]) .nur-zeit { display: none !important; }
 .steuerung, #wz { display: none !important; }
 .kopfzeile .suche { flex: 0 1 320px; margin-left: auto; min-width: 140px; }
 .kopfzeile .suche + .kopf-rechts { margin-left: 0; }
@@ -1257,7 +1270,7 @@ body.band-zu.band-an .band { display: none; }
   body.band-an .kopfzeile .suche { flex: 1 1 140px; }
   body.band-an .kopf-rechts { gap: 3px; }
 }
-.band #f-vgl > span:first-child { position: static; width: auto; height: auto; clip: auto; font-size: .8rem; color: var(--text-2); }
+.band #f-vgl > span:first-child, .band .nur-zeit > span:first-child { position: static; width: auto; height: auto; clip: auto; font-size: .8rem; color: var(--text-2); }
 /* Positionsliste als Schublade, wo keine feste Spalte Platz hat */
 .pos-titel { display: flex; align-items: center; justify-content: space-between; }
 body.fest .pos-zu { display: none; }
@@ -1321,7 +1334,7 @@ body.fest .arbeitsflaeche.zieht { cursor: col-resize; user-select: none; }
   body:not(.band-an) .band .feld > span:first-child { position: static; width: auto; height: auto; clip: auto; font-size: .8rem; color: var(--text-2); }
   body:not(.band-an) .band .feld:not(.feld-jahr):not([hidden]), body:not(.band-an) .band .welt-leiste label, body:not(.band-an) .band .um-wahl label { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: 3px; max-width: 100%; }
   body:not(.band-an) .band .feld select, body:not(.band-an) .band #w-vgl, body:not(.band-an) .band .welt-leiste select, body:not(.band-an) .band .um-wahl select { flex: none; width: 100%; max-width: 100%; }
-  body:not(.band-an) .band #f-vgl > span:first-child { position: static; }
+  body:not(.band-an) .band #f-vgl > span:first-child, .band .nur-zeit > span:first-child { position: static; }
   body:not(.band-an) .band #b-legende { display: none; }
   body:not(.band-an) .band .g-fenster .gruppe-inhalt > .btn, body:not(.band-an) .band #b-vollbild, body:not(.band-an) .band #b-kombi, body:not(.band-an) .band #b-tabelle, body:not(.band-an) .band #b-ebenen, body:not(.band-an) .band #b-zuruecksetzen { width: auto; padding: 0 12px; }
   body:not(.band-an) .band .g-fenster .gruppe-inhalt > .btn .ic + span, body:not(.band-an) .band #b-vollbild .ic + span, body:not(.band-an) .band #b-kombi .ic + span, body:not(.band-an) .band #b-tabelle .ic + span, body:not(.band-an) .band #b-ebenen .ic + span, body:not(.band-an) .band #b-zuruecksetzen .ic + span { display: inline; }
@@ -1369,9 +1382,9 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
   body:not(.band-an) .kz { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1px; padding: 6px 10px; min-width: 0; flex: none; }
   body:not(.band-an) .kz > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   body:not(.band-an) .kz > .kz-t { font-size: .74rem; line-height: 1.3; }
-  body:not(.band-an) .kz > .kz-w, body:not(.band-an) .kz > .kz-s { font-size: 1rem; padding: 0; }
+  body:not(.band-an) .kz > .kz-w { font-size: 1rem; padding: 0; }
   body:not(.band-an) #ansicht-welt table { width: 100%; font-size: .8rem; }
-  body:not(.band-an) #ansicht-welt th, body:not(.band-an) #ansicht-welt td { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
+  body:not(.band-an) #ansicht-welt th, body:not(.band-an) #ansicht-welt td { padding-left: 4px; padding-right: 4px; overflow-wrap: break-word; }
 }
 
 /* Smartphone: Unter dem Diagramm stehen die Positionen mit vollen Namen statt der Legende */
@@ -1391,15 +1404,17 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
 /* Smartphone hochkant: Verlaufstabelle als Karten je Position (Jahre nebeneinander), ohne seitliches Schieben */
 @media (max-width: 700px) {
   body.vollbild:not(.band-an) .kz-gruppe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #z-tabelle table.daten, #z-tabelle tbody { display: block; }
-  #z-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #z-tabelle tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; padding: 8px; margin-bottom: 6px; border: 1px solid var(--linie); border-radius: var(--rund); }
-  #z-tabelle table.daten th, #z-tabelle table.daten td { display: block; min-width: 0; padding: 0; border: 0; }
-  #z-tabelle table.daten tbody th { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
-  #z-tabelle table.daten .zahl { text-align: left; white-space: normal; }
-  #z-tabelle td::before { content: attr(data-l); display: block; font-size: .7rem; font-weight: 400; color: var(--text-2); }
-  #z-tabelle td[data-l*="Δ"] { grid-column: 1 / -1; }
-  #z-tabelle td[data-l*="Δ"]::before { display: inline; margin-right: 6px; }
+  #z-tabelle table.daten:not(.viele), #z-tabelle :not(.viele) > tbody { display: block; }
+  #z-tabelle :not(.viele) > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #z-tabelle :not(.viele) > tbody > tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; padding: 8px; margin-bottom: 6px; border: 1px solid var(--linie); border-radius: var(--rund); }
+  #z-tabelle table.daten:not(.viele) th, #z-tabelle table.daten:not(.viele) td { display: block; min-width: 0; padding: 0; border: 0; }
+  #z-tabelle table.daten:not(.viele) tbody th { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
+  #z-tabelle table.daten:not(.viele) .zahl { text-align: left; white-space: normal; }
+  #z-tabelle :not(.viele) > tbody > tr.summe { background: var(--summe); border: 2px solid var(--accent); }
+  #z-tabelle table.daten:not(.viele) tr.summe > * { background: none; }
+  #z-tabelle :not(.viele) > tbody td::before { content: attr(data-l); display: block; font-size: .7rem; font-weight: 400; color: var(--text-2); }
+  #z-tabelle :not(.viele) > tbody td[data-l*="Δ"] { grid-column: 1 / -1; }
+  #z-tabelle :not(.viele) > tbody td[data-l*="Δ"]::before { display: inline; margin-right: 6px; }
 }
 /* Details am Smartphone: zuerst Werte und Erklärung, die Simulation am Ende */
 @media (max-width: 700px) {
@@ -1419,7 +1434,75 @@ body.fest[data-ansicht="fluss"]:not(.ohne-positionen) .positionen { width: 270px
 @media (max-width: 700px) { body:not(.band-an) .positionen .pos-zu { display: none; } }
 /* Übrige Tabellen am Smartphone: nur im eigenen Rahmen schieben, die erste Spalte bleibt als Bezug stehen */
 @media (max-width: 700px) {
-  body:not(.band-an) .tabelle-huelle table.daten tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: 42vw; overflow-wrap: anywhere; background: var(--surface-2); }
-  body:not(.band-an) .tabelle-huelle table.daten tr > .zahl:first-child { white-space: normal; }
-  body:not(.band-an) #z-tabelle table.daten tr > :first-child { position: static; max-width: none; background: none; }
+  body:not(.band-an) .tabelle-huelle table.daten tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 0; max-width: 42vw; overflow-wrap: break-word; hyphens: auto; background: var(--surface-2); }
+  body:not(.band-an) .tabelle-huelle table.daten thead tr > :first-child { background: var(--kopf); }
+  body:not(.band-an) .tabelle-huelle table.daten tr.summe > :first-child { background: var(--summe); }
+  body:not(.band-an) .tabelle-huelle table.daten tr > .jahr:first-child { hyphens: none; }
+  body:not(.band-an) #z-tabelle table.daten:not(.viele) tr > :first-child { position: static; max-width: none; background: none; }
+}
+
+/* ───── Planung ───── */
+.pl-themen { display: flex; width: fit-content; max-width: 100%; margin-bottom: 12px; }
+.pl-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; margin-bottom: 12px; }
+.planungsansicht .kz { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 8px 12px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--linie); }
+.planungsansicht .kz .kz-t { font-size: .8rem; line-height: 1.3; }
+.planungsansicht .kz .kz-w { font-size: 1.15rem; }
+.planungsansicht .kz .kz-d { font-size: .8rem; line-height: 1.35; }
+.pl-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: auto; }
+.pl-kz { cursor: pointer; }
+.pl-kz:hover { background: var(--surface-3); }
+.pl-kz[aria-pressed="true"] { background: var(--accent-ton); border-color: var(--accent); }
+.pl-leiste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 12px; }
+.pl-leiste .um-feld { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.pl-leiste .um-feld select { max-width: min(560px, 100%); }
+.pl-haken { display: flex; align-items: center; gap: 8px; min-height: var(--hoehe); font-size: .85rem; }
+.pl-haken input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+.pl-tab { font-size: .85rem; }
+.pl-tab tbody th, .pl-tab tbody td { vertical-align: middle; }
+.pl-tab tbody th { font-weight: 400; text-align: left; }
+.pl-tab td.zahl, .pl-tab th.zahl { font-variant-numeric: tabular-nums; }
+.pl-tab tr.summe > * { font-weight: 650; background: var(--summe); border-top: 2px solid var(--accent); }
+.pl-tab tr.gewaehlt > * { background: var(--accent-ton); }
+.pl-tab tr.gewaehlt th, .pl-tab tr.verglichen th { font-weight: 650; }
+.pl-eingabe { display: inline-flex; align-items: center; gap: 4px; }
+.pl-eingabe input { width: 5.2em; height: var(--hoehe); text-align: right; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--linie); border-radius: var(--rund); padding: 0 6px; }
+.pl-land { border: 0; background: none; padding: 4px 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.pl-land:hover { text-decoration: underline; }
+.pl-bahn { min-width: 80px; }
+.pl-bahn .neg { background: var(--k2); }
+.um-zeile.pl-balken { grid-template-columns: minmax(0, 2fr) minmax(40px, 3fr) 4.5em minmax(7em, 1fr); }
+.pl-balken .um-diff { color: var(--text-2); }
+.pl-marke { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 5 4; }
+.um-raster.null { stroke: var(--text-2); }
+@media (max-width: 700px) {
+  .pl-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planungsansicht .kz { padding: 6px 8px; }
+  .um-zeile.pl-balken { grid-template-columns: minmax(0, 1fr) 4.5em; row-gap: 2px; }
+  .um-zeile.pl-balken .um-name { grid-column: 1; }
+  .um-zeile.pl-balken .um-wert { grid-column: 2; grid-row: 1; }
+  .um-zeile.pl-balken .um-bahn { grid-column: 1 / -1; }
+  .um-zeile.pl-balken .um-diff { grid-column: 1 / -1; text-align: left; }
+}
+/* Tippflächen auf Smartphone und Tablet */
+@media (max-width: 1023px) {
+  .pl-themen, .ansichten .seg { height: 38px; }
+  .pl-themen .seg-b, .ansichten .seg-b { height: 34px; }
+  .um-quellen li a { display: inline-block; padding: 6px 0; }
+  .pl-land { min-height: 32px; min-width: 44px; }
+}
+@media (max-width: 700px) {
+  table.daten.pl-tab thead th { white-space: normal; overflow-wrap: normal; vertical-align: bottom; }
+  .pl-tab th, .pl-tab td { padding-left: 6px; padding-right: 6px; }
+  .pl-rang td:nth-child(4), .pl-rang th:nth-child(4) { display: none; }
+  /* Maßnahmen: eine Karte je Position statt einer Tabelle zum Schieben */
+  .pl-karten, .pl-karten tbody { display: block; }
+  .pl-karten thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pl-karten tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 10px; margin-bottom: 8px; border: 1px solid var(--linie); border-radius: var(--rund); }
+  .pl-karten tbody th, .pl-karten tbody td { display: block; min-width: 0; padding: 0; border: 0; }
+  .pl-karten tbody th { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
+  .pl-karten tbody td.zahl { text-align: left; white-space: normal; }
+  .pl-karten tbody td::before { content: attr(data-l); display: block; font-size: .72rem; font-weight: 400; color: var(--text-2); }
+  .pl-karten tr.summe { background: var(--summe); border: 2px solid var(--accent); }
+  table.daten.pl-karten tr.summe > * { background: none; border: 0; }
+  .pl-karten tr.summe td:empty { display: none; }
 }

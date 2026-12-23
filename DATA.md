@@ -14,6 +14,47 @@ subject to the terms of the offices below. The offices are not involved in this 
 
 Title, link, data status and notes for every table are shown in the app under “Sources”.
 
+## Long series (years before 2023)
+
+`python daten/eu27.py --laden` fetches the Eurostat extracts from 1990 on; `daten/bau_lang.py` builds every older year
+separately with the same rules as the core years 2023–2025 (retrieved 23 December 2026). A year is only included if its
+parts add up to the published totals. Otherwise it stays a gap; `daten/abdeckung.csv` lists all included years and all
+gaps with the reason. Last build: 2,572 dataset-years, 398 gaps, 44,992 checks of older years, 0 deviations.
+
+- Economy and government start in 1995 in nearly all countries. Austria: government data from 1996, because the
+  national figures for 1995 differ from Eurostat by about EUR 4 billion. Social protection starts in 1990 in many
+  countries, later in others (for example Bulgaria 2005, Croatia 2008, Cyprus, Poland and Romania 2000, Germany 1992).
+- The depth of a breakdown changes over time. Where a sub-item is missing or negative in a year, only the parent item
+  is shown. If the parts of a year do not fit the chosen breakdown, the app switches to a coarser one and says so.
+- National statistical offices other than those of Austria and Germany are included through the data they transmit to
+  Eurostat, not through their own publications.
+
+## Planning view
+
+| Office | Data | Licence and attribution |
+|---|---|---|
+| European Commission, Directorate-General for Economic and Financial Affairs | [AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en), autumn 2026 forecast (file of 27 November 2026): debt, balance, primary and structural balance, revenue, expenditure, interest, implicit interest rate, GDP; 1995–2028 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: AMECO, European Commission |
+| Eurostat | `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pc`, `nama_10_lp_ulc`, `rd_e_gerdtot`, `tipsbp20`, `prc_hicp_aind`, `lfsi_emp_a`, `une_rt_a`, `earn_nt_taxwedge`, `ilc_di01`, `ilc_di11`, `ilc_di12`, `ilc_di12b`, `ilc_di12c`, `ilc_li02`, `ilc_li03`, `ilc_li10`, `ilc_peps01n`, `icw_tax_03`, `icw_tax_06`, `icw_res_02`, `spr_exp_pens`, `demo_pjanind`, `demo_find`, `demo_mlexpec`, `proj_25ndbi`, `sdg_13_10`, `nrg_ind_ren`, `nrg_ind_ei`, `nrg_ind_id`, `env_ac_tax`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+
+`python daten/indikatoren.py` builds `app/daten/indikatoren.js` (`--laden` fetches the files again; from AMECO only the
+lines used are kept, verbatim). 7,316 checks, 0 deviations; `daten/indikatoren_pruefung.csv` lists 24 differences between
+sources that are shown, not adjusted (mainly the EU debt ratio, which AMECO does not adjust for loans between governments).
+
+What is official and what is calculated:
+
+- Published values: solid lines. Commission forecast to 2028: dashed lines. Eurostat population projection
+  EUROPOP2025, baseline: labelled as projection.
+- Debt ratio after 2028: d(t) = d(t−1) × (1 + i) / (1 + g) − primary balance. The starting values are those of the
+  forecast for 2028; interest, growth and primary balance can be changed. This is a calculation, not a forecast.
+- Measures: percentage change of a published amount, permanent from 2027, without behavioural change and without
+  feedback on growth or interest. General public services (COFOG 01) as a whole cannot be selected because they contain interest.
+- Ageing: pension expenditure in % of GDP multiplied by the change in the old-age dependency ratio. It ignores reforms,
+  employment and pension levels, and is not comparable with the Commission's Ageing Report.
+- Distributional effect: only for VAT, from the median burden per income quintile (Eurostat statistics under development,
+  2020) and full pass-through. For other measures the app states that comparable data are missing.
+- Missing: Switzerland has no AMECO debt forecast, so there is no projection. Structural balance and current account are
+  missing for Norway, Iceland and Switzerland; tax burden by quintile for IS, NO, CH (VAT) and IS, NO, CH (direct taxes).
+
 ## Tariffs and central government (world map)
 
 World Bank, World Development Indicators (CC BY 4.0), retrieved 22 December 2026: `TM.TAX.MRCH.WM.AR.ZS`,
@@ -41,8 +82,8 @@ Definitions and comparability:
   affect comparisons over time.
 - Eurostat datasets have different vintages. Differences between them are kept, listed in the check log and named in the
   notes of the country. Ireland publishes a statistical discrepancy between the GDP approaches.
-- Gaps stay gaps: functions of government mostly end in 2024, social protection ends in 2024, Denmark has total revenue
-  only for 2023, Bulgaria has no sector accounts.
+- Gaps stay gaps: functions of government mostly end in 2024 and social protection ends in 2024;
+  Denmark has revenue by type only up to 2023, Bulgaria sector accounts only up to 2022.
 - Bridges, scenarios, the full chain and the climate view exist only for Austria and Germany.
 
 ## Full chain (since 1.7.0)
@@ -125,7 +166,9 @@ repository and remain the property of their authors.
 
 Requires Python 3.11 or later and `openpyxl`.
 
-Run `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.py`. The source files are in `daten/quellen/`; another folder can be given with
+`python daten/aktualisieren.py` builds everything and runs all checks (Node.js needed for the checks); with `--laden` it
+fetches Eurostat, AMECO, World Bank and Natural Earth first. The national tables and the IMF trade data are added by
+hand. Single steps: `python daten/bauen.py` and, for the scenario view, `python daten/szenarien.py`. The source files are in `daten/quellen/`; another folder can be given with
 `--quellen <folder>`.
 
 The build writes `app/daten/` and `daten/pruefprotokoll.csv`. It stops if a cross-check deviates or if a text has no

@@ -13,7 +13,8 @@ const read = (f) => fs.readFileSync(path.join(APP, f), "utf8");
 
 global.window = {};
 global.document = { querySelectorAll: () => [], querySelector: () => null, documentElement: {} };
-for (const f of ["daten/fiskaldaten.js", "daten/texte-en.js", "js/sprache.js"]) require(path.join(APP, f));
+require("./load-data.js");
+for (const f of ["daten/texte-en.js", "js/sprache.js"]) require(path.join(APP, f));
 const { EN } = window.FF.sprache;
 const DATA = window.FISKAL_EN;
 const errors = [];

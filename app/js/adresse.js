@@ -14,9 +14,12 @@
   // Zustandsfeld → Parameter und Werte; die Namen sind in beiden Sprachen gleich, damit Links beim Umschalten gültig bleiben
   // Eurostat-Kürzel der EU-Staaten, in der Adresse klein geschrieben
   const LAND = Object.fromEntries("AT BE BG HR CY CZ DK DE EE FI FR EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH".split(" ").map((l) => [l, l.toLowerCase()]));
-  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate" };
+  const ANSICHT = { fluss: "flows", zeit: "time", quellen: "sources", szenarien: "scenarios", welt: "map", kette: "chain", umwelt: "climate", planung: "planning" };
   // Felder der Klimaansicht → Parameter; der Standard wird nicht geschrieben
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
+  // Felder der Planungsansicht → Parameter
+  const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null]];
+  const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", vergleich: "countries" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale" };
@@ -83,12 +86,17 @@
       wenn(Z.welt.d != null, "detail", Z.welt.d || "-");
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
+    if (Z.ansicht === "planung" && Z.pl) {
+      for (const [f, name, vor] of PLANUNG) wenn(Z.pl[f] != null && Z.pl[f] !== vor, name, f === "t" ? THEMA[Z.pl.t] : String(Z.pl[f]));
+      wenn(Z.pl.a, "ageing", "1");
+      wenn(Z.pl.m.length, "measures", FF.planung.alsText(Z.pl.m));
+    }
     if (Z.ansicht === "kette" && Z.gk) {
       wenn(!Z.jahrAuto, "year", Z.jahr);
       wenn(Z.gk.a !== "cofog", "expenditure", Z.gk.a);
       wenn(Z.gk.k, "item", Z.gk.k);
     }
-    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette" && Z.ansicht !== "umwelt") {
+    if (Z.ansicht !== "quellen" && Z.ansicht !== "szenarien" && Z.ansicht !== "welt" && Z.ansicht !== "kette" && Z.ansicht !== "umwelt" && Z.ansicht !== "planung") {
       wenn(!ueb && Z.kette[Z.bereich] !== S.kette[Z.bereich], "breakdown", Z.kette[Z.bereich]);
       if (Z.ansicht === "zeit") {
         wenn(Z.zeitDim[Z.bereich], "stage", Z.zeitDim[Z.bereich]);
@@ -137,6 +145,12 @@
       z.gk = {};
       nimm("expenditure", (v) => { z.gk.a = v; });
       nimm("item", (v) => { z.gk.k = v; });
+    }
+    if (z.ansicht === "planung") {
+      z.pl = {};
+      for (const [f, name] of PLANUNG) nimm(name, (v) => { z.pl[f] = f === "t" ? rueck(THEMA, v) : v; });
+      nimm("ageing", (v) => { z.pl.a = v === "1"; });
+      nimm("measures", (v) => { z.pl.m = FF.planung.ausText(v); });
     }
     if (z.ansicht === "umwelt") {
       z.um = {};

@@ -10,34 +10,50 @@
 
   const original = (land, bereich) => FF.daten.datensaetze.find((d) => d.land === land && d.bereich === bereich);
 
-  /* Zeilen aller Tabellen eines Datensatzes für zwei Stufen */
-  const tabelle = (ds, a, b) => ds.fakten.find((f) => f.dims[0] === a && f.dims[1] === b);
+  /* Alle Tabellen eines Datensatzes für zwei Stufen; jede gilt für ihre eigenen Jahre */
+  const tabellen = (ds, a, b) => ds.fakten.filter((f) => f.dims[0] === a && f.dims[1] === b);
+  const tabelle = (ds, a, b, jahr) => tabellen(ds, a, b).find((f) => f.jahre.includes(jahr));
 
   function bauen(land) {
-    const w = original(land, "wirtschaft"), s = original(land, "staat");
-    const gezahlt = tabelle(w, "sektor", "abgabe"), erhalten = tabelle(w, "abgabe", "empfaenger"), einnahmen = tabelle(s, "ein", "staat");
-    const jahre = einnahmen.jahre.filter((j) => gezahlt.jahre.includes(j) && erhalten.jahre.includes(j));
+    const w = original(land, "wirtschaft"), s = original(land, "staat"), J = FF.daten.jahre;
     const quellen = (...fs) => [...new Set(fs.flatMap((f) => f.quellen || []))];
     const staatKnoten = s.dims.staat.knoten[0];
-    const andere = w.dims.empfaenger.knoten.filter((k) => k.id !== "S13" && erhalten.zeilen.some((z) => z[1] === k.id));
-    const rest = erhalten.zeilen.filter((z) => z[1] !== "S13" && z[2].some((v) => v));
-    const addiere = (zeilen, schluessel) => {
-      const m = new Map();
-      for (const z of zeilen) {
-        const k = schluessel(z), alt = m.get(k) || FF.daten.jahre.map(() => null);
-        m.set(k, alt.map((v, j) => (z[2][j] == null ? v : (v || 0) + z[2][j])));
-      }
-      return [...m.entries()];
-    };
+    const alleErhalten = tabellen(w, "abgabe", "empfaenger"), alleEinnahmen = tabellen(s, "ein", "staat");
+    const andere = w.dims.empfaenger.knoten.filter((k) => k.id !== "S13" && alleErhalten.some((f) => f.zeilen.some((z) => z[1] === k.id)));
+    const V = FF.modell.vorbereiten(s).dims.ein;
     // Die Einnahmen des Staates bleiben Gliederung und Werte der Staatsansicht. Davor steht als eigene Stufe, was die
     // Sektoren je Abgabe zahlen; was andere als der Staat erhalten, läuft in eine eigene Position außerhalb seines Baums.
-    const V = FF.modell.vorbereiten(s).dims.ein;
-    const zumStaat = [];
-    for (const z of einnahmen.zeilen) {
-      const a = V.pfad(z[0]).find((x) => ABGABEN.includes(x));
-      if (a) zumStaat.push([a, z[0], z[2]]);
+    const naht = [];
+    for (const erhalten of alleErhalten) for (const einnahmen of alleEinnahmen) {
+      const jahre = einnahmen.jahre.filter((j) => erhalten.jahre.includes(j) && tabelle(w, "sektor", "abgabe", j));
+      if (!jahre.length) continue;
+      const nur = (werte) => werte.map((v, i) => (jahre.includes(J[i]) ? v : null));
+      const rest = erhalten.zeilen.filter((z) => z[1] !== "S13").map((z) => [z[0], z[1], nur(z[2])]).filter((z) => z[2].some((v) => v));
+      const eigene = einnahmen.zeilen.map((z) => [z[0], z[1], nur(z[2])]);
+      const addiere = (zeilen, schluessel) => {
+        const m = new Map();
+        for (const z of zeilen) {
+          const k = schluessel(z), alt = m.get(k) || J.map(() => null);
+          m.set(k, alt.map((v, j) => (z[2][j] == null ? v : (v || 0) + z[2][j])));
+        }
+        return [...m.entries()];
+      };
+      const zumStaat = [];
+      for (const z of eigene) {
+        const a = V.pfad(z[0]).find((x) => ABGABEN.includes(x));
+        if (a) zumStaat.push([a, z[0], z[2]]);
+      }
+      const nr = naht.length ? "~" + (naht.length / 2 + 1) : "";
+      naht.push(Object.assign({}, einnahmen, { id: "v-abgabe" + nr, dims: ["abgabe", "ein"], jahre, quellen: quellen(einnahmen, erhalten), hinweis: null,
+        zeilen: zumStaat.concat(addiere(rest, (z) => z[0]).map(([a, werte]) => [a, "ANDERE", werte])) }),
+      Object.assign({}, einnahmen, { id: "v-empfaenger" + nr, jahre, quellen: quellen(einnahmen, erhalten),
+        zeilen: eigene.concat(addiere(rest, (z) => z[1]).map(([e, werte]) => ["ANDERE", e, werte])) }));
     }
-    const zuAnderen = addiere(rest, (z) => z[0]).map(([a, werte]) => [a, "ANDERE", werte]);
+    // Jahre ohne Sektorkonten beginnen erst bei den Einnahmen des Staates
+    alleEinnahmen.forEach((f, i) => {
+      const jahre = f.jahre.filter((j) => !naht.some((n) => n.jahre.includes(j)));
+      if (jahre.length) naht.push(Object.assign({}, f, { id: "v-einnahmen~" + i, jahre, zeilen: f.zeilen.map((z) => [z[0], z[1], z[2].map((v, k) => (jahre.includes(J[k]) ? v : null))]) }));
+    });
     const dims = {
       sektor: w.dims.sektor,
       abgabe: Object.assign({}, w.dims.abgabe, { name: FF.t("Gezahlte Abgaben"), kurz: FF.t("Gezahlt"),
@@ -48,13 +64,8 @@
       cofog: s.dims.cofog,
       ausart: s.dims.ausart,
     };
-    const fakten = [
-      Object.assign({}, gezahlt, { id: "v-gezahlt" }),
-      Object.assign({}, einnahmen, { id: "v-abgabe", dims: ["abgabe", "ein"], jahre, quellen: quellen(einnahmen, erhalten), hinweis: null,
-        zeilen: zumStaat.concat(zuAnderen) }),
-      Object.assign({}, einnahmen, { id: "v-empfaenger", jahre, quellen: quellen(einnahmen, erhalten),
-        zeilen: einnahmen.zeilen.concat(addiere(rest, (z) => z[1]).map(([e, werte]) => ["ANDERE", e, werte])) }),
-    ].concat(s.fakten.filter((f) => f !== einnahmen).map((f) => Object.assign({}, f, { id: "v-" + f.id })));
+    const fakten = tabellen(w, "sektor", "abgabe").map((f) => Object.assign({}, f, { id: f.id.replace(/^[^~]*/, "v-gezahlt") }))
+      .concat(naht, s.fakten.filter((f) => !alleEinnahmen.includes(f)).map((f) => Object.assign({}, f, { id: "v-" + f.id })));
     const kette = (k) => ({ id: k.id, name: FF.t("Sektoren → {kette}", { kette: k.name }), dims: ["sektor", "abgabe"].concat(k.dims),
       bilanz: "staat", legende: k.legende });
     const status = {};
@@ -73,7 +84,7 @@
     if (!cache.has(key)) cache.set(key, bauen(land));
     return cache.get(key);
   }
-  const finde = (id) => FF.daten.datensaetze.find((d) => d.id === id) || (/^[A-Z]{2}-verbund$/.test(id) ? datensatz(id.slice(0, 2)) : undefined);
+  const finde = (id) => (FF.laden.hat(id.slice(0, 2)) ? FF.daten.datensaetze.find((d) => d.id === id) || (/^[A-Z]{2}-verbund$/.test(id) ? datensatz(id.slice(0, 2)) : undefined) : undefined);
 
   /* Gewählte Bereiche → anzuzeigende Datensätze */
   function teile(land, kombi) {
@@ -94,16 +105,17 @@
   /* Gegenprobe an der Nahtstelle Wirtschaft → Staat, je Abgabe (Mio. €) */
   function pruefung(land, ji) {
     const w = original(land, "wirtschaft"), s = original(land, "staat");
+    const jahr = FF.daten.jahre[ji];
     const V = FF.modell.vorbereiten(s).dims.ein;
     const summe = (f, gilt) => f.zeilen.reduce((a, z) => a + (gilt(z) ? z[z.length - 1][ji] || 0 : 0), 0);
     return ABGABEN.map((a) => {
-      const sektorkonto = summe(tabelle(w, "abgabe", "empfaenger"), (z) => z[0] === a && z[1] === "S13");
+      const sektorkonto = summe(tabelle(w, "abgabe", "empfaenger", jahr), (z) => z[0] === a && z[1] === "S13");
       return {
         abgabe: a, name: V.map.get(a).name,
-        gezahlt: summe(tabelle(w, "sektor", "abgabe"), (z) => z[1] === a),
-        empfangen: summe(tabelle(w, "abgabe", "empfaenger"), (z) => z[0] === a),
-        andere: summe(tabelle(w, "abgabe", "empfaenger"), (z) => z[0] === a && z[1] !== "S13"),
-        staat: summe(tabelle(s, "ein", "staat"), (z) => V.pfad(z[0]).includes(a)),
+        gezahlt: summe(tabelle(w, "sektor", "abgabe", jahr), (z) => z[1] === a),
+        empfangen: summe(tabelle(w, "abgabe", "empfaenger", jahr), (z) => z[0] === a),
+        andere: summe(tabelle(w, "abgabe", "empfaenger", jahr), (z) => z[0] === a && z[1] !== "S13"),
+        staat: summe(tabelle(s, "ein", "staat", jahr), (z) => V.pfad(z[0]).includes(a)),
         sektorkonto,
       };
     });

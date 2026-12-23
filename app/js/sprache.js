@@ -10,6 +10,145 @@
 (function (FF) {
   "use strict";
   const EN = {
+    // Planung
+    "Planung: Prognosen, Maßnahmen und Kennzahlen": "Planning: forecasts, measures and indicators",
+    "Planung": "Planning",
+    "Die Planung umfasst alle Bereiche": "Planning covers all areas",
+    "Haushalt und Maßnahmen": "Budget and measures",
+    "Bevölkerung und Pensionen": "Population and pensions",
+    "Wirtschaft und Arbeit": "Economy and labour",
+    "Klima und Energie": "Climate and energy",
+    "Verteilung": "Distribution",
+    "Staatsfinanzen": "Public finances",
+    "Arbeit": "Labour",
+    "Pp.": "pp",
+    "EU-27": "EU-27",
+    "% des Potenzial-BIP": "% of potential GDP",
+    "Prozent": "per cent",
+    "EU = 100": "EU = 100",
+    "2020 = 100": "2020 = 100",
+    "1990 = 100": "1990 = 100",
+    "0 = gleich, 100 = ungleich": "0 = equal, 100 = unequal",
+    "Verhältnis": "ratio",
+    "Kinder je Frau": "children per woman",
+    "Tonnen CO₂e je Kopf": "tonnes of CO₂e per person",
+    "kg Öläquivalent je 1.000 €": "kg of oil equivalent per €1,000",
+    "Zeitreihenbruch": "break in series",
+    "geringe Zuverlässigkeit": "low reliability",
+    "Eurostat-Schätzung": "Eurostat estimate",
+    "ergänzt": "imputed",
+    "Keine Werte veröffentlicht.": "No values published.",
+    "Prognose": "Forecast",
+    "Eine Kennzahl antippen, um ihren Verlauf zu sehen. Die Änderung bezieht sich auf das Jahr davor.": "Select an indicator to see its development. Changes refer to the previous year.",
+    "Quelle: {quelle}, {code}.": "Source: {quelle}, {code}.",
+    "Ohne Werte: {laender}.": "No values: {laender}.",
+    "Maßnahmen durchrechnen": "Calculate measures",
+    "Eigene Annahme: Positionen des Haushalts um einen Prozentsatz ändern. Gerechnet wird statisch auf Grundlage der letzten veröffentlichten Beträge, ohne Verhaltensänderung und ohne Rückwirkung auf die Wirtschaft.": "Your own assumption: change budget items by a percentage. The calculation is static and based on the latest published amounts, without behavioural change and without feedback on the economy.",
+    "Für {land} sind keine Staatsdaten geladen.": "No government data loaded for {land}.",
+    "Position hinzufügen": "Add item",
+    "Steuer, Abgabe oder Ausgabe wählen": "Choose a tax, contribution or expenditure",
+    "Ausgaben nach Aufgaben": "Expenditure by function",
+    "Alle entfernen": "Remove all",
+    "Änderung von {name} in Prozent": "Change of {name} in per cent",
+    "Entfernen": "Remove",
+    "{name} entfernen": "Remove {name}",
+    "bereits in der übergeordneten Position enthalten, zählt nicht": "already included in the parent item, not counted",
+    "für dieses Land nicht verfügbar": "not available for this country",
+    "Wirkung auf den Primärsaldo": "Effect on the primary balance",
+    "Ausgangswert": "Starting value",
+    "Betrag je Jahr": "Amount per year",
+    "Saldo, % des BIP": "Balance, % of GDP",
+    "Verteilungswirkung nach Einkommen": "Distributional effect by income",
+    "Mehrwertsteuer: zusätzliche Belastung in Prozentpunkten des Bruttoeinkommens, wenn sie voll an die Haushalte weitergegeben wird. Grundlage: Median der Belastung je Einkommensfünftel, {jahr}.": "VAT: additional burden in percentage points of gross income if it is passed on to households in full. Basis: median burden per income quintile, {jahr}.",
+    "Einkommensfünftel": "Income quintile",
+    "Belastung heute": "Current burden",
+    "Für {land} veröffentlicht Eurostat keine Mehrwertsteuerbelastung nach Einkommen.": "Eurostat publishes no VAT burden by income for {land}.",
+    "Ohne Aussage zur Verteilung, weil vergleichbare Daten fehlen: {liste}.": "No statement on distribution because comparable data are missing: {liste}.",
+    "Ausführliche Szenarien öffnen": "Open detailed scenarios",
+    "Schuldenquote: Prognose und eigene Fortschreibung bis {jahr}": "Debt ratio: forecast and your own projection to {jahr}",
+    "Bis {jahr} gilt die Prognose der Europäischen Kommission ({stand}). Danach ist die Linie eine Rechnung aus deinen Annahmen und keine Vorhersage.": "Up to {jahr} the European Commission's forecast applies ({stand}). After that the line is a calculation from your assumptions, not a prediction.",
+    "Für {land} veröffentlicht die Kommission keine vollständige Prognose der Staatsschuld. Eine Fortschreibung wäre erfunden.": "The Commission publishes no complete government debt forecast for {land}. A projection would be invented.",
+    "Prognose {jahr}: {wert}": "Forecast {jahr}: {wert}",
+    "Primärsaldo ab {jahr} (% des BIP)": "Primary balance from {jahr} (% of GDP)",
+    "Nominales Wachstum je Jahr": "Nominal growth per year",
+    "Durchschnittszins der Schuld": "Average interest rate on debt",
+    "Alterung einrechnen: Pensionsausgaben wachsen mit dem Altenquotienten": "Include ageing: pension expenditure grows with the old-age dependency ratio",
+    "Auf Prognosewerte zurücksetzen": "Reset to forecast values",
+    "Schuldenquote {jahr}": "Debt ratio {jahr}",
+    "{jahr}: {wert}": "{jahr}: {wert}",
+    "Wirkung der Maßnahmen {jahr}": "Effect of the measures {jahr}",
+    "gegenüber dem Pfad ohne Maßnahmen": "compared with the path without measures",
+    "Finanzierungssaldo {jahr}": "Budget balance {jahr}",
+    "Referenzwert der EU: −3 %": "EU reference value: −3%",
+    "Schuldenstabilisierender Primärsaldo": "Debt-stabilising primary balance",
+    "angenommen: {wert}": "assumed: {wert}",
+    "Primärsaldo für 60 % im Jahr {jahr}": "Primary balance for 60% in {jahr}",
+    "dauerhaft ab {jahr}": "permanently from {jahr}",
+    "Schuldenquote": "Debt ratio",
+    "Eigene Fortschreibung": "Your own projection",
+    "Mit Maßnahmen": "With measures",
+    "Schuldenquote (% des BIP)": "Debt ratio (% of GDP)",
+    "Referenzwert 60 %": "Reference value 60%",
+    "Rechenweg: Schuldenquote = Vorjahr × (1 + Zins) / (1 + Wachstum) − Primärsaldo. Vermögensverkäufe, Garantien und Wechselkurse sind nicht enthalten.": "Method: debt ratio = previous year × (1 + interest) / (1 + growth) − primary balance. Asset sales, guarantees and exchange rates are not included.",
+    "Alterung: Pensionsausgaben in % des BIP steigen im selben Verhältnis wie die Zahl der Personen ab 65 je 100 im Alter von 15 bis 64 (Eurostat EUROPOP2025). Reformen, Erwerbsbeteiligung und Pensionshöhe bleiben unverändert.": "Ageing: pension expenditure in % of GDP rises in proportion to the number of people aged 65 and over per 100 aged 15 to 64 (Eurostat EUROPOP2025). Reforms, labour force participation and pension levels remain unchanged.",
+    "unterstes Fünftel": "bottom quintile",
+    "zweites Fünftel": "second quintile",
+    "mittleres Fünftel": "middle quintile",
+    "viertes Fünftel": "fourth quintile",
+    "oberstes Fünftel": "top quintile",
+    "Einkommen und Armut in {land}": "Income and poverty in {land}",
+    "Was Pensionen und Sozialleistungen verändern ({jahr})": "What pensions and social transfers change ({jahr})",
+    "Alle Werte nach direkten Steuern. Der Vergleich zeigt die Rechenwirkung der Leistungen, nicht was ohne sie geschähe.": "All values after direct taxes. The comparison shows the arithmetical effect of the transfers, not what would happen without them.",
+    "Gini vor allen Leistungen": "Gini before all transfers",
+    "Gini nach Pensionen, vor Sozialleistungen": "Gini after pensions, before social transfers",
+    "Gini nach allen Leistungen": "Gini after all transfers",
+    "Armutsgefährdung vor Sozialleistungen (ohne Pensionen)": "At risk of poverty before social transfers (excluding pensions)",
+    "Armutsgefährdung nach Sozialleistungen": "At risk of poverty after social transfers",
+    "Anteil der Einkommensfünftel am gesamten Einkommen ({jahr})": "Share of total income by income quintile ({jahr})",
+    "Verfügbares Äquivalenzeinkommen. Bei völliger Gleichheit hätte jedes Fünftel 20 %.": "Equivalised disposable income. With complete equality each quintile would have 20%.",
+    "Direkte Steuern und Sozialbeiträge": "Direct taxes and social contributions",
+    "Belastung nach Einkommen": "Burden by income",
+    "Anteil am Bruttoeinkommen des Haushalts, Median je Fünftel. Statistik in Entwicklung (Eurostat), ohne Unternehmensteuern.": "Share of gross household income, median per quintile. Statistics under development (Eurostat), excluding corporate taxes.",
+    "Für {land} veröffentlicht Eurostat keine Steuerbelastung nach Einkommen.": "Eurostat publishes no tax burden by income for {land}.",
+    "Verfügbares Einkommen": "Disposable income",
+    "Konsumausgaben": "Consumption expenditure",
+    "Nettovermögen": "Net wealth",
+    "Einkommen, Konsum und Vermögen je Haushalt": "Income, consumption and wealth per household",
+    "Mittelwert in Euro je Einkommensfünftel. Statistik in Entwicklung (Eurostat).": "Mean in euro per income quintile. Statistics under development (Eurostat).",
+    "Armutsgefährdung nach Haushalt ({jahr})": "At risk of poverty by household type ({jahr})",
+    "Anteil der Personen mit weniger als 60 % des Medianeinkommens.": "Share of people with less than 60% of median income.",
+    "Bevölkerung und Pensionen in {land}": "Population and pensions in {land}",
+    "Altersstruktur bis 2070": "Age structure to 2070",
+    "Bevölkerungsvorausschätzung EUROPOP2025 von Eurostat, Basisszenario; Anteile an der Bevölkerung in Prozent.": "Eurostat population projection EUROPOP2025, baseline scenario; shares of the population in per cent.",
+    "20 bis 64 Jahre": "20 to 64 years",
+    "65 Jahre und älter": "65 years and over",
+    "unter 20 Jahre": "under 20 years",
+    "Was die Alterung rechnerisch bedeutet": "What ageing means arithmetically",
+    "Pensionsausgaben in % des BIP, wenn nur die Altersstruktur wirkt und Pensionshöhe, Erwerbsbeteiligung und Antrittsalter gleich bleiben. Eigene Rechnung, keine Prognose.": "Pension expenditure in % of GDP if only the age structure changes while pension levels, labour force participation and retirement age stay the same. Own calculation, not a forecast.",
+    "Bevölkerung (Mio.)": "Population (millions)",
+    "Altenquotient": "Old-age dependency ratio",
+    "Pensionen, % des BIP": "Pensions, % of GDP",
+    "Ausgangswert: {wert} im Jahr {jahr} (Eurostat, ESSOSS). Der Altenquotient zählt Personen ab 65 je 100 im Alter von 15 bis 64.": "Starting value: {wert} in {jahr} (Eurostat, ESSPROS). The old-age dependency ratio counts people aged 65 and over per 100 aged 15 to 64.",
+    "Länder im Vergleich": "Countries compared",
+    "CSV laden": "Download CSV",
+    "Rang": "Rank",
+    "Vergleich": "Comparison",
+    "Änderung seit {jahr}": "Change since {jahr}",
+    "Zu {land} wechseln": "Switch to {land}",
+    "Rang 1 ist der günstigste Wert.": "Rank 1 is the most favourable value.",
+    "Sortiert nach der Höhe, ohne Wertung.": "Sorted by size, without judgement.",
+    "Ohne Wert für {jahr}: {laender}.": "No value for {jahr}: {laender}.",
+    "* vorläufig, geschätzt, Zeitreihenbruch oder abweichende Definition.": "* provisional, estimated, break in series or differing definition.",
+    "Datenstand und Methode": "Data status and method",
+    "Abgerufen am {datum}. Staatsfinanzen und Prognosen bis {ende}: AMECO, Europäische Kommission ({stand}). Alle übrigen Reihen: Eurostat, auf Grundlage der Meldungen der nationalen Statistikämter. Fehlende Werte bleiben leer und werden nicht geschätzt.": "Retrieved on {datum}. Public finances and forecasts to {ende}: AMECO, European Commission ({stand}). All other series: Eurostat, based on data transmitted by the national statistical offices. Missing values stay empty and are not estimated.",
+    "AMECO und Eurostat können sich um kleine Beträge unterscheiden, weil sie zu verschiedenen Zeitpunkten erstellt werden; die Schuldenquote der EU zählt AMECO ohne Bereinigung um Kredite zwischen den Staaten. Einkommensjahre der Verteilungsstatistik liegen meist ein Jahr vor dem Erhebungsjahr.": "AMECO and Eurostat may differ by small amounts because they are compiled at different times; AMECO's EU debt ratio is not adjusted for loans between governments. Income years in the distribution statistics are usually one year before the survey year.",
+    "Die Kennzahlen konnten nicht geladen werden. Seite neu laden.": "The indicators could not be loaded. Reload the page.",
+    "Vergleichen mit": "Compare with",
+    "Thema": "Topic",
+    "Staatsfinanzen in {land}": "Public finances in {land}",
+    "Wirtschaft und Arbeit in {land}": "Economy and labour in {land}",
+    "Klima und Energie in {land}": "Climate and energy in {land}",
+    "Transformationspfade in der Klimaansicht öffnen": "Open transition pathways in the climate view",
     "Verbessert den Saldo": "Improves the balance", "Verschlechtert den Saldo": "Worsens the balance", "Saldo schlechter": "Balance worse", "Saldo besser": "Balance better",
     "Zeitraum": "Period", "Inhalt": "Content", "Fenster": "Window", "Allgemein": "General", "Regler": "Levers", "Menü": "Menu", "Menüband": "Ribbon", "CSV": "CSV", "SVG": "SVG", "PNG": "PNG",
     // Simulation im Flussdiagramm
@@ -35,7 +174,6 @@
     "die 500 größten": "500 largest",
     "die 100 größten": "100 largest",
     "{n} Handelsverbindungen (Waren): je Land die größten Partner laut Datengrundlage. Stärke nach Exporten plus Importen; Werte aus Eurostat (€) und IMF (US-$) sind nicht umgerechnet, die Stärken daher nur ungefähr vergleichbar. Zeiger oder Antippen hebt die Verbindungen eines Landes hervor.": "{n} trade links (goods): each country's largest partners in the data. Width by exports plus imports; Eurostat (€) and IMF (US$) values are not converted, so widths are only roughly comparable. Pointing at or tapping a country highlights its links.",
-    "{jahr}: keine Daten": "{jahr}: no data",
     "Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.": "So far this view exists only for Austria and Germany. For {land}, ‘Flows’, ‘Over time’ and ‘Sources’ show the available data.",
     "Bereiche verbinden: mehrere gemeinsam zeigen": "Combine areas: show several together",
     "Zu einem Teil springen": "Jump to part",
@@ -278,7 +416,7 @@
     "Ergebnisse einzelner Studien mit unterschiedlichen Abgrenzungen und Preisständen. Sie überschneiden sich, werden nicht addiert und sind nicht Teil der Rechnung oben.": "Results of individual studies with different definitions and price bases. They overlap, are not added up and are not part of the calculation above.",
     // Kopf, Steuerleiste
     "Zum Inhalt springen": "Skip to content",
-    "Wirtschaft, Staat und Sozialschutz · 30 europäische Staaten · 2023–2025": "Economy, government and social protection · 30 European states · 2023–2025",
+    "Wirtschaft, Staat und Sozialschutz · 30 europäische Staaten · 1995–2025": "Economy, government and social protection · 30 European states · 1995–2025",
     "Allgemeine Funktionen": "General functions",
     "Rückgängig": "Undo", "Wiederholen": "Redo",
     "Rückgängig (Strg + Z)": "Undo (Ctrl + Z)", "Wiederholen (Strg + Y)": "Redo (Ctrl + Y)",
@@ -483,10 +621,23 @@
     "Wohlstand: A je Kopf": "Affluence: A per capita",
     "Technologie und Struktur: T": "Technology and structure: T",
     "Bevölkerung: Abweichung von der Vorausschätzung": "Population: deviation from the projection",
-    "Grundlage: Eurostat EUROPOP2023, Basisszenario": "Basis: Eurostat EUROPOP2023, baseline",
+    "Grundlage: Eurostat EUROPOP2025, Basisszenario": "Basis: Eurostat EUROPOP2025, baseline",
     "Zieljahr": "Target year",
     "Ziel: Minderung gegenüber {jahr}": "Target: reduction compared with {jahr}",
     "Eigene Annahme, kein gesetzliches Ziel": "Your assumption, not a legal target",
+    "{jahr} gibt es nur in der Gliederung „{name}“.": "{jahr} is only available in the breakdown “{name}”.",
+    "diese Gliederung": "this breakdown",
+    "gröbere Gliederung": "coarser breakdown",
+    "Ältere Jahre sind oft gröber gegliedert; „–“ heißt: in diesem Jahr nicht einzeln veröffentlicht.": "Earlier years are often less detailed; “–” means: not published separately for that year.",
+    "Entwicklung": "Development",
+    "Sichtbare Positionen je Jahr, nominal (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.": "Visible items by year, nominal (without internal payments). Items expanded or merged in the flow view are treated the same way here.",
+    "Die Daten für {land} ließen sich nicht laden.": "The data for {land} could not be loaded.",
+    "Diese Gliederung gibt es für {jahr} nicht; gezeigt wird {neu}.": "This breakdown is not available for {jahr}; showing {neu}.",
+    "Alle Jahre ({spanne})": "All years ({spanne})",
+    "{anteil} der Summe von {summe}": "{anteil} of the total of {summe}",
+    "nicht vorläufig": "not provisional",
+    "Vorheriges Jahr": "Previous year",
+    "Nächstes Jahr": "Next year",
     "Auf Fortschreibung zurücksetzen": "Reset to trend",
     "Ergebnis des Pfads bis {jahr}": "Result of the pathway to {jahr}",
     "Ziel erreicht: {wert} bei höchstens {ziel}.": "Target met: {wert} with at most {ziel} allowed.",
@@ -569,10 +720,10 @@
   };
   const DATEN = window.FISKAL_EN || {};
   const TITEL = {
-    de: ["Fiscal Flow – Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in der EU, Norwegen, Island und der Schweiz 2023–2025",
-      "Interaktives Flussdiagramm zu Wirtschaftsleistung, Steuern, Staatsausgaben und Sozialschutz in der EU, Norwegen, Island und der Schweiz 2023 bis 2025, mit Quellen und Gegenproben."],
-    en: ["Fiscal Flow – economic output, public finances and social protection in the EU, Norway, Iceland and Switzerland 2023–2025",
-      "Interactive flow diagram of economic output, taxes, government expenditure and social protection in the EU, Norway, Iceland and Switzerland from 2023 to 2025, with sources and cross-checks."],
+    de: ["Fiscal Flow – Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in der EU, Norwegen, Island und der Schweiz 1995–2025",
+      "Interaktives Flussdiagramm zu Wirtschaftsleistung, Steuern, Staatsausgaben und Sozialschutz in der EU, Norwegen, Island und der Schweiz 1995 bis 2025, mit Quellen und Gegenproben."],
+    en: ["Fiscal Flow – economic output, public finances and social protection in the EU, Norway, Iceland and Switzerland 1995–2025",
+      "Interactive flow diagram of economic output, taxes, government expenditure and social protection in the EU, Norway, Iceland and Switzerland from 1995 to 2025, with sources and cross-checks."],
   };
   let sprache = null;
   const fehlend = new Set();
@@ -607,15 +758,28 @@
     stellen = [];
     sammle(P);
     // Merkmale, die vom deutschen Wortlaut abhängen, einmal sprachunabhängig festhalten
-    for (const ds of P.datensaetze) {
+    merkmale(P.datensaetze, P.pruefungen.liste);
+  }
+  function merkmale(datensaetze, pruefungen) {
+    for (const ds of datensaetze) {
       ds.jahrFest = {};
       for (const [j, s] of Object.entries(ds.jahrStatus)) ds.jahrFest[j] = s === "endgültig" || /nicht als vorläufig/.test(s);
     }
-    for (const p of P.pruefungen.liste) {
+    for (const p of pruefungen) {
       p.art = p[5] === "ok" ? "ok" : p[5] === "Hinweis" ? "hinweis" : "abweichung";
       merke(p, 1);
       merke(p, 5);
     }
+  }
+
+  const uebertrage = (liste) => { for (const [o, k, de] of liste) o[k] = sprache === "de" ? de : (DATEN[de] || de); };
+  /* Später geladenes Land (laden.js) */
+  function ergaenze(datensaetze, pruefungen) {
+    if (!stellen) return; // kommt mit setze() dazu
+    const ab = stellen.length;
+    sammle(datensaetze);
+    merkmale(datensaetze, pruefungen);
+    uebertrage(stellen.slice(ab));
   }
 
   /* ───── Markup ───── */
@@ -636,7 +800,7 @@
     const P = window.FISKAL;
     if (!stellen) vorbereiten(P);
     sprache = neu;
-    for (const [o, k, de] of stellen) o[k] = neu === "de" ? de : (DATEN[de] || de);
+    uebertrage(stellen);
     for (const ds of P.datensaetze) ds._v = null; // abgeleitete Bäume tragen Namen
     seite();
     return true;
@@ -644,7 +808,7 @@
 
   FF.t = t;
   FF.sprache = {
-    setze, fehlend, EN,
+    setze, ergaenze, fehlend, EN,
     aktuell: () => sprache || "en",
     /** deutscher Originalname eines Datenobjekts, nur wenn eine andere Sprache gilt und er abweicht */
     deutsch: (o) => { const d = sprache !== "de" && o ? deutschVon.get(o) : null; return d && d !== o.name ? d : null; },

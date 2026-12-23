@@ -1,0 +1,2971 @@
+﻿Datensatz;Jahr;Stand;Tabellen bzw. Grund der Lücke
+AT-sozial;1990;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1991;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1992;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1993;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1994;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1995;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1996;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1997;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1998;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;1999;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2000;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2001;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2002;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2003;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2004;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2005;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2006;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2007;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2008;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2009;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2010;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2011;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2012;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2013;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2014;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2015;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2016;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2017;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2018;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2019;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2020;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2021;übernommen;ausgaben_lang, einnahmen_lang
+AT-sozial;2022;übernommen;ausgaben_lang, einnahmen_lang
+AT-staat;1990;Lücke;keine Werte in den Quellen
+AT-staat;1991;Lücke;keine Werte in den Quellen
+AT-staat;1992;Lücke;keine Werte in den Quellen
+AT-staat;1993;Lücke;keine Werte in den Quellen
+AT-staat;1994;Lücke;keine Werte in den Quellen
+AT-staat;1995;Lücke;"Gegenprobe weicht ab: 1995: Statistik Austria Summe Einnahmen = Eurostat TR (-3845.391); 1995: Statistik Austria Summe Ausgaben = Eurostat TE (-4321.316)"
+AT-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+AT-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('AT', 'A', '1990')
+AT-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('AT', 'A', '1991')
+AT-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('AT', 'A', '1992')
+AT-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('AT', 'A', '1993')
+AT-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('AT', 'A', '1994')
+AT-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2000;übernommen;bip_einkommen, entstehung_bip
+AT-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+AT-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-sozial;1990;übernommen;ausgaben, einnahmen
+BE-sozial;1991;übernommen;ausgaben, einnahmen
+BE-sozial;1992;übernommen;ausgaben, einnahmen
+BE-sozial;1993;übernommen;ausgaben, einnahmen
+BE-sozial;1994;übernommen;ausgaben, einnahmen
+BE-sozial;1995;übernommen;ausgaben, einnahmen
+BE-sozial;1996;übernommen;ausgaben, einnahmen
+BE-sozial;1997;übernommen;ausgaben, einnahmen
+BE-sozial;1998;übernommen;ausgaben, einnahmen
+BE-sozial;1999;übernommen;ausgaben, einnahmen
+BE-sozial;2000;übernommen;ausgaben, einnahmen
+BE-sozial;2001;übernommen;ausgaben, einnahmen
+BE-sozial;2002;übernommen;ausgaben, einnahmen
+BE-sozial;2003;übernommen;ausgaben, einnahmen
+BE-sozial;2004;übernommen;ausgaben, einnahmen
+BE-sozial;2005;übernommen;ausgaben, einnahmen
+BE-sozial;2006;übernommen;ausgaben, einnahmen
+BE-sozial;2007;übernommen;ausgaben, einnahmen
+BE-sozial;2008;übernommen;ausgaben, einnahmen
+BE-sozial;2009;übernommen;ausgaben, einnahmen
+BE-sozial;2010;übernommen;ausgaben, einnahmen
+BE-sozial;2011;übernommen;ausgaben, einnahmen
+BE-sozial;2012;übernommen;ausgaben, einnahmen
+BE-sozial;2013;übernommen;ausgaben, einnahmen
+BE-sozial;2014;übernommen;ausgaben, einnahmen
+BE-sozial;2015;übernommen;ausgaben, einnahmen
+BE-sozial;2016;übernommen;ausgaben, einnahmen
+BE-sozial;2017;übernommen;ausgaben, einnahmen
+BE-sozial;2018;übernommen;ausgaben, einnahmen
+BE-sozial;2019;übernommen;ausgaben, einnahmen
+BE-sozial;2020;übernommen;ausgaben, einnahmen
+BE-sozial;2021;übernommen;ausgaben, einnahmen
+BE-sozial;2022;übernommen;ausgaben, einnahmen
+BE-staat;1990;Lücke;keine Werte in den Quellen
+BE-staat;1991;Lücke;keine Werte in den Quellen
+BE-staat;1992;Lücke;keine Werte in den Quellen
+BE-staat;1993;Lücke;keine Werte in den Quellen
+BE-staat;1994;Lücke;keine Werte in den Quellen
+BE-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+BE-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('BE', 'A', '1990')
+BE-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('BE', 'A', '1991')
+BE-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('BE', 'A', '1992')
+BE-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('BE', 'A', '1993')
+BE-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('BE', 'A', '1994')
+BE-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BE-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-sozial;1990;Lücke;keine Werte in den Quellen
+BG-sozial;1991;Lücke;keine Werte in den Quellen
+BG-sozial;1992;Lücke;keine Werte in den Quellen
+BG-sozial;1993;Lücke;keine Werte in den Quellen
+BG-sozial;1994;Lücke;keine Werte in den Quellen
+BG-sozial;1995;Lücke;keine Werte in den Quellen
+BG-sozial;1996;Lücke;keine Werte in den Quellen
+BG-sozial;1997;Lücke;keine Werte in den Quellen
+BG-sozial;1998;Lücke;keine Werte in den Quellen
+BG-sozial;1999;Lücke;keine Werte in den Quellen
+BG-sozial;2000;Lücke;keine Werte in den Quellen
+BG-sozial;2001;Lücke;keine Werte in den Quellen
+BG-sozial;2002;Lücke;keine Werte in den Quellen
+BG-sozial;2003;Lücke;keine Werte in den Quellen
+BG-sozial;2004;Lücke;keine Werte in den Quellen
+BG-sozial;2005;übernommen;ausgaben, einnahmen
+BG-sozial;2006;übernommen;ausgaben, einnahmen
+BG-sozial;2007;übernommen;ausgaben, einnahmen
+BG-sozial;2008;übernommen;ausgaben, einnahmen
+BG-sozial;2009;übernommen;ausgaben, einnahmen
+BG-sozial;2010;übernommen;ausgaben, einnahmen
+BG-sozial;2011;übernommen;ausgaben, einnahmen
+BG-sozial;2012;übernommen;ausgaben, einnahmen
+BG-sozial;2013;übernommen;ausgaben, einnahmen
+BG-sozial;2014;übernommen;ausgaben, einnahmen
+BG-sozial;2015;übernommen;ausgaben, einnahmen
+BG-sozial;2016;übernommen;ausgaben, einnahmen
+BG-sozial;2017;übernommen;ausgaben, einnahmen
+BG-sozial;2018;übernommen;ausgaben, einnahmen
+BG-sozial;2019;übernommen;ausgaben, einnahmen
+BG-sozial;2020;übernommen;ausgaben, einnahmen
+BG-sozial;2021;übernommen;ausgaben, einnahmen
+BG-sozial;2022;übernommen;ausgaben, einnahmen
+BG-staat;1990;Lücke;keine Werte in den Quellen
+BG-staat;1991;Lücke;keine Werte in den Quellen
+BG-staat;1992;Lücke;keine Werte in den Quellen
+BG-staat;1993;Lücke;keine Werte in den Quellen
+BG-staat;1994;Lücke;keine Werte in den Quellen
+BG-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+BG-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('BG', 'A', '1990')
+BG-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('BG', 'A', '1991')
+BG-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('BG', 'A', '1992')
+BG-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('BG', 'A', '1993')
+BG-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('BG', 'A', '1994')
+BG-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+BG-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-sozial;1990;übernommen;ausgaben, einnahmen
+CH-sozial;1991;übernommen;ausgaben, einnahmen
+CH-sozial;1992;übernommen;ausgaben, einnahmen
+CH-sozial;1993;übernommen;ausgaben, einnahmen
+CH-sozial;1994;übernommen;ausgaben, einnahmen
+CH-sozial;1995;übernommen;ausgaben, einnahmen
+CH-sozial;1996;übernommen;ausgaben, einnahmen
+CH-sozial;1997;übernommen;ausgaben, einnahmen
+CH-sozial;1998;übernommen;ausgaben, einnahmen
+CH-sozial;1999;übernommen;ausgaben, einnahmen
+CH-sozial;2000;übernommen;ausgaben, einnahmen
+CH-sozial;2001;übernommen;ausgaben, einnahmen
+CH-sozial;2002;übernommen;ausgaben, einnahmen
+CH-sozial;2003;übernommen;ausgaben, einnahmen
+CH-sozial;2004;übernommen;ausgaben, einnahmen
+CH-sozial;2005;übernommen;ausgaben, einnahmen
+CH-sozial;2006;übernommen;ausgaben, einnahmen
+CH-sozial;2007;übernommen;ausgaben, einnahmen
+CH-sozial;2008;übernommen;ausgaben, einnahmen
+CH-sozial;2009;übernommen;ausgaben, einnahmen
+CH-sozial;2010;übernommen;ausgaben, einnahmen
+CH-sozial;2011;übernommen;ausgaben, einnahmen
+CH-sozial;2012;übernommen;ausgaben, einnahmen
+CH-sozial;2013;übernommen;ausgaben, einnahmen
+CH-sozial;2014;übernommen;ausgaben, einnahmen
+CH-sozial;2015;übernommen;ausgaben, einnahmen
+CH-sozial;2016;übernommen;ausgaben, einnahmen
+CH-sozial;2017;übernommen;ausgaben, einnahmen
+CH-sozial;2018;übernommen;ausgaben, einnahmen
+CH-sozial;2019;übernommen;ausgaben, einnahmen
+CH-sozial;2020;übernommen;ausgaben, einnahmen
+CH-sozial;2021;übernommen;ausgaben, einnahmen
+CH-sozial;2022;übernommen;ausgaben, einnahmen
+CH-staat;1990;Lücke;keine Werte in den Quellen
+CH-staat;1991;Lücke;keine Werte in den Quellen
+CH-staat;1992;Lücke;keine Werte in den Quellen
+CH-staat;1993;Lücke;keine Werte in den Quellen
+CH-staat;1994;Lücke;keine Werte in den Quellen
+CH-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+CH-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('CH', 'A', '1990')
+CH-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('CH', 'A', '1991')
+CH-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('CH', 'A', '1992')
+CH-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('CH', 'A', '1993')
+CH-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('CH', 'A', '1994')
+CH-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CH-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-sozial;1990;Lücke;keine Werte in den Quellen
+CY-sozial;1991;Lücke;keine Werte in den Quellen
+CY-sozial;1992;Lücke;keine Werte in den Quellen
+CY-sozial;1993;Lücke;keine Werte in den Quellen
+CY-sozial;1994;Lücke;keine Werte in den Quellen
+CY-sozial;1995;Lücke;keine Werte in den Quellen
+CY-sozial;1996;Lücke;keine Werte in den Quellen
+CY-sozial;1997;Lücke;keine Werte in den Quellen
+CY-sozial;1998;Lücke;keine Werte in den Quellen
+CY-sozial;1999;Lücke;keine Werte in den Quellen
+CY-sozial;2000;übernommen;ausgaben, einnahmen
+CY-sozial;2001;übernommen;ausgaben, einnahmen
+CY-sozial;2002;übernommen;ausgaben, einnahmen
+CY-sozial;2003;übernommen;ausgaben, einnahmen
+CY-sozial;2004;übernommen;ausgaben, einnahmen
+CY-sozial;2005;übernommen;ausgaben, einnahmen
+CY-sozial;2006;übernommen;ausgaben, einnahmen
+CY-sozial;2007;übernommen;ausgaben, einnahmen
+CY-sozial;2008;übernommen;ausgaben, einnahmen
+CY-sozial;2009;übernommen;ausgaben, einnahmen
+CY-sozial;2010;übernommen;ausgaben, einnahmen
+CY-sozial;2011;übernommen;ausgaben, einnahmen
+CY-sozial;2012;übernommen;ausgaben, einnahmen
+CY-sozial;2013;übernommen;ausgaben, einnahmen
+CY-sozial;2014;übernommen;ausgaben, einnahmen
+CY-sozial;2015;übernommen;ausgaben, einnahmen
+CY-sozial;2016;übernommen;ausgaben, einnahmen
+CY-sozial;2017;übernommen;ausgaben, einnahmen
+CY-sozial;2018;übernommen;ausgaben, einnahmen
+CY-sozial;2019;übernommen;ausgaben, einnahmen
+CY-sozial;2020;übernommen;ausgaben, einnahmen
+CY-sozial;2021;übernommen;ausgaben, einnahmen
+CY-sozial;2022;übernommen;ausgaben, einnahmen
+CY-staat;1990;Lücke;keine Werte in den Quellen
+CY-staat;1991;Lücke;keine Werte in den Quellen
+CY-staat;1992;Lücke;keine Werte in den Quellen
+CY-staat;1993;Lücke;keine Werte in den Quellen
+CY-staat;1994;Lücke;keine Werte in den Quellen
+CY-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+CY-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('CY', 'A', '1990')
+CY-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('CY', 'A', '1991')
+CY-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('CY', 'A', '1992')
+CY-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('CY', 'A', '1993')
+CY-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('CY', 'A', '1994')
+CY-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CY-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-sozial;1990;Lücke;keine Werte in den Quellen
+CZ-sozial;1991;Lücke;keine Werte in den Quellen
+CZ-sozial;1992;Lücke;keine Werte in den Quellen
+CZ-sozial;1993;Lücke;keine Werte in den Quellen
+CZ-sozial;1994;Lücke;keine Werte in den Quellen
+CZ-sozial;1995;übernommen;ausgaben, einnahmen
+CZ-sozial;1996;übernommen;ausgaben, einnahmen
+CZ-sozial;1997;übernommen;ausgaben, einnahmen
+CZ-sozial;1998;übernommen;ausgaben, einnahmen
+CZ-sozial;1999;übernommen;ausgaben, einnahmen
+CZ-sozial;2000;übernommen;ausgaben, einnahmen
+CZ-sozial;2001;übernommen;ausgaben, einnahmen
+CZ-sozial;2002;übernommen;ausgaben, einnahmen
+CZ-sozial;2003;übernommen;ausgaben, einnahmen
+CZ-sozial;2004;übernommen;ausgaben, einnahmen
+CZ-sozial;2005;übernommen;ausgaben, einnahmen
+CZ-sozial;2006;übernommen;ausgaben, einnahmen
+CZ-sozial;2007;übernommen;ausgaben, einnahmen
+CZ-sozial;2008;übernommen;ausgaben, einnahmen
+CZ-sozial;2009;übernommen;ausgaben, einnahmen
+CZ-sozial;2010;übernommen;ausgaben, einnahmen
+CZ-sozial;2011;übernommen;ausgaben, einnahmen
+CZ-sozial;2012;übernommen;ausgaben, einnahmen
+CZ-sozial;2013;übernommen;ausgaben, einnahmen
+CZ-sozial;2014;übernommen;ausgaben, einnahmen
+CZ-sozial;2015;übernommen;ausgaben, einnahmen
+CZ-sozial;2016;übernommen;ausgaben, einnahmen
+CZ-sozial;2017;übernommen;ausgaben, einnahmen
+CZ-sozial;2018;übernommen;ausgaben, einnahmen
+CZ-sozial;2019;übernommen;ausgaben, einnahmen
+CZ-sozial;2020;übernommen;ausgaben, einnahmen
+CZ-sozial;2021;übernommen;ausgaben, einnahmen
+CZ-sozial;2022;übernommen;ausgaben, einnahmen
+CZ-staat;1990;Lücke;keine Werte in den Quellen
+CZ-staat;1991;Lücke;keine Werte in den Quellen
+CZ-staat;1992;Lücke;keine Werte in den Quellen
+CZ-staat;1993;Lücke;keine Werte in den Quellen
+CZ-staat;1994;Lücke;keine Werte in den Quellen
+CZ-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+CZ-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('CZ', 'A', '1990')
+CZ-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('CZ', 'A', '1991')
+CZ-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('CZ', 'A', '1992')
+CZ-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('CZ', 'A', '1993')
+CZ-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('CZ', 'A', '1994')
+CZ-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+CZ-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-sozial;1990;Lücke;keine Werte in den Quellen
+DE-sozial;1991;Lücke;keine Werte in den Quellen
+DE-sozial;1992;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1993;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1994;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1995;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1996;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1997;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1998;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;1999;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2000;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2001;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2002;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2003;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2004;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2005;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2006;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2007;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2008;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2009;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2010;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2011;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2012;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2013;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2014;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2015;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2016;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2017;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2018;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2019;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2020;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2021;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-sozial;2022;übernommen;ag, ai, gf, gl, if, il, lf, lg, qa, qg, qi
+DE-staat;1990;Lücke;keine Werte in den Quellen
+DE-staat;1991;Lücke;keine Werte in den Quellen
+DE-staat;1992;Lücke;keine Werte in den Quellen
+DE-staat;1993;Lücke;keine Werte in den Quellen
+DE-staat;1994;Lücke;keine Werte in den Quellen
+DE-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+DE-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('DE', 'A', '1990')
+DE-wirtschaft;1991;übernommen;bip_einkommen, entstehung_bip
+DE-wirtschaft;1992;übernommen;bip_einkommen, entstehung_bip
+DE-wirtschaft;1993;übernommen;bip_einkommen, entstehung_bip
+DE-wirtschaft;1994;übernommen;bip_einkommen, entstehung_bip
+DE-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DE-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-sozial;1990;übernommen;ausgaben, einnahmen
+DK-sozial;1991;übernommen;ausgaben, einnahmen
+DK-sozial;1992;übernommen;ausgaben, einnahmen
+DK-sozial;1993;übernommen;ausgaben, einnahmen
+DK-sozial;1994;übernommen;ausgaben, einnahmen
+DK-sozial;1995;übernommen;ausgaben, einnahmen
+DK-sozial;1996;übernommen;ausgaben, einnahmen
+DK-sozial;1997;übernommen;ausgaben, einnahmen
+DK-sozial;1998;übernommen;ausgaben, einnahmen
+DK-sozial;1999;übernommen;ausgaben, einnahmen
+DK-sozial;2000;übernommen;ausgaben, einnahmen
+DK-sozial;2001;übernommen;ausgaben, einnahmen
+DK-sozial;2002;übernommen;ausgaben, einnahmen
+DK-sozial;2003;übernommen;ausgaben, einnahmen
+DK-sozial;2004;übernommen;ausgaben, einnahmen
+DK-sozial;2005;übernommen;ausgaben, einnahmen
+DK-sozial;2006;übernommen;ausgaben, einnahmen
+DK-sozial;2007;übernommen;ausgaben, einnahmen
+DK-sozial;2008;übernommen;ausgaben, einnahmen
+DK-sozial;2009;übernommen;ausgaben, einnahmen
+DK-sozial;2010;übernommen;ausgaben, einnahmen
+DK-sozial;2011;übernommen;ausgaben, einnahmen
+DK-sozial;2012;übernommen;ausgaben, einnahmen
+DK-sozial;2013;übernommen;ausgaben, einnahmen
+DK-sozial;2014;übernommen;ausgaben, einnahmen
+DK-sozial;2015;übernommen;ausgaben, einnahmen
+DK-sozial;2016;übernommen;ausgaben, einnahmen
+DK-sozial;2017;übernommen;ausgaben, einnahmen
+DK-sozial;2018;übernommen;ausgaben, einnahmen
+DK-sozial;2019;übernommen;ausgaben, einnahmen
+DK-sozial;2020;übernommen;ausgaben, einnahmen
+DK-sozial;2021;übernommen;ausgaben, einnahmen
+DK-sozial;2022;übernommen;ausgaben, einnahmen
+DK-staat;1990;Lücke;keine Werte in den Quellen
+DK-staat;1991;Lücke;keine Werte in den Quellen
+DK-staat;1992;Lücke;keine Werte in den Quellen
+DK-staat;1993;Lücke;keine Werte in den Quellen
+DK-staat;1994;Lücke;keine Werte in den Quellen
+DK-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+DK-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('DK', 'A', '1990')
+DK-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('DK', 'A', '1991')
+DK-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('DK', 'A', '1992')
+DK-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('DK', 'A', '1993')
+DK-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('DK', 'A', '1994')
+DK-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+DK-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-sozial;1990;Lücke;keine Werte in den Quellen
+EE-sozial;1991;Lücke;keine Werte in den Quellen
+EE-sozial;1992;Lücke;keine Werte in den Quellen
+EE-sozial;1993;Lücke;keine Werte in den Quellen
+EE-sozial;1994;Lücke;keine Werte in den Quellen
+EE-sozial;1995;Lücke;keine Werte in den Quellen
+EE-sozial;1996;Lücke;keine Werte in den Quellen
+EE-sozial;1997;Lücke;keine Werte in den Quellen
+EE-sozial;1998;Lücke;keine Werte in den Quellen
+EE-sozial;1999;übernommen;ausgaben, einnahmen
+EE-sozial;2000;übernommen;ausgaben, einnahmen
+EE-sozial;2001;übernommen;ausgaben, einnahmen
+EE-sozial;2002;übernommen;ausgaben, einnahmen
+EE-sozial;2003;übernommen;ausgaben, einnahmen
+EE-sozial;2004;übernommen;ausgaben, einnahmen
+EE-sozial;2005;übernommen;ausgaben, einnahmen
+EE-sozial;2006;übernommen;ausgaben, einnahmen
+EE-sozial;2007;übernommen;ausgaben, einnahmen
+EE-sozial;2008;übernommen;ausgaben, einnahmen
+EE-sozial;2009;übernommen;ausgaben, einnahmen
+EE-sozial;2010;übernommen;ausgaben, einnahmen
+EE-sozial;2011;übernommen;ausgaben, einnahmen
+EE-sozial;2012;übernommen;ausgaben, einnahmen
+EE-sozial;2013;übernommen;ausgaben, einnahmen
+EE-sozial;2014;übernommen;ausgaben, einnahmen
+EE-sozial;2015;übernommen;ausgaben, einnahmen
+EE-sozial;2016;übernommen;ausgaben, einnahmen
+EE-sozial;2017;übernommen;ausgaben, einnahmen
+EE-sozial;2018;übernommen;ausgaben, einnahmen
+EE-sozial;2019;übernommen;ausgaben, einnahmen
+EE-sozial;2020;übernommen;ausgaben, einnahmen
+EE-sozial;2021;übernommen;ausgaben, einnahmen
+EE-sozial;2022;übernommen;ausgaben
+EE-staat;1990;Lücke;keine Werte in den Quellen
+EE-staat;1991;Lücke;keine Werte in den Quellen
+EE-staat;1992;Lücke;keine Werte in den Quellen
+EE-staat;1993;Lücke;keine Werte in den Quellen
+EE-staat;1994;Lücke;keine Werte in den Quellen
+EE-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+EE-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('EE', 'A', '1990')
+EE-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('EE', 'A', '1991')
+EE-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('EE', 'A', '1992')
+EE-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('EE', 'A', '1993')
+EE-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('EE', 'A', '1994')
+EE-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EE-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-sozial;1990;übernommen;ausgaben, einnahmen
+EL-sozial;1991;übernommen;ausgaben, einnahmen
+EL-sozial;1992;übernommen;ausgaben, einnahmen
+EL-sozial;1993;übernommen;ausgaben, einnahmen
+EL-sozial;1994;übernommen;ausgaben, einnahmen
+EL-sozial;1995;übernommen;ausgaben, einnahmen
+EL-sozial;1996;übernommen;ausgaben, einnahmen
+EL-sozial;1997;übernommen;ausgaben, einnahmen
+EL-sozial;1998;übernommen;ausgaben, einnahmen
+EL-sozial;1999;übernommen;ausgaben, einnahmen
+EL-sozial;2000;übernommen;ausgaben, einnahmen
+EL-sozial;2001;übernommen;ausgaben, einnahmen
+EL-sozial;2002;übernommen;ausgaben, einnahmen
+EL-sozial;2003;übernommen;ausgaben, einnahmen
+EL-sozial;2004;übernommen;ausgaben, einnahmen
+EL-sozial;2005;übernommen;ausgaben, einnahmen
+EL-sozial;2006;übernommen;ausgaben, einnahmen
+EL-sozial;2007;übernommen;ausgaben, einnahmen
+EL-sozial;2008;übernommen;ausgaben, einnahmen
+EL-sozial;2009;übernommen;ausgaben, einnahmen
+EL-sozial;2010;übernommen;ausgaben, einnahmen
+EL-sozial;2011;übernommen;ausgaben, einnahmen
+EL-sozial;2012;übernommen;ausgaben, einnahmen
+EL-sozial;2013;übernommen;ausgaben, einnahmen
+EL-sozial;2014;übernommen;ausgaben, einnahmen
+EL-sozial;2015;übernommen;ausgaben, einnahmen
+EL-sozial;2016;übernommen;ausgaben, einnahmen
+EL-sozial;2017;übernommen;ausgaben, einnahmen
+EL-sozial;2018;übernommen;ausgaben, einnahmen
+EL-sozial;2019;übernommen;ausgaben, einnahmen
+EL-sozial;2020;übernommen;ausgaben, einnahmen
+EL-sozial;2021;übernommen;ausgaben, einnahmen
+EL-sozial;2022;übernommen;ausgaben, einnahmen
+EL-staat;1990;Lücke;keine Werte in den Quellen
+EL-staat;1991;Lücke;keine Werte in den Quellen
+EL-staat;1992;Lücke;keine Werte in den Quellen
+EL-staat;1993;Lücke;keine Werte in den Quellen
+EL-staat;1994;Lücke;keine Werte in den Quellen
+EL-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+EL-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('EL', 'A', '1990')
+EL-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('EL', 'A', '1991')
+EL-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('EL', 'A', '1992')
+EL-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('EL', 'A', '1993')
+EL-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('EL', 'A', '1994')
+EL-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+EL-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-sozial;1990;übernommen;ausgaben, einnahmen
+ES-sozial;1991;übernommen;ausgaben, einnahmen
+ES-sozial;1992;übernommen;ausgaben, einnahmen
+ES-sozial;1993;übernommen;ausgaben, einnahmen
+ES-sozial;1994;übernommen;ausgaben, einnahmen
+ES-sozial;1995;übernommen;ausgaben, einnahmen
+ES-sozial;1996;übernommen;ausgaben, einnahmen
+ES-sozial;1997;übernommen;ausgaben, einnahmen
+ES-sozial;1998;übernommen;ausgaben, einnahmen
+ES-sozial;1999;übernommen;ausgaben, einnahmen
+ES-sozial;2000;übernommen;ausgaben, einnahmen
+ES-sozial;2001;übernommen;ausgaben, einnahmen
+ES-sozial;2002;übernommen;ausgaben, einnahmen
+ES-sozial;2003;übernommen;ausgaben, einnahmen
+ES-sozial;2004;übernommen;ausgaben, einnahmen
+ES-sozial;2005;übernommen;ausgaben, einnahmen
+ES-sozial;2006;übernommen;ausgaben, einnahmen
+ES-sozial;2007;übernommen;ausgaben, einnahmen
+ES-sozial;2008;übernommen;ausgaben, einnahmen
+ES-sozial;2009;übernommen;ausgaben, einnahmen
+ES-sozial;2010;übernommen;ausgaben, einnahmen
+ES-sozial;2011;übernommen;ausgaben, einnahmen
+ES-sozial;2012;übernommen;ausgaben, einnahmen
+ES-sozial;2013;übernommen;ausgaben, einnahmen
+ES-sozial;2014;übernommen;ausgaben, einnahmen
+ES-sozial;2015;übernommen;ausgaben, einnahmen
+ES-sozial;2016;übernommen;ausgaben, einnahmen
+ES-sozial;2017;übernommen;ausgaben, einnahmen
+ES-sozial;2018;übernommen;ausgaben, einnahmen
+ES-sozial;2019;übernommen;ausgaben, einnahmen
+ES-sozial;2020;übernommen;ausgaben, einnahmen
+ES-sozial;2021;übernommen;ausgaben, einnahmen
+ES-sozial;2022;übernommen;ausgaben, einnahmen
+ES-staat;1990;Lücke;keine Werte in den Quellen
+ES-staat;1991;Lücke;keine Werte in den Quellen
+ES-staat;1992;Lücke;keine Werte in den Quellen
+ES-staat;1993;Lücke;keine Werte in den Quellen
+ES-staat;1994;Lücke;keine Werte in den Quellen
+ES-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+ES-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('ES', 'A', '1990')
+ES-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('ES', 'A', '1991')
+ES-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('ES', 'A', '1992')
+ES-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('ES', 'A', '1993')
+ES-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('ES', 'A', '1994')
+ES-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+ES-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-sozial;1990;übernommen;ausgaben, einnahmen
+FI-sozial;1991;übernommen;ausgaben, einnahmen
+FI-sozial;1992;übernommen;ausgaben, einnahmen
+FI-sozial;1993;übernommen;ausgaben, einnahmen
+FI-sozial;1994;übernommen;ausgaben, einnahmen
+FI-sozial;1995;übernommen;ausgaben, einnahmen
+FI-sozial;1996;übernommen;ausgaben, einnahmen
+FI-sozial;1997;übernommen;ausgaben, einnahmen
+FI-sozial;1998;übernommen;ausgaben, einnahmen
+FI-sozial;1999;übernommen;ausgaben, einnahmen
+FI-sozial;2000;übernommen;ausgaben, einnahmen
+FI-sozial;2001;übernommen;ausgaben, einnahmen
+FI-sozial;2002;übernommen;ausgaben, einnahmen
+FI-sozial;2003;übernommen;ausgaben, einnahmen
+FI-sozial;2004;übernommen;ausgaben, einnahmen
+FI-sozial;2005;übernommen;ausgaben, einnahmen
+FI-sozial;2006;übernommen;ausgaben, einnahmen
+FI-sozial;2007;übernommen;ausgaben, einnahmen
+FI-sozial;2008;übernommen;ausgaben, einnahmen
+FI-sozial;2009;übernommen;ausgaben, einnahmen
+FI-sozial;2010;übernommen;ausgaben, einnahmen
+FI-sozial;2011;übernommen;ausgaben, einnahmen
+FI-sozial;2012;übernommen;ausgaben, einnahmen
+FI-sozial;2013;übernommen;ausgaben, einnahmen
+FI-sozial;2014;übernommen;ausgaben, einnahmen
+FI-sozial;2015;übernommen;ausgaben, einnahmen
+FI-sozial;2016;übernommen;ausgaben, einnahmen
+FI-sozial;2017;übernommen;ausgaben, einnahmen
+FI-sozial;2018;übernommen;ausgaben, einnahmen
+FI-sozial;2019;übernommen;ausgaben, einnahmen
+FI-sozial;2020;übernommen;ausgaben, einnahmen
+FI-sozial;2021;übernommen;ausgaben, einnahmen
+FI-sozial;2022;übernommen;ausgaben, einnahmen
+FI-staat;1990;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1991;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1992;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1993;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1994;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+FI-wirtschaft;1990;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1991;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1992;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1993;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1994;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FI-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-sozial;1990;übernommen;ausgaben, einnahmen
+FR-sozial;1991;übernommen;ausgaben, einnahmen
+FR-sozial;1992;übernommen;ausgaben, einnahmen
+FR-sozial;1993;übernommen;ausgaben, einnahmen
+FR-sozial;1994;übernommen;ausgaben, einnahmen
+FR-sozial;1995;übernommen;ausgaben, einnahmen
+FR-sozial;1996;übernommen;ausgaben, einnahmen
+FR-sozial;1997;übernommen;ausgaben, einnahmen
+FR-sozial;1998;übernommen;ausgaben, einnahmen
+FR-sozial;1999;übernommen;ausgaben, einnahmen
+FR-sozial;2000;übernommen;ausgaben, einnahmen
+FR-sozial;2001;übernommen;ausgaben, einnahmen
+FR-sozial;2002;übernommen;ausgaben, einnahmen
+FR-sozial;2003;übernommen;ausgaben, einnahmen
+FR-sozial;2004;übernommen;ausgaben, einnahmen
+FR-sozial;2005;übernommen;ausgaben, einnahmen
+FR-sozial;2006;übernommen;ausgaben, einnahmen
+FR-sozial;2007;übernommen;ausgaben, einnahmen
+FR-sozial;2008;übernommen;ausgaben, einnahmen
+FR-sozial;2009;übernommen;ausgaben, einnahmen
+FR-sozial;2010;übernommen;ausgaben, einnahmen
+FR-sozial;2011;übernommen;ausgaben, einnahmen
+FR-sozial;2012;übernommen;ausgaben, einnahmen
+FR-sozial;2013;übernommen;ausgaben, einnahmen
+FR-sozial;2014;übernommen;ausgaben, einnahmen
+FR-sozial;2015;übernommen;ausgaben, einnahmen
+FR-sozial;2016;übernommen;ausgaben, einnahmen
+FR-sozial;2017;übernommen;ausgaben, einnahmen
+FR-sozial;2018;übernommen;ausgaben, einnahmen
+FR-sozial;2019;übernommen;ausgaben, einnahmen
+FR-sozial;2020;übernommen;ausgaben, einnahmen
+FR-sozial;2021;übernommen;ausgaben, einnahmen
+FR-sozial;2022;übernommen;ausgaben, einnahmen
+FR-staat;1990;Lücke;keine Werte in den Quellen
+FR-staat;1991;Lücke;keine Werte in den Quellen
+FR-staat;1992;Lücke;keine Werte in den Quellen
+FR-staat;1993;Lücke;keine Werte in den Quellen
+FR-staat;1994;Lücke;keine Werte in den Quellen
+FR-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+FR-wirtschaft;1990;übernommen;bip_einkommen, entstehung_bip
+FR-wirtschaft;1991;übernommen;bip_einkommen, entstehung_bip
+FR-wirtschaft;1992;übernommen;bip_einkommen, entstehung_bip
+FR-wirtschaft;1993;übernommen;bip_einkommen, entstehung_bip
+FR-wirtschaft;1994;übernommen;bip_einkommen, entstehung_bip
+FR-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+FR-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-sozial;1990;Lücke;keine Werte in den Quellen
+HR-sozial;1991;Lücke;keine Werte in den Quellen
+HR-sozial;1992;Lücke;keine Werte in den Quellen
+HR-sozial;1993;Lücke;keine Werte in den Quellen
+HR-sozial;1994;Lücke;keine Werte in den Quellen
+HR-sozial;1995;Lücke;keine Werte in den Quellen
+HR-sozial;1996;Lücke;keine Werte in den Quellen
+HR-sozial;1997;Lücke;keine Werte in den Quellen
+HR-sozial;1998;Lücke;keine Werte in den Quellen
+HR-sozial;1999;Lücke;keine Werte in den Quellen
+HR-sozial;2000;Lücke;keine Werte in den Quellen
+HR-sozial;2001;Lücke;keine Werte in den Quellen
+HR-sozial;2002;Lücke;keine Werte in den Quellen
+HR-sozial;2003;Lücke;keine Werte in den Quellen
+HR-sozial;2004;Lücke;keine Werte in den Quellen
+HR-sozial;2005;Lücke;keine Werte in den Quellen
+HR-sozial;2006;Lücke;keine Werte in den Quellen
+HR-sozial;2007;Lücke;keine Werte in den Quellen
+HR-sozial;2008;übernommen;ausgaben, einnahmen
+HR-sozial;2009;übernommen;ausgaben, einnahmen
+HR-sozial;2010;übernommen;ausgaben, einnahmen
+HR-sozial;2011;übernommen;ausgaben, einnahmen
+HR-sozial;2012;übernommen;ausgaben, einnahmen
+HR-sozial;2013;übernommen;ausgaben, einnahmen
+HR-sozial;2014;übernommen;ausgaben, einnahmen
+HR-sozial;2015;übernommen;ausgaben, einnahmen
+HR-sozial;2016;übernommen;ausgaben, einnahmen
+HR-sozial;2017;übernommen;ausgaben, einnahmen
+HR-sozial;2018;übernommen;ausgaben, einnahmen
+HR-sozial;2019;übernommen;ausgaben, einnahmen
+HR-sozial;2020;übernommen;ausgaben, einnahmen
+HR-sozial;2021;übernommen;ausgaben, einnahmen
+HR-sozial;2022;übernommen;ausgaben, einnahmen
+HR-staat;1990;Lücke;keine Werte in den Quellen
+HR-staat;1991;Lücke;keine Werte in den Quellen
+HR-staat;1992;Lücke;keine Werte in den Quellen
+HR-staat;1993;Lücke;keine Werte in den Quellen
+HR-staat;1994;Lücke;keine Werte in den Quellen
+HR-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+HR-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('HR', 'A', '1990')
+HR-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('HR', 'A', '1991')
+HR-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('HR', 'A', '1992')
+HR-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('HR', 'A', '1993')
+HR-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('HR', 'A', '1994')
+HR-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HR-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-sozial;1990;Lücke;keine Werte in den Quellen
+HU-sozial;1991;Lücke;keine Werte in den Quellen
+HU-sozial;1992;Lücke;keine Werte in den Quellen
+HU-sozial;1993;Lücke;keine Werte in den Quellen
+HU-sozial;1994;Lücke;keine Werte in den Quellen
+HU-sozial;1995;Lücke;keine Werte in den Quellen
+HU-sozial;1996;Lücke;keine Werte in den Quellen
+HU-sozial;1997;Lücke;keine Werte in den Quellen
+HU-sozial;1998;Lücke;keine Werte in den Quellen
+HU-sozial;1999;übernommen;ausgaben, einnahmen
+HU-sozial;2000;übernommen;ausgaben, einnahmen
+HU-sozial;2001;übernommen;ausgaben, einnahmen
+HU-sozial;2002;übernommen;ausgaben, einnahmen
+HU-sozial;2003;übernommen;ausgaben, einnahmen
+HU-sozial;2004;übernommen;ausgaben, einnahmen
+HU-sozial;2005;übernommen;ausgaben, einnahmen
+HU-sozial;2006;übernommen;ausgaben, einnahmen
+HU-sozial;2007;übernommen;ausgaben, einnahmen
+HU-sozial;2008;übernommen;ausgaben, einnahmen
+HU-sozial;2009;übernommen;ausgaben, einnahmen
+HU-sozial;2010;übernommen;ausgaben, einnahmen
+HU-sozial;2011;übernommen;ausgaben, einnahmen
+HU-sozial;2012;übernommen;ausgaben, einnahmen
+HU-sozial;2013;übernommen;ausgaben, einnahmen
+HU-sozial;2014;übernommen;ausgaben, einnahmen
+HU-sozial;2015;übernommen;ausgaben, einnahmen
+HU-sozial;2016;übernommen;ausgaben, einnahmen
+HU-sozial;2017;übernommen;ausgaben, einnahmen
+HU-sozial;2018;übernommen;ausgaben, einnahmen
+HU-sozial;2019;übernommen;ausgaben, einnahmen
+HU-sozial;2020;übernommen;ausgaben, einnahmen
+HU-sozial;2021;übernommen;ausgaben, einnahmen
+HU-sozial;2022;übernommen;ausgaben, einnahmen
+HU-staat;1990;Lücke;keine Werte in den Quellen
+HU-staat;1991;Lücke;keine Werte in den Quellen
+HU-staat;1992;Lücke;keine Werte in den Quellen
+HU-staat;1993;Lücke;keine Werte in den Quellen
+HU-staat;1994;Lücke;keine Werte in den Quellen
+HU-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+HU-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('HU', 'A', '1990')
+HU-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('HU', 'A', '1991')
+HU-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('HU', 'A', '1992')
+HU-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('HU', 'A', '1993')
+HU-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('HU', 'A', '1994')
+HU-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+HU-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-sozial;1990;übernommen;ausgaben, einnahmen
+IE-sozial;1991;übernommen;ausgaben, einnahmen
+IE-sozial;1992;übernommen;ausgaben, einnahmen
+IE-sozial;1993;übernommen;ausgaben, einnahmen
+IE-sozial;1994;übernommen;ausgaben, einnahmen
+IE-sozial;1995;übernommen;ausgaben, einnahmen
+IE-sozial;1996;übernommen;ausgaben, einnahmen
+IE-sozial;1997;übernommen;ausgaben, einnahmen
+IE-sozial;1998;übernommen;ausgaben, einnahmen
+IE-sozial;1999;übernommen;ausgaben, einnahmen
+IE-sozial;2000;übernommen;ausgaben, einnahmen
+IE-sozial;2001;übernommen;ausgaben, einnahmen
+IE-sozial;2002;übernommen;ausgaben, einnahmen
+IE-sozial;2003;übernommen;ausgaben, einnahmen
+IE-sozial;2004;übernommen;ausgaben, einnahmen
+IE-sozial;2005;übernommen;ausgaben, einnahmen
+IE-sozial;2006;übernommen;ausgaben, einnahmen
+IE-sozial;2007;übernommen;ausgaben, einnahmen
+IE-sozial;2008;übernommen;ausgaben, einnahmen
+IE-sozial;2009;übernommen;ausgaben, einnahmen
+IE-sozial;2010;übernommen;ausgaben, einnahmen
+IE-sozial;2011;übernommen;ausgaben, einnahmen
+IE-sozial;2012;übernommen;ausgaben, einnahmen
+IE-sozial;2013;übernommen;ausgaben, einnahmen
+IE-sozial;2014;übernommen;ausgaben, einnahmen
+IE-sozial;2015;übernommen;ausgaben, einnahmen
+IE-sozial;2016;übernommen;ausgaben, einnahmen
+IE-sozial;2017;übernommen;ausgaben, einnahmen
+IE-sozial;2018;übernommen;ausgaben, einnahmen
+IE-sozial;2019;übernommen;ausgaben, einnahmen
+IE-sozial;2020;übernommen;ausgaben, einnahmen
+IE-sozial;2021;übernommen;ausgaben, einnahmen
+IE-sozial;2022;übernommen;ausgaben, einnahmen
+IE-staat;1990;Lücke;keine Werte in den Quellen
+IE-staat;1991;Lücke;keine Werte in den Quellen
+IE-staat;1992;Lücke;keine Werte in den Quellen
+IE-staat;1993;Lücke;keine Werte in den Quellen
+IE-staat;1994;Lücke;keine Werte in den Quellen
+IE-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+IE-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('IE', 'A', '1990')
+IE-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('IE', 'A', '1991')
+IE-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('IE', 'A', '1992')
+IE-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('IE', 'A', '1993')
+IE-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('IE', 'A', '1994')
+IE-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IE-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-sozial;1990;übernommen;ausgaben, einnahmen
+IS-sozial;1991;übernommen;ausgaben, einnahmen
+IS-sozial;1992;übernommen;ausgaben, einnahmen
+IS-sozial;1993;übernommen;ausgaben, einnahmen
+IS-sozial;1994;übernommen;ausgaben, einnahmen
+IS-sozial;1995;übernommen;ausgaben, einnahmen
+IS-sozial;1996;übernommen;ausgaben, einnahmen
+IS-sozial;1997;übernommen;ausgaben, einnahmen
+IS-sozial;1998;übernommen;ausgaben, einnahmen
+IS-sozial;1999;übernommen;ausgaben, einnahmen
+IS-sozial;2000;übernommen;ausgaben, einnahmen
+IS-sozial;2001;übernommen;ausgaben, einnahmen
+IS-sozial;2002;übernommen;ausgaben, einnahmen
+IS-sozial;2003;übernommen;ausgaben, einnahmen
+IS-sozial;2004;übernommen;ausgaben, einnahmen
+IS-sozial;2005;übernommen;ausgaben, einnahmen
+IS-sozial;2006;übernommen;ausgaben, einnahmen
+IS-sozial;2007;übernommen;ausgaben, einnahmen
+IS-sozial;2008;übernommen;ausgaben, einnahmen
+IS-sozial;2009;übernommen;ausgaben, einnahmen
+IS-sozial;2010;übernommen;ausgaben, einnahmen
+IS-sozial;2011;übernommen;ausgaben, einnahmen
+IS-sozial;2012;übernommen;ausgaben, einnahmen
+IS-sozial;2013;übernommen;ausgaben, einnahmen
+IS-sozial;2014;übernommen;ausgaben, einnahmen
+IS-sozial;2015;übernommen;ausgaben, einnahmen
+IS-sozial;2016;übernommen;ausgaben, einnahmen
+IS-sozial;2017;übernommen;ausgaben, einnahmen
+IS-sozial;2018;übernommen;ausgaben, einnahmen
+IS-sozial;2019;übernommen;ausgaben, einnahmen
+IS-sozial;2020;übernommen;ausgaben, einnahmen
+IS-sozial;2021;übernommen;ausgaben, einnahmen
+IS-sozial;2022;übernommen;ausgaben, einnahmen
+IS-staat;1990;Lücke;keine Werte in den Quellen
+IS-staat;1991;Lücke;keine Werte in den Quellen
+IS-staat;1992;Lücke;keine Werte in den Quellen
+IS-staat;1993;Lücke;keine Werte in den Quellen
+IS-staat;1994;Lücke;keine Werte in den Quellen
+IS-staat;1995;Lücke;keine Werte in den Quellen
+IS-staat;1996;Lücke;keine Werte in den Quellen
+IS-staat;1997;Lücke;keine Werte in den Quellen
+IS-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+IS-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('IS', 'A', '1990')
+IS-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('IS', 'A', '1991')
+IS-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('IS', 'A', '1992')
+IS-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('IS', 'A', '1993')
+IS-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('IS', 'A', '1994')
+IS-wirtschaft;1995;übernommen;bip_einkommen, entstehung_bip
+IS-wirtschaft;1996;übernommen;bip_einkommen, entstehung_bip
+IS-wirtschaft;1997;übernommen;bip_einkommen, entstehung_bip
+IS-wirtschaft;1998;übernommen;bip_einkommen, entstehung_bip
+IS-wirtschaft;1999;übernommen;bip_einkommen, entstehung_bip
+IS-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IS-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-sozial;1990;übernommen;ausgaben, einnahmen
+IT-sozial;1991;übernommen;ausgaben, einnahmen
+IT-sozial;1992;übernommen;ausgaben, einnahmen
+IT-sozial;1993;übernommen;ausgaben, einnahmen
+IT-sozial;1994;übernommen;ausgaben, einnahmen
+IT-sozial;1995;übernommen;ausgaben, einnahmen
+IT-sozial;1996;übernommen;ausgaben, einnahmen
+IT-sozial;1997;übernommen;ausgaben, einnahmen
+IT-sozial;1998;übernommen;ausgaben, einnahmen
+IT-sozial;1999;übernommen;ausgaben, einnahmen
+IT-sozial;2000;übernommen;ausgaben, einnahmen
+IT-sozial;2001;übernommen;ausgaben, einnahmen
+IT-sozial;2002;übernommen;ausgaben, einnahmen
+IT-sozial;2003;übernommen;ausgaben, einnahmen
+IT-sozial;2004;übernommen;ausgaben, einnahmen
+IT-sozial;2005;übernommen;ausgaben, einnahmen
+IT-sozial;2006;übernommen;ausgaben, einnahmen
+IT-sozial;2007;übernommen;ausgaben, einnahmen
+IT-sozial;2008;übernommen;ausgaben, einnahmen
+IT-sozial;2009;übernommen;ausgaben, einnahmen
+IT-sozial;2010;übernommen;ausgaben, einnahmen
+IT-sozial;2011;übernommen;ausgaben, einnahmen
+IT-sozial;2012;übernommen;ausgaben, einnahmen
+IT-sozial;2013;übernommen;ausgaben, einnahmen
+IT-sozial;2014;übernommen;ausgaben, einnahmen
+IT-sozial;2015;übernommen;ausgaben, einnahmen
+IT-sozial;2016;übernommen;ausgaben, einnahmen
+IT-sozial;2017;übernommen;ausgaben, einnahmen
+IT-sozial;2018;übernommen;ausgaben, einnahmen
+IT-sozial;2019;übernommen;ausgaben, einnahmen
+IT-sozial;2020;übernommen;ausgaben, einnahmen
+IT-sozial;2021;übernommen;ausgaben, einnahmen
+IT-sozial;2022;übernommen;ausgaben, einnahmen
+IT-staat;1990;Lücke;keine Werte in den Quellen
+IT-staat;1991;Lücke;keine Werte in den Quellen
+IT-staat;1992;Lücke;keine Werte in den Quellen
+IT-staat;1993;Lücke;keine Werte in den Quellen
+IT-staat;1994;Lücke;keine Werte in den Quellen
+IT-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+IT-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('IT', 'A', '1990')
+IT-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('IT', 'A', '1991')
+IT-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('IT', 'A', '1992')
+IT-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('IT', 'A', '1993')
+IT-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('IT', 'A', '1994')
+IT-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+IT-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-sozial;1990;Lücke;keine Werte in den Quellen
+LT-sozial;1991;Lücke;keine Werte in den Quellen
+LT-sozial;1992;Lücke;keine Werte in den Quellen
+LT-sozial;1993;Lücke;keine Werte in den Quellen
+LT-sozial;1994;Lücke;keine Werte in den Quellen
+LT-sozial;1995;Lücke;keine Werte in den Quellen
+LT-sozial;1996;übernommen;ausgaben, einnahmen
+LT-sozial;1997;übernommen;ausgaben, einnahmen
+LT-sozial;1998;übernommen;ausgaben, einnahmen
+LT-sozial;1999;übernommen;ausgaben, einnahmen
+LT-sozial;2000;übernommen;ausgaben, einnahmen
+LT-sozial;2001;übernommen;ausgaben, einnahmen
+LT-sozial;2002;übernommen;ausgaben, einnahmen
+LT-sozial;2003;übernommen;ausgaben, einnahmen
+LT-sozial;2004;übernommen;ausgaben, einnahmen
+LT-sozial;2005;übernommen;ausgaben, einnahmen
+LT-sozial;2006;übernommen;ausgaben, einnahmen
+LT-sozial;2007;übernommen;ausgaben, einnahmen
+LT-sozial;2008;übernommen;ausgaben, einnahmen
+LT-sozial;2009;übernommen;ausgaben, einnahmen
+LT-sozial;2010;übernommen;ausgaben, einnahmen
+LT-sozial;2011;übernommen;ausgaben, einnahmen
+LT-sozial;2012;übernommen;ausgaben, einnahmen
+LT-sozial;2013;übernommen;ausgaben, einnahmen
+LT-sozial;2014;übernommen;ausgaben, einnahmen
+LT-sozial;2015;übernommen;ausgaben, einnahmen
+LT-sozial;2016;übernommen;ausgaben, einnahmen
+LT-sozial;2017;übernommen;ausgaben, einnahmen
+LT-sozial;2018;übernommen;ausgaben, einnahmen
+LT-sozial;2019;übernommen;ausgaben, einnahmen
+LT-sozial;2020;übernommen;ausgaben, einnahmen
+LT-sozial;2021;übernommen;ausgaben, einnahmen
+LT-sozial;2022;übernommen;ausgaben, einnahmen
+LT-staat;1990;Lücke;keine Werte in den Quellen
+LT-staat;1991;Lücke;keine Werte in den Quellen
+LT-staat;1992;Lücke;keine Werte in den Quellen
+LT-staat;1993;Lücke;keine Werte in den Quellen
+LT-staat;1994;Lücke;keine Werte in den Quellen
+LT-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+LT-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('LT', 'A', '1990')
+LT-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('LT', 'A', '1991')
+LT-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('LT', 'A', '1992')
+LT-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('LT', 'A', '1993')
+LT-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('LT', 'A', '1994')
+LT-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LT-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-sozial;1990;übernommen;ausgaben, einnahmen
+LU-sozial;1991;übernommen;ausgaben, einnahmen
+LU-sozial;1992;übernommen;ausgaben, einnahmen
+LU-sozial;1993;übernommen;ausgaben, einnahmen
+LU-sozial;1994;übernommen;ausgaben, einnahmen
+LU-sozial;1995;übernommen;ausgaben, einnahmen
+LU-sozial;1996;übernommen;ausgaben, einnahmen
+LU-sozial;1997;übernommen;ausgaben, einnahmen
+LU-sozial;1998;übernommen;ausgaben, einnahmen
+LU-sozial;1999;übernommen;ausgaben, einnahmen
+LU-sozial;2000;übernommen;ausgaben, einnahmen
+LU-sozial;2001;übernommen;ausgaben, einnahmen
+LU-sozial;2002;übernommen;ausgaben, einnahmen
+LU-sozial;2003;übernommen;ausgaben, einnahmen
+LU-sozial;2004;übernommen;ausgaben, einnahmen
+LU-sozial;2005;übernommen;ausgaben, einnahmen
+LU-sozial;2006;übernommen;ausgaben, einnahmen
+LU-sozial;2007;übernommen;ausgaben, einnahmen
+LU-sozial;2008;übernommen;ausgaben, einnahmen
+LU-sozial;2009;übernommen;ausgaben, einnahmen
+LU-sozial;2010;übernommen;ausgaben, einnahmen
+LU-sozial;2011;übernommen;ausgaben, einnahmen
+LU-sozial;2012;übernommen;ausgaben, einnahmen
+LU-sozial;2013;übernommen;ausgaben, einnahmen
+LU-sozial;2014;übernommen;ausgaben, einnahmen
+LU-sozial;2015;übernommen;ausgaben, einnahmen
+LU-sozial;2016;übernommen;ausgaben, einnahmen
+LU-sozial;2017;übernommen;ausgaben, einnahmen
+LU-sozial;2018;übernommen;ausgaben, einnahmen
+LU-sozial;2019;übernommen;ausgaben, einnahmen
+LU-sozial;2020;übernommen;ausgaben, einnahmen
+LU-sozial;2021;übernommen;ausgaben, einnahmen
+LU-sozial;2022;übernommen;ausgaben, einnahmen
+LU-staat;1990;Lücke;keine Werte in den Quellen
+LU-staat;1991;Lücke;keine Werte in den Quellen
+LU-staat;1992;Lücke;keine Werte in den Quellen
+LU-staat;1993;Lücke;keine Werte in den Quellen
+LU-staat;1994;Lücke;keine Werte in den Quellen
+LU-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+LU-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('LU', 'A', '1990')
+LU-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('LU', 'A', '1991')
+LU-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('LU', 'A', '1992')
+LU-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('LU', 'A', '1993')
+LU-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('LU', 'A', '1994')
+LU-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LU-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-sozial;1990;Lücke;keine Werte in den Quellen
+LV-sozial;1991;Lücke;keine Werte in den Quellen
+LV-sozial;1992;Lücke;keine Werte in den Quellen
+LV-sozial;1993;Lücke;keine Werte in den Quellen
+LV-sozial;1994;Lücke;keine Werte in den Quellen
+LV-sozial;1995;Lücke;keine Werte in den Quellen
+LV-sozial;1996;Lücke;keine Werte in den Quellen
+LV-sozial;1997;übernommen;ausgaben, einnahmen
+LV-sozial;1998;übernommen;ausgaben, einnahmen
+LV-sozial;1999;übernommen;ausgaben, einnahmen
+LV-sozial;2000;übernommen;ausgaben, einnahmen
+LV-sozial;2001;übernommen;ausgaben, einnahmen
+LV-sozial;2002;übernommen;ausgaben, einnahmen
+LV-sozial;2003;übernommen;ausgaben, einnahmen
+LV-sozial;2004;übernommen;ausgaben, einnahmen
+LV-sozial;2005;übernommen;ausgaben, einnahmen
+LV-sozial;2006;übernommen;ausgaben, einnahmen
+LV-sozial;2007;übernommen;ausgaben, einnahmen
+LV-sozial;2008;übernommen;ausgaben, einnahmen
+LV-sozial;2009;übernommen;ausgaben, einnahmen
+LV-sozial;2010;übernommen;ausgaben, einnahmen
+LV-sozial;2011;übernommen;ausgaben, einnahmen
+LV-sozial;2012;übernommen;ausgaben, einnahmen
+LV-sozial;2013;übernommen;ausgaben, einnahmen
+LV-sozial;2014;übernommen;ausgaben, einnahmen
+LV-sozial;2015;übernommen;ausgaben, einnahmen
+LV-sozial;2016;übernommen;ausgaben, einnahmen
+LV-sozial;2017;übernommen;ausgaben, einnahmen
+LV-sozial;2018;übernommen;ausgaben, einnahmen
+LV-sozial;2019;übernommen;ausgaben, einnahmen
+LV-sozial;2020;übernommen;ausgaben, einnahmen
+LV-sozial;2021;übernommen;ausgaben, einnahmen
+LV-sozial;2022;übernommen;ausgaben, einnahmen
+LV-staat;1990;Lücke;keine Werte in den Quellen
+LV-staat;1991;Lücke;keine Werte in den Quellen
+LV-staat;1992;Lücke;keine Werte in den Quellen
+LV-staat;1993;Lücke;keine Werte in den Quellen
+LV-staat;1994;Lücke;keine Werte in den Quellen
+LV-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+LV-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('LV', 'A', '1990')
+LV-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('LV', 'A', '1991')
+LV-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('LV', 'A', '1992')
+LV-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('LV', 'A', '1993')
+LV-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('LV', 'A', '1994')
+LV-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+LV-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-sozial;1990;Lücke;keine Werte in den Quellen
+MT-sozial;1991;Lücke;keine Werte in den Quellen
+MT-sozial;1992;Lücke;keine Werte in den Quellen
+MT-sozial;1993;Lücke;keine Werte in den Quellen
+MT-sozial;1994;Lücke;keine Werte in den Quellen
+MT-sozial;1995;übernommen;ausgaben, einnahmen
+MT-sozial;1996;übernommen;ausgaben, einnahmen
+MT-sozial;1997;übernommen;ausgaben, einnahmen
+MT-sozial;1998;übernommen;ausgaben, einnahmen
+MT-sozial;1999;übernommen;ausgaben, einnahmen
+MT-sozial;2000;übernommen;ausgaben, einnahmen
+MT-sozial;2001;übernommen;ausgaben, einnahmen
+MT-sozial;2002;übernommen;ausgaben, einnahmen
+MT-sozial;2003;übernommen;ausgaben, einnahmen
+MT-sozial;2004;übernommen;ausgaben, einnahmen
+MT-sozial;2005;übernommen;ausgaben, einnahmen
+MT-sozial;2006;übernommen;ausgaben, einnahmen
+MT-sozial;2007;übernommen;ausgaben, einnahmen
+MT-sozial;2008;übernommen;ausgaben, einnahmen
+MT-sozial;2009;übernommen;ausgaben, einnahmen
+MT-sozial;2010;übernommen;ausgaben, einnahmen
+MT-sozial;2011;übernommen;ausgaben, einnahmen
+MT-sozial;2012;übernommen;ausgaben, einnahmen
+MT-sozial;2013;übernommen;ausgaben, einnahmen
+MT-sozial;2014;übernommen;ausgaben, einnahmen
+MT-sozial;2015;übernommen;ausgaben, einnahmen
+MT-sozial;2016;übernommen;ausgaben, einnahmen
+MT-sozial;2017;übernommen;ausgaben, einnahmen
+MT-sozial;2018;übernommen;ausgaben, einnahmen
+MT-sozial;2019;übernommen;ausgaben, einnahmen
+MT-sozial;2020;übernommen;ausgaben, einnahmen
+MT-sozial;2021;übernommen;ausgaben, einnahmen
+MT-sozial;2022;übernommen;ausgaben, einnahmen
+MT-staat;1990;Lücke;keine Werte in den Quellen
+MT-staat;1991;Lücke;keine Werte in den Quellen
+MT-staat;1992;Lücke;keine Werte in den Quellen
+MT-staat;1993;Lücke;keine Werte in den Quellen
+MT-staat;1994;Lücke;keine Werte in den Quellen
+MT-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+MT-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('MT', 'A', '1990')
+MT-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('MT', 'A', '1991')
+MT-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('MT', 'A', '1992')
+MT-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('MT', 'A', '1993')
+MT-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('MT', 'A', '1994')
+MT-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+MT-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-sozial;1990;übernommen;ausgaben, einnahmen
+NL-sozial;1991;übernommen;ausgaben, einnahmen
+NL-sozial;1992;übernommen;ausgaben, einnahmen
+NL-sozial;1993;übernommen;ausgaben, einnahmen
+NL-sozial;1994;übernommen;ausgaben, einnahmen
+NL-sozial;1995;übernommen;ausgaben, einnahmen
+NL-sozial;1996;übernommen;ausgaben, einnahmen
+NL-sozial;1997;übernommen;ausgaben, einnahmen
+NL-sozial;1998;übernommen;ausgaben, einnahmen
+NL-sozial;1999;übernommen;ausgaben, einnahmen
+NL-sozial;2000;übernommen;ausgaben, einnahmen
+NL-sozial;2001;übernommen;ausgaben, einnahmen
+NL-sozial;2002;übernommen;ausgaben, einnahmen
+NL-sozial;2003;übernommen;ausgaben, einnahmen
+NL-sozial;2004;übernommen;ausgaben, einnahmen
+NL-sozial;2005;übernommen;ausgaben, einnahmen
+NL-sozial;2006;übernommen;ausgaben, einnahmen
+NL-sozial;2007;übernommen;ausgaben, einnahmen
+NL-sozial;2008;übernommen;ausgaben, einnahmen
+NL-sozial;2009;übernommen;ausgaben, einnahmen
+NL-sozial;2010;übernommen;ausgaben, einnahmen
+NL-sozial;2011;übernommen;ausgaben, einnahmen
+NL-sozial;2012;übernommen;ausgaben, einnahmen
+NL-sozial;2013;übernommen;ausgaben, einnahmen
+NL-sozial;2014;übernommen;ausgaben, einnahmen
+NL-sozial;2015;übernommen;ausgaben, einnahmen
+NL-sozial;2016;übernommen;ausgaben, einnahmen
+NL-sozial;2017;übernommen;ausgaben, einnahmen
+NL-sozial;2018;übernommen;ausgaben, einnahmen
+NL-sozial;2019;übernommen;ausgaben, einnahmen
+NL-sozial;2020;übernommen;ausgaben, einnahmen
+NL-sozial;2021;übernommen;ausgaben, einnahmen
+NL-sozial;2022;übernommen;ausgaben, einnahmen
+NL-staat;1990;Lücke;keine Werte in den Quellen
+NL-staat;1991;Lücke;keine Werte in den Quellen
+NL-staat;1992;Lücke;keine Werte in den Quellen
+NL-staat;1993;Lücke;keine Werte in den Quellen
+NL-staat;1994;Lücke;keine Werte in den Quellen
+NL-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+NL-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('NL', 'A', '1990')
+NL-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('NL', 'A', '1991')
+NL-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('NL', 'A', '1992')
+NL-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('NL', 'A', '1993')
+NL-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('NL', 'A', '1994')
+NL-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NL-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+NO-sozial;1990;übernommen;ausgaben, einnahmen
+NO-sozial;1991;übernommen;ausgaben, einnahmen
+NO-sozial;1992;übernommen;ausgaben, einnahmen
+NO-sozial;1993;übernommen;ausgaben, einnahmen
+NO-sozial;1994;übernommen;ausgaben, einnahmen
+NO-sozial;1995;übernommen;ausgaben, einnahmen
+NO-sozial;1996;übernommen;ausgaben, einnahmen
+NO-sozial;1997;übernommen;ausgaben, einnahmen
+NO-sozial;1998;übernommen;ausgaben, einnahmen
+NO-sozial;1999;übernommen;ausgaben, einnahmen
+NO-sozial;2000;übernommen;ausgaben, einnahmen
+NO-sozial;2001;übernommen;ausgaben, einnahmen
+NO-sozial;2002;übernommen;ausgaben, einnahmen
+NO-sozial;2003;übernommen;ausgaben, einnahmen
+NO-sozial;2004;übernommen;ausgaben, einnahmen
+NO-sozial;2005;übernommen;ausgaben, einnahmen
+NO-sozial;2006;übernommen;ausgaben, einnahmen
+NO-sozial;2007;übernommen;ausgaben, einnahmen
+NO-sozial;2008;übernommen;ausgaben, einnahmen
+NO-sozial;2009;übernommen;ausgaben, einnahmen
+NO-sozial;2010;übernommen;ausgaben, einnahmen
+NO-sozial;2011;übernommen;ausgaben, einnahmen
+NO-sozial;2012;übernommen;ausgaben, einnahmen
+NO-sozial;2013;übernommen;ausgaben, einnahmen
+NO-sozial;2014;übernommen;ausgaben, einnahmen
+NO-sozial;2015;übernommen;ausgaben, einnahmen
+NO-sozial;2016;übernommen;ausgaben, einnahmen
+NO-sozial;2017;übernommen;ausgaben, einnahmen
+NO-sozial;2018;übernommen;ausgaben, einnahmen
+NO-sozial;2019;übernommen;ausgaben, einnahmen
+NO-sozial;2020;übernommen;ausgaben, einnahmen
+NO-sozial;2021;übernommen;ausgaben, einnahmen
+NO-sozial;2022;übernommen;ausgaben, einnahmen
+NO-staat;1990;Lücke;keine Werte in den Quellen
+NO-staat;1991;Lücke;keine Werte in den Quellen
+NO-staat;1992;Lücke;keine Werte in den Quellen
+NO-staat;1993;Lücke;keine Werte in den Quellen
+NO-staat;1994;Lücke;keine Werte in den Quellen
+NO-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+NO-wirtschaft;1990;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1991;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1992;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1993;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1994;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1995;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1996;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1997;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1998;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;1999;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2000;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2001;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2002;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2003;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2004;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2005;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2006;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2007;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2008;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2009;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2010;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2011;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2012;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2013;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2014;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2015;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2016;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2017;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2018;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2019;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2020;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2021;übernommen;bip_einkommen, entstehung_bip
+NO-wirtschaft;2022;übernommen;bip_einkommen, entstehung_bip
+PL-sozial;1990;Lücke;keine Werte in den Quellen
+PL-sozial;1991;Lücke;keine Werte in den Quellen
+PL-sozial;1992;Lücke;keine Werte in den Quellen
+PL-sozial;1993;Lücke;keine Werte in den Quellen
+PL-sozial;1994;Lücke;keine Werte in den Quellen
+PL-sozial;1995;Lücke;keine Werte in den Quellen
+PL-sozial;1996;Lücke;keine Werte in den Quellen
+PL-sozial;1997;Lücke;keine Werte in den Quellen
+PL-sozial;1998;Lücke;keine Werte in den Quellen
+PL-sozial;1999;Lücke;keine Werte in den Quellen
+PL-sozial;2000;übernommen;ausgaben, einnahmen
+PL-sozial;2001;übernommen;ausgaben, einnahmen
+PL-sozial;2002;übernommen;ausgaben, einnahmen
+PL-sozial;2003;übernommen;ausgaben, einnahmen
+PL-sozial;2004;übernommen;ausgaben, einnahmen
+PL-sozial;2005;übernommen;ausgaben, einnahmen
+PL-sozial;2006;übernommen;ausgaben, einnahmen
+PL-sozial;2007;übernommen;ausgaben, einnahmen
+PL-sozial;2008;übernommen;ausgaben, einnahmen
+PL-sozial;2009;übernommen;ausgaben, einnahmen
+PL-sozial;2010;übernommen;ausgaben, einnahmen
+PL-sozial;2011;übernommen;ausgaben, einnahmen
+PL-sozial;2012;übernommen;ausgaben, einnahmen
+PL-sozial;2013;übernommen;ausgaben, einnahmen
+PL-sozial;2014;übernommen;ausgaben, einnahmen
+PL-sozial;2015;übernommen;ausgaben, einnahmen
+PL-sozial;2016;übernommen;ausgaben, einnahmen
+PL-sozial;2017;übernommen;ausgaben, einnahmen
+PL-sozial;2018;übernommen;ausgaben, einnahmen
+PL-sozial;2019;übernommen;ausgaben, einnahmen
+PL-sozial;2020;übernommen;ausgaben, einnahmen
+PL-sozial;2021;übernommen;ausgaben, einnahmen
+PL-sozial;2022;übernommen;ausgaben, einnahmen
+PL-staat;1990;Lücke;keine Werte in den Quellen
+PL-staat;1991;Lücke;keine Werte in den Quellen
+PL-staat;1992;Lücke;keine Werte in den Quellen
+PL-staat;1993;Lücke;keine Werte in den Quellen
+PL-staat;1994;Lücke;keine Werte in den Quellen
+PL-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+PL-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('PL', 'A', '1990')
+PL-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('PL', 'A', '1991')
+PL-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('PL', 'A', '1992')
+PL-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('PL', 'A', '1993')
+PL-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('PL', 'A', '1994')
+PL-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PL-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-sozial;1990;übernommen;ausgaben, einnahmen
+PT-sozial;1991;übernommen;ausgaben, einnahmen
+PT-sozial;1992;übernommen;ausgaben, einnahmen
+PT-sozial;1993;übernommen;ausgaben, einnahmen
+PT-sozial;1994;übernommen;ausgaben, einnahmen
+PT-sozial;1995;übernommen;ausgaben, einnahmen
+PT-sozial;1996;übernommen;ausgaben, einnahmen
+PT-sozial;1997;übernommen;ausgaben, einnahmen
+PT-sozial;1998;übernommen;ausgaben, einnahmen
+PT-sozial;1999;übernommen;ausgaben, einnahmen
+PT-sozial;2000;übernommen;ausgaben, einnahmen
+PT-sozial;2001;übernommen;ausgaben, einnahmen
+PT-sozial;2002;übernommen;ausgaben, einnahmen
+PT-sozial;2003;übernommen;ausgaben, einnahmen
+PT-sozial;2004;übernommen;ausgaben, einnahmen
+PT-sozial;2005;übernommen;ausgaben, einnahmen
+PT-sozial;2006;übernommen;ausgaben, einnahmen
+PT-sozial;2007;übernommen;ausgaben, einnahmen
+PT-sozial;2008;übernommen;ausgaben, einnahmen
+PT-sozial;2009;übernommen;ausgaben, einnahmen
+PT-sozial;2010;übernommen;ausgaben, einnahmen
+PT-sozial;2011;übernommen;ausgaben, einnahmen
+PT-sozial;2012;übernommen;ausgaben, einnahmen
+PT-sozial;2013;übernommen;ausgaben, einnahmen
+PT-sozial;2014;übernommen;ausgaben, einnahmen
+PT-sozial;2015;übernommen;ausgaben, einnahmen
+PT-sozial;2016;übernommen;ausgaben, einnahmen
+PT-sozial;2017;übernommen;ausgaben, einnahmen
+PT-sozial;2018;übernommen;ausgaben, einnahmen
+PT-sozial;2019;übernommen;ausgaben, einnahmen
+PT-sozial;2020;übernommen;ausgaben, einnahmen
+PT-sozial;2021;übernommen;ausgaben, einnahmen
+PT-sozial;2022;übernommen;ausgaben, einnahmen
+PT-staat;1990;Lücke;keine Werte in den Quellen
+PT-staat;1991;Lücke;keine Werte in den Quellen
+PT-staat;1992;Lücke;keine Werte in den Quellen
+PT-staat;1993;Lücke;keine Werte in den Quellen
+PT-staat;1994;Lücke;keine Werte in den Quellen
+PT-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+PT-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('PT', 'A', '1990')
+PT-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('PT', 'A', '1991')
+PT-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('PT', 'A', '1992')
+PT-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('PT', 'A', '1993')
+PT-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('PT', 'A', '1994')
+PT-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+PT-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-sozial;1990;Lücke;keine Werte in den Quellen
+RO-sozial;1991;Lücke;keine Werte in den Quellen
+RO-sozial;1992;Lücke;keine Werte in den Quellen
+RO-sozial;1993;Lücke;keine Werte in den Quellen
+RO-sozial;1994;Lücke;keine Werte in den Quellen
+RO-sozial;1995;Lücke;keine Werte in den Quellen
+RO-sozial;1996;Lücke;keine Werte in den Quellen
+RO-sozial;1997;Lücke;keine Werte in den Quellen
+RO-sozial;1998;Lücke;keine Werte in den Quellen
+RO-sozial;1999;Lücke;keine Werte in den Quellen
+RO-sozial;2000;übernommen;ausgaben, einnahmen
+RO-sozial;2001;übernommen;ausgaben, einnahmen
+RO-sozial;2002;übernommen;ausgaben, einnahmen
+RO-sozial;2003;übernommen;ausgaben, einnahmen
+RO-sozial;2004;übernommen;ausgaben, einnahmen
+RO-sozial;2005;übernommen;ausgaben, einnahmen
+RO-sozial;2006;übernommen;ausgaben, einnahmen
+RO-sozial;2007;übernommen;ausgaben, einnahmen
+RO-sozial;2008;übernommen;ausgaben, einnahmen
+RO-sozial;2009;übernommen;ausgaben, einnahmen
+RO-sozial;2010;übernommen;ausgaben, einnahmen
+RO-sozial;2011;übernommen;ausgaben, einnahmen
+RO-sozial;2012;übernommen;ausgaben, einnahmen
+RO-sozial;2013;übernommen;ausgaben, einnahmen
+RO-sozial;2014;übernommen;ausgaben, einnahmen
+RO-sozial;2015;übernommen;ausgaben, einnahmen
+RO-sozial;2016;übernommen;ausgaben, einnahmen
+RO-sozial;2017;übernommen;ausgaben, einnahmen
+RO-sozial;2018;übernommen;ausgaben, einnahmen
+RO-sozial;2019;übernommen;ausgaben, einnahmen
+RO-sozial;2020;übernommen;ausgaben, einnahmen
+RO-sozial;2021;übernommen;ausgaben, einnahmen
+RO-sozial;2022;übernommen;ausgaben, einnahmen
+RO-staat;1990;Lücke;keine Werte in den Quellen
+RO-staat;1991;Lücke;keine Werte in den Quellen
+RO-staat;1992;Lücke;keine Werte in den Quellen
+RO-staat;1993;Lücke;keine Werte in den Quellen
+RO-staat;1994;Lücke;keine Werte in den Quellen
+RO-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+RO-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('RO', 'A', '1990')
+RO-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('RO', 'A', '1991')
+RO-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('RO', 'A', '1992')
+RO-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('RO', 'A', '1993')
+RO-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('RO', 'A', '1994')
+RO-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+RO-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-sozial;1990;Lücke;keine Werte in den Quellen
+SE-sozial;1991;Lücke;keine Werte in den Quellen
+SE-sozial;1992;Lücke;keine Werte in den Quellen
+SE-sozial;1993;übernommen;ausgaben, einnahmen
+SE-sozial;1994;übernommen;ausgaben, einnahmen
+SE-sozial;1995;übernommen;ausgaben, einnahmen
+SE-sozial;1996;übernommen;ausgaben, einnahmen
+SE-sozial;1997;übernommen;ausgaben, einnahmen
+SE-sozial;1998;übernommen;ausgaben, einnahmen
+SE-sozial;1999;übernommen;ausgaben, einnahmen
+SE-sozial;2000;übernommen;ausgaben, einnahmen
+SE-sozial;2001;übernommen;ausgaben, einnahmen
+SE-sozial;2002;übernommen;ausgaben, einnahmen
+SE-sozial;2003;übernommen;ausgaben, einnahmen
+SE-sozial;2004;übernommen;ausgaben, einnahmen
+SE-sozial;2005;übernommen;ausgaben, einnahmen
+SE-sozial;2006;übernommen;ausgaben, einnahmen
+SE-sozial;2007;übernommen;ausgaben, einnahmen
+SE-sozial;2008;übernommen;ausgaben, einnahmen
+SE-sozial;2009;übernommen;ausgaben, einnahmen
+SE-sozial;2010;übernommen;ausgaben, einnahmen
+SE-sozial;2011;übernommen;ausgaben, einnahmen
+SE-sozial;2012;übernommen;ausgaben, einnahmen
+SE-sozial;2013;übernommen;ausgaben, einnahmen
+SE-sozial;2014;übernommen;ausgaben, einnahmen
+SE-sozial;2015;übernommen;ausgaben, einnahmen
+SE-sozial;2016;übernommen;ausgaben, einnahmen
+SE-sozial;2017;übernommen;ausgaben, einnahmen
+SE-sozial;2018;übernommen;ausgaben, einnahmen
+SE-sozial;2019;übernommen;ausgaben, einnahmen
+SE-sozial;2020;übernommen;ausgaben, einnahmen
+SE-sozial;2021;übernommen;ausgaben, einnahmen
+SE-sozial;2022;übernommen;ausgaben, einnahmen
+SE-staat;1990;Lücke;keine Werte in den Quellen
+SE-staat;1991;Lücke;keine Werte in den Quellen
+SE-staat;1992;Lücke;keine Werte in den Quellen
+SE-staat;1993;Lücke;keine Werte in den Quellen
+SE-staat;1994;Lücke;keine Werte in den Quellen
+SE-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+SE-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('SE', 'A', '1990')
+SE-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('SE', 'A', '1991')
+SE-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('SE', 'A', '1992')
+SE-wirtschaft;1993;übernommen;bip_einkommen, entstehung_bip
+SE-wirtschaft;1994;übernommen;bip_einkommen, entstehung_bip
+SE-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SE-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-sozial;1990;Lücke;keine Werte in den Quellen
+SI-sozial;1991;Lücke;keine Werte in den Quellen
+SI-sozial;1992;Lücke;keine Werte in den Quellen
+SI-sozial;1993;Lücke;keine Werte in den Quellen
+SI-sozial;1994;Lücke;keine Werte in den Quellen
+SI-sozial;1995;Lücke;keine Werte in den Quellen
+SI-sozial;1996;übernommen;ausgaben, einnahmen
+SI-sozial;1997;übernommen;ausgaben, einnahmen
+SI-sozial;1998;übernommen;ausgaben, einnahmen
+SI-sozial;1999;übernommen;ausgaben, einnahmen
+SI-sozial;2000;übernommen;ausgaben, einnahmen
+SI-sozial;2001;übernommen;ausgaben, einnahmen
+SI-sozial;2002;übernommen;ausgaben, einnahmen
+SI-sozial;2003;übernommen;ausgaben, einnahmen
+SI-sozial;2004;übernommen;ausgaben, einnahmen
+SI-sozial;2005;übernommen;ausgaben, einnahmen
+SI-sozial;2006;übernommen;ausgaben, einnahmen
+SI-sozial;2007;übernommen;ausgaben, einnahmen
+SI-sozial;2008;übernommen;ausgaben, einnahmen
+SI-sozial;2009;übernommen;ausgaben, einnahmen
+SI-sozial;2010;übernommen;ausgaben, einnahmen
+SI-sozial;2011;übernommen;ausgaben, einnahmen
+SI-sozial;2012;übernommen;ausgaben, einnahmen
+SI-sozial;2013;übernommen;ausgaben, einnahmen
+SI-sozial;2014;übernommen;ausgaben, einnahmen
+SI-sozial;2015;übernommen;ausgaben, einnahmen
+SI-sozial;2016;übernommen;ausgaben, einnahmen
+SI-sozial;2017;übernommen;ausgaben, einnahmen
+SI-sozial;2018;übernommen;ausgaben, einnahmen
+SI-sozial;2019;übernommen;ausgaben, einnahmen
+SI-sozial;2020;übernommen;ausgaben, einnahmen
+SI-sozial;2021;übernommen;ausgaben, einnahmen
+SI-sozial;2022;übernommen;ausgaben, einnahmen
+SI-staat;1990;Lücke;keine Werte in den Quellen
+SI-staat;1991;Lücke;keine Werte in den Quellen
+SI-staat;1992;Lücke;keine Werte in den Quellen
+SI-staat;1993;Lücke;keine Werte in den Quellen
+SI-staat;1994;Lücke;keine Werte in den Quellen
+SI-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+SI-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('SI', 'A', '1990')
+SI-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('SI', 'A', '1991')
+SI-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('SI', 'A', '1992')
+SI-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('SI', 'A', '1993')
+SI-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('SI', 'A', '1994')
+SI-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SI-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-sozial;1990;Lücke;keine Werte in den Quellen
+SK-sozial;1991;Lücke;keine Werte in den Quellen
+SK-sozial;1992;Lücke;keine Werte in den Quellen
+SK-sozial;1993;Lücke;keine Werte in den Quellen
+SK-sozial;1994;Lücke;keine Werte in den Quellen
+SK-sozial;1995;übernommen;ausgaben, einnahmen
+SK-sozial;1996;übernommen;ausgaben, einnahmen
+SK-sozial;1997;übernommen;ausgaben, einnahmen
+SK-sozial;1998;übernommen;ausgaben, einnahmen
+SK-sozial;1999;übernommen;ausgaben, einnahmen
+SK-sozial;2000;übernommen;ausgaben, einnahmen
+SK-sozial;2001;übernommen;ausgaben, einnahmen
+SK-sozial;2002;übernommen;ausgaben, einnahmen
+SK-sozial;2003;übernommen;ausgaben, einnahmen
+SK-sozial;2004;übernommen;ausgaben, einnahmen
+SK-sozial;2005;übernommen;ausgaben, einnahmen
+SK-sozial;2006;übernommen;ausgaben, einnahmen
+SK-sozial;2007;übernommen;ausgaben, einnahmen
+SK-sozial;2008;übernommen;ausgaben, einnahmen
+SK-sozial;2009;übernommen;ausgaben, einnahmen
+SK-sozial;2010;übernommen;ausgaben, einnahmen
+SK-sozial;2011;übernommen;ausgaben, einnahmen
+SK-sozial;2012;übernommen;ausgaben, einnahmen
+SK-sozial;2013;übernommen;ausgaben, einnahmen
+SK-sozial;2014;übernommen;ausgaben, einnahmen
+SK-sozial;2015;übernommen;ausgaben, einnahmen
+SK-sozial;2016;übernommen;ausgaben, einnahmen
+SK-sozial;2017;übernommen;ausgaben, einnahmen
+SK-sozial;2018;übernommen;ausgaben, einnahmen
+SK-sozial;2019;übernommen;ausgaben, einnahmen
+SK-sozial;2020;übernommen;ausgaben, einnahmen
+SK-sozial;2021;übernommen;ausgaben, einnahmen
+SK-sozial;2022;übernommen;ausgaben, einnahmen
+SK-staat;1990;Lücke;keine Werte in den Quellen
+SK-staat;1991;Lücke;keine Werte in den Quellen
+SK-staat;1992;Lücke;keine Werte in den Quellen
+SK-staat;1993;Lücke;keine Werte in den Quellen
+SK-staat;1994;Lücke;keine Werte in den Quellen
+SK-staat;1995;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;1996;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;1997;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;1998;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;1999;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2000;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2001;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2002;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2003;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2004;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2005;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2006;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2007;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2008;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2009;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2010;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2011;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2012;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2013;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2014;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2015;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2016;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2017;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2018;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2019;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2020;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2021;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-staat;2022;übernommen;ein_staat, staat_ausart, staat_cofog
+SK-wirtschaft;1990;Lücke;notwendiger Wert fehlt in der Quelle: ('SK', 'A', '1990')
+SK-wirtschaft;1991;Lücke;notwendiger Wert fehlt in der Quelle: ('SK', 'A', '1991')
+SK-wirtschaft;1992;Lücke;notwendiger Wert fehlt in der Quelle: ('SK', 'A', '1992')
+SK-wirtschaft;1993;Lücke;notwendiger Wert fehlt in der Quelle: ('SK', 'A', '1993')
+SK-wirtschaft;1994;Lücke;notwendiger Wert fehlt in der Quelle: ('SK', 'A', '1994')
+SK-wirtschaft;1995;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;1996;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;1997;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;1998;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;1999;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2000;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2001;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2002;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2003;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2004;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2005;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2006;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2007;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2008;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2009;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2010;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2011;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2012;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2013;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2014;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2015;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2016;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2017;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2018;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2019;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2020;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2021;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe
+SK-wirtschaft;2022;übernommen;abgabe_empfaenger, bip_einkommen, entstehung_bip, sektor_abgabe

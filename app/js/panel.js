@@ -132,6 +132,26 @@
     return dl;
   }
 
+  /* Kleine Linie über alle Jahre mit Wert; Lücken unterbrechen sie, das gewählte Jahr ist markiert */
+  function linie(ziel, punkte, jahr, form) {
+    const NS = "http://www.w3.org/2000/svg", B = 300, H = 84, U = 16;
+    const el = (tag, attr, e) => { const x = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attr)) x.setAttribute(k, v); if (e) e.appendChild(x); return x; };
+    const gut = punkte.filter((p) => p[1] != null);
+    if (gut.length < 2) return;
+    const a = +gut[0][0], z = +gut[gut.length - 1][0], max = Math.max(...gut.map((p) => p[1]), 0), min = Math.min(...gut.map((p) => p[1]), 0);
+    const x = (j) => 4 + ((+j - a) / (z - a)) * (B - 8), y = (v) => 14 + (1 - (v - min) / (max - min || 1)) * (H - U - 18);
+    const svg = el("svg", { viewBox: `0 0 ${B} ${H}`, class: "mini-linie", role: "img", "aria-label": `${gut[0][0]}: ${form(gut[0][1])} – ${z}: ${form(gut[gut.length - 1][1])}` }, ziel);
+    el("line", { x1: 4, x2: B - 4, y1: y(0), y2: y(0), class: "null" }, svg);
+    let d = "", letztes = null;
+    for (const [j, v] of gut) { d += (letztes === +j - 1 ? "L" : "M") + x(j).toFixed(1) + " " + y(v).toFixed(1); letztes = +j; }
+    el("path", { d, class: "kurve" }, svg);
+    const akt = gut.find((p) => p[0] === jahr);
+    if (akt) el("circle", { cx: x(akt[0]), cy: y(akt[1]), r: 3.5, class: "punkt" }, svg);
+    for (const [t, px, anker] of [[gut[0][0], 4, "start"], [String(z), B - 4, "end"]]) el("text", { x: px, y: H - 3, "text-anchor": anker }, svg).textContent = t;
+    el("text", { x: 4, y: 10, "text-anchor": "start" }, svg).textContent = form(gut[0][1]);
+    el("text", { x: B - 4, y: 10, "text-anchor": "end" }, svg).textContent = form(gut[gut.length - 1][1]);
+  }
+
   /* ───── Knotendetails ───── */
   function knoten(ziel, ctx) {
     const { ds, graph, k, einheit, aktionen, istGruppe, versteckbar } = ctx;
@@ -188,27 +208,37 @@
     }
 
     // Werte
-    const t = h("table", "daten kompakt", null, ziel);
-    const cap = h("caption", null, FF.t("Werte"), t);
-    cap.className = "unsichtbar";
-    const th = h("tr", null, null, h("thead", null, null, t));
-    for (const s of ["Jahr", "Wert", "Mio. €", "Δ Vorjahr", "Anteil"]) { const c = h("th", s === "Jahr" ? null : "zahl", FF.t(s), th); c.scope = "col"; }
-    const tb = h("tbody", null, null, t);
-    J.forEach((j, ji) => {
-      const v = k.werte[ji];
-      const tr = h("tr", ji === graph.ji ? "aktuell" : null, null, tb);
-      const c = h("th", null, j, tr);
-      c.scope = "row";
-      const spalte = graph.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo" && x.art !== "zwischen" && !x.intern);
-      const sum = spalte.reduce((s, x) => s + (x.werte[ji] || 0), 0);
-      const basis = einheit === "bip" ? ds.bip.werte[j] : einheit === "anteil" ? sum : null;
-      h("td", "zahl", FF.fmt.wert(v, einheit, basis), tr);
-      h("td", "zahl", v == null ? "–" : FF.fmt.zahl1(v), tr);
-      const p = ji > 0 ? FF.fmt.aenderung(v, k.werte[ji - 1]) : null;
-      h("td", "zahl", p == null ? "–" : FF.fmt.prozent(p, true), tr);
-      h("td", "zahl", v == null || !sum || k.art === "zwischen" ? "–" : FF.fmt.prozent((v / sum) * 100), tr);
-    });
-    h("p", "klein", FF.t("Datenstand: {liste}", { liste: J.map((j) => j + " " + (ds.jahrStatus[j] || "–")).join(" · ") }), ziel);
+    const alleJ = J.map((_, i) => i).filter((i) => k.werte[i] != null);
+    if (alleJ.length > 6) linie(ziel, alleJ.map((i) => [J[i], einheit === "bip" ? (ds.bip.werte[J[i]] ? (k.werte[i] / ds.bip.werte[J[i]]) * 100 : null) : k.werte[i] / 1000]), J[graph.ji],
+      einheit === "bip" ? (v) => FF.fmt.prozent(v) : (v) => FF.fmt.wert(v * 1000, "mrd"));
+    const werteTabelle = (wohin, jahre) => {
+      const t = h("table", "daten kompakt", null, wohin);
+      const cap = h("caption", null, FF.t("Werte"), t);
+      cap.className = "unsichtbar";
+      const th = h("tr", null, null, h("thead", null, null, t));
+      for (const s of ["Jahr", "Wert", "Mio. €", "Δ Vorjahr", "Anteil"]) { const c = h("th", s === "Jahr" ? null : "zahl", FF.t(s), th); c.scope = "col"; }
+      const tb = h("tbody", null, null, t);
+      for (const ji of jahre) {
+        const j = J[ji], v = k.werte[ji], sum = graph.stufenSumme[k.dim] ? graph.stufenSumme[k.dim][ji] : null;
+        const tr = h("tr", ji === graph.ji ? "aktuell" : null, null, tb);
+        const c = h("th", "jahr", j, tr);
+        c.scope = "row";
+        const basis = einheit === "bip" ? ds.bip.werte[j] : einheit === "anteil" ? sum : null;
+        h("td", "zahl", FF.fmt.wert(v, einheit, basis), tr);
+        h("td", "zahl", v == null ? "–" : FF.fmt.zahl1(v), tr);
+        const p = ji > 0 ? FF.fmt.aenderung(v, k.werte[ji - 1]) : null;
+        h("td", "zahl", p == null ? "–" : FF.fmt.prozent(p, true), tr);
+        h("td", "zahl", v == null || !sum || k.art === "zwischen" ? "–" : FF.fmt.prozent((v / sum) * 100), tr);
+      }
+    };
+    const nahe = alleJ.filter((i) => i > graph.ji - 3 && i < graph.ji + 3).slice(-5);
+    werteTabelle(ziel, nahe);
+    if (alleJ.length > nahe.length) {
+      const det = h("details", "begriffe", null, ziel);
+      h("summary", null, FF.t("Alle Jahre ({spanne})", { spanne: FF.fmt.spannen(alleJ.map((i) => J[i])) }), det);
+      werteTabelle(det, [...alleJ].reverse());
+    }
+    h("p", "klein", FF.t("Datenstand: {liste}", { liste: nahe.map((i) => J[i] + " " + (ds.jahrStatus[J[i]] || "–")).join(" · ") }), ziel);
 
     // Bestandteile
     if (D && D.map.has(k.id) && D.kinder.has(k.id)) {
@@ -302,9 +332,9 @@
       const arten = Object.keys(ds.summenNamen).filter((a) => a !== "saldo" && a !== "bip");
       [FF.t("Jahr"), FF.t("Datenstand")].concat(arten.map((a) => ds.summenNamen[a]), [FF.t("BIP")]).forEach((x, i) => { h("th", i < 2 ? null : "zahl", x, tr0).scope = "col"; });
       const tb = h("tbody", null, null, tj);
-      for (const j of P.jahre) {
+      for (const j of P.jahre.filter((x) => ds.jahrStatus[x] || ds.summen[x]).reverse()) {
         const tr = h("tr", null, null, tb);
-        h("th", null, j, tr).scope = "row";
+        h("th", "jahr", j, tr).scope = "row";
         h("td", null, ds.jahrStatus[j] || "–", tr);
         for (const a of arten) h("td", "zahl", ds.summen[j] && ds.summen[j][a] != null ? FF.fmt.wert(ds.summen[j][a], "mrd") : FF.t("nicht veröffentlicht"), tr);
         h("td", "zahl", FF.fmt.wert(ds.bip.werte[j], "mrd"), tr);
@@ -322,7 +352,7 @@
       for (const f of ds.fakten) {
         const tr = h("tr", null, null, tbf);
         h("th", null, f.dims.map((d) => ds.dims[d].kurz).join(" × "), tr).scope = "row";
-        h("td", null, f.jahre.join(", "), tr);
+        h("td", null, FF.fmt.spannen(f.jahre), tr);
         h("td", "zahl", String(f.zeilen.length), tr);
         h("td", "klein", (f.hinweis ? f.hinweis + " " : "") + "(" + f.quellen.join(", ") + ")", tr);
       }
@@ -334,6 +364,12 @@
       const pr = P.pruefungen.liste.filter((p) => p[0] === ds.id);
       const det = h("details", "pruef", null, s);
       h("summary", null, FF.t("Prüfprotokoll ({n} Einträge, {a} Abweichungen)", { n: pr.length, a: pr.filter((p) => p.art === "abweichung").length }), det);
+      det.addEventListener("toggle", () => { if (det.open && !det.querySelector("table")) protokoll(det, pr); });
+    }
+    huellen(ziel);
+  }
+  /* Prüfprotokoll erst beim Aufklappen aufbauen: Es umfasst je Datensatz bis zu zweitausend Zeilen */
+  function protokoll(det, pr) {
       const huelle = h("div", "tabelle-huelle", null, det);
       huelle.tabIndex = 0;
       const tp = h("table", "daten kompakt", null, huelle);
@@ -346,8 +382,6 @@
         for (const i of [2, 3, 4]) h("td", "zahl", FF.fmt.protokoll(p[i]), tr);
         h("td", null, p[5], tr);
       }
-    }
-    huellen(ziel);
   }
 
   FF.panel = { tooltip, knoten, start, quellenSeite, begriff, begriffFuer, begriffTitel, begriffListe, begriffDl, quelleEintrag };

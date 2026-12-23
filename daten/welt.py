@@ -11,11 +11,12 @@ import json
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 APP = HIER.parent / "app" / "daten"
-STAND = "2026-12-22"  # Abrufdatum der Quelldateien
+STAND = "2026-12-22"  # Abrufdatum, solange keine stand.txt neben den Quelldateien liegt
 JAHRE = [str(j) for j in range(2019, 2026)]
 
 ES = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
@@ -234,7 +235,8 @@ def main():
         for name, url in ABRUFE.items():
             with urllib.request.urlopen(url, timeout=120) as r:
                 (ordner / name).write_bytes(r.read())
-        print("geladen:", len(ABRUFE), "Dateien; STAND in diesem Skript anpassen")
+        (ordner / "stand.txt").write_text(date.today().isoformat(), encoding="utf-8")
+        print("geladen:", len(ABRUFE), "Dateien")
 
     laender, nach2 = {}, {}
     for c in lies(ordner, "wb_country.json")[1]:
@@ -296,10 +298,10 @@ def main():
         if ds["bereich"] != "staat" or ds["land"] not in ("AT", "DE"):  # die übrigen prüft bau_eu.py gegen Eurostat
             continue
         iso = {"AT": "AUT", "DE": "DEU"}[ds["land"]]
-        cofog = next(f for f in ds["fakten"] if f["id"] == "staat_cofog")
-        for ji, j in enumerate(app["jahre"]):
-            summe = sum(z[-1][ji] or 0 for z in cofog["zeilen"]) / 1000
-            wert = werte["aus"][iso][JAHRE.index(j)]
+        # je Tabelle nur ihre eigenen Jahre
+        for j, summe in ((j, sum(z[-1][ji] or 0 for z in f["zeilen"]) / 1000)
+                         for f in ds["fakten"] if f["id"].split("~")[0] == "staat_cofog" for ji, j in enumerate(f["jahre"])):
+            wert = werte["aus"][iso][JAHRE.index(j)] if j in JAHRE else None
             if wert is not None:
                 pruefe(f"{iso} {j} Staatsausgaben wie im Diagramm", wert, summe, max(0.5, summe * 0.003))
     for x in K:
@@ -390,7 +392,7 @@ def main():
     karte = geometrie(ordner)
     benutzt = {iso for w in werte.values() for iso in w} | set(handel) | {x[0] for h in handel.values() for x in h["partner"]}
     daten = dict(
-        stand=STAND, jahre=JAHRE,
+        stand=(ordner / "stand.txt").read_text(encoding="utf-8").strip() if (ordner / "stand.txt").exists() else STAND, jahre=JAHRE,
         quellen=dict(
             IMF=dict(name="International Monetary Fund, International Trade in Goods (by partner country)", url="https://data.imf.org/en/datasets/IMF.STA:IMTS", stand=IMF_STAND),
             WB=dict(name="World Bank, World Development Indicators (CC BY 4.0)", url="https://data.worldbank.org/indicator/"),

@@ -65,7 +65,7 @@ def querhinweise(d, zeilen, en):
     """Stuft Abweichungen zwischen Datensätzen als Hinweis ein und nennt die größte je Jahr im Datensatz."""
     groesste = {}
     for p in zeilen:
-        if p[5] == "ABWEICHUNG" and any(q in p[1] for q in QUERPRUEFUNGEN):
+        if p[5] == "ABWEICHUNG" and p[4] and any(q in p[1] for q in QUERPRUEFUNGEN):
             p[5] = "Hinweis"
             j, betrag = p[1][:4], abs(float(p[4]))
             groesste[j] = max(groesste.get(j, 0), betrag)
@@ -77,14 +77,14 @@ def querhinweise(d, zeilen, en):
                                 "A balance shown in the chart may include this discrepancy."))
 
 
-def sozial(land, ess, vgr, B):
+def sozial(land, ess, vgr, B, nur_ausgaben=False):
     """B: Modul bauen (Baum, fakt, pruefe, r3, en, JAHRE, FUNK_TOP)."""
     ds, en, JAHRE = f"{land}-sozial", B.en, B.JAHRE
     A = lambda code, j: ess.wert("spr_exp_func", land, code, j)
     T = lambda code, j: ess.wert("spr_exp_type", land, code, j)
     R = lambda code, j: ess.wert("spr_rec_sumt", land, code, j)
     aus_j = [j for j in JAHRE if T("TOTAL", j) is not None and T("SPR", j) is not None]
-    ein_j = [j for j in JAHRE if R("TOTAL", j) is not None]
+    ein_j = [j for j in JAHRE if R("TOTAL", j) is not None and not nur_ausgaben]
     if not aus_j:
         return None
     tol = 2.0  # bis zu acht Einzelwerte, je auf 0,01 Mio. € bzw. umgerechnete Landeswährung gerundet

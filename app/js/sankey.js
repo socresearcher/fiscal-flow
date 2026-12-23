@@ -48,26 +48,10 @@
   function katSlots(bereich, dim) {
     const key = bereich + "|" + dim;
     if (katCache.has(key)) return katCache.get(key);
-    const summen = new Map();
-    for (const ds of FF.daten.datensaetze.filter((d) => d.bereich === bereich && d.dims[dim])) {
-      const V = FF.modell.vorbereiten(ds);
-      const D = V.dims[dim];
-      for (const f of ds.fakten) {
-        const ix = f.dims.indexOf(dim);
-        if (ix < 0) continue;
-        for (const z of f.zeilen) {
-          const top = D.pfad(z[ix])[0];
-          const s = z[z.length - 1].reduce((a, v) => a + (v || 0), 0);
-          summen.set(top, (summen.get(top) || 0) + s);
-        }
-      }
-    }
-    const rang = [...summen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map((e) => e[0]);
-    // Reihenfolge der Slots = Baumreihenfolge der 8 größten (stabil)
-    const ds0 = FF.daten.datensaetze.find((d) => d.bereich === bereich && d.dims[dim]);
-    const ord = new Map(ds0 ? ds0.dims[dim].knoten.map((k, i) => [k.id, i]) : []); // Sektoren der verbundenen Ansicht bleiben neutral
-    rang.sort((a, b) => (ord.get(a) ?? 0) - (ord.get(b) ?? 0));
+    const rang = (FF.daten.farbPlaetze[bereich] || {})[dim] || []; // über alle Länder fest (bauen.py): gleiche Farbe in jedem Land
     const m = new Map(rang.map((id, i) => [id, i]));
+    // Zusammengefasste Positionen älterer Jahre tragen die Farbe ihres größeren Teils
+    for (const [alt, neu] of [["wohnen_ausgrenzung", "wohnen"], ["verwaltung_sonstige", "verwaltung"]]) if (m.has(neu)) m.set(alt, m.get(neu));
     katCache.set(key, m);
     return m;
   }
@@ -320,6 +304,17 @@
         t2.textContent = FF.t("{n} Ebenen", { n: sp.ebenen });
       }
     }
+
+    // Das SVG hängt noch nicht im Dokument, daher über den Messer; Köpfe sind fett
+    const laenge = (x) => messe(x) * 1.06;
+    // Läuft ein Spaltenkopf in den nächsten, wird er gekürzt; der volle Text bleibt als Hinweis
+    const kopfTexte = [...koepfe.querySelectorAll(".kopf")].sort((a, b) => a.getAttribute("x") - b.getAttribute("x"));
+    kopfTexte.forEach((k, i) => {
+      const platz = i + 1 < kopfTexte.length ? kopfTexte[i + 1].getAttribute("x") - k.getAttribute("x") - 6 : 0, voll = k.textContent;
+      if (platz <= 0 || laenge(k.textContent) <= platz) return;
+      for (let n = voll.length - 1; n > 3 && laenge(k.textContent) > platz; n--) k.textContent = voll.slice(0, n).trimEnd() + "…";
+      el("title", {}, k).textContent = voll;
+    });
 
     const gL = el("g", { class: "links" }, wurzel);
     const gR = el("g", { class: "richtung", "aria-hidden": "true" }, wurzel);
@@ -644,7 +639,7 @@
       if (opt.einheit !== "mrd") teile.push({ zeile: FF.fmt.mio(v) });
       if (opt.vgl != null && opt.vgl !== opt.ji) {
         const p = FF.fmt.aenderung(v, k.werte[opt.vgl]);
-        teile.push({ zeile: `${FF.daten.jahre[opt.vgl]}: ${FF.fmt.wert(k.werte[opt.vgl], opt.einheit, basis(k))}` + (p != null ? ` (${FF.fmt.prozent(p, true)})` : "") });
+        teile.push({ zeile: `${FF.daten.jahre[opt.vgl]}: ${FF.fmt.wert(k.werte[opt.vgl], opt.einheit, basis(k, opt.vgl))}` + (p != null ? ` (${FF.fmt.prozent(p, true)})` : "") });
       }
       if (k.kontext) teile.push({ hinweis: FF.t("Kontext: nicht nach dem Fokus aufteilbar") });
       if (k.art === "zwischen") teile.push({ hinweis: FF.t("Zwischenebene – Doppelklick klappt zu") });
@@ -659,7 +654,7 @@
       if (anteil != null && l.art !== "ebene") teile.push({ zeile: FF.t("{anteil} von „{name}“", { anteil: FF.fmt.prozent(anteil), name: l.qk.name }) });
       if (opt.vgl != null && opt.vgl !== opt.ji) {
         const p = FF.fmt.aenderung(v, l.werte[opt.vgl]);
-        teile.push({ zeile: `${FF.daten.jahre[opt.vgl]}: ${FF.fmt.wert(l.werte[opt.vgl], opt.einheit, basis(l.zk))}` + (p != null ? ` (${FF.fmt.prozent(p, true)})` : "") });
+        teile.push({ zeile: `${FF.daten.jahre[opt.vgl]}: ${FF.fmt.wert(l.werte[opt.vgl], opt.einheit, basis(l.zk, opt.vgl))}` + (p != null ? ` (${FF.fmt.prozent(p, true)})` : "") });
       }
       if (l.art === "kontext") teile.push({ hinweis: FF.t("Kontext: Diese Tabelle lässt sich nicht nach dem Fokus aufteilen.") });
       if (l.art === "ebene") teile.push({ hinweis: FF.t("Zusammenfassung innerhalb derselben Gliederung (kein Zahlungsstrom).") });

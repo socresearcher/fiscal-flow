@@ -3,8 +3,8 @@
 const path = require("path");
 const app = path.join(__dirname, "..", "app");
 global.window = global;
-require(path.join(app, "daten", "fiskaldaten.js"));
-window.FF = { t: (s) => s, daten: window.FISKAL, sprache: { aktuell: () => "de" } };
+require("./load-data.js");
+Object.assign(window.FF, { t: (s) => s, daten: window.FISKAL, sprache: { aktuell: () => "de" } });
 require(path.join(app, "daten", "kette.js"));
 require(path.join(app, "js", "modell.js"));
 require(path.join(app, "js", "kettenmodell.js"));

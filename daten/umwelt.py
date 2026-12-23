@@ -25,7 +25,7 @@ ABRUF = {
     "fussabdruck": "env_ac_ghgfp?format=JSON&lang=EN&c_dest=AT&c_dest=DE&na_item=TOTAL&nace_r2=TOTAL&nace_r2=HH&sinceTimePeriod=2010",
     "bip": f"nama_10_gdp?{GEO}&na_item=B1GQ&na_item=P31_S14_S15&unit=CLV20_MEUR&unit=CP_MEUR&sinceTimePeriod=2010",
     "bevoelkerung": f"demo_gind?{GEO}&indic_de=AVG&sinceTimePeriod=2010",
-    "projektion": f"proj_23np?{GEO}&sex=T&age=TOTAL&projection=BSL&sinceTimePeriod=2025&untilTimePeriod=2050",
+    "projektion": f"proj_25np?{GEO}&sex=T&age=TOTAL&projection=BSL&sinceTimePeriod=2025&untilTimePeriod=2050",
     "energieintensitaet": f"nrg_ind_ei?{GEO}&sinceTimePeriod=2010",
     "erneuerbare": f"nrg_ind_ren?{GEO}&nrg_bal=REN&sinceTimePeriod=2010",
 }
@@ -35,7 +35,7 @@ TITEL = {
     "fussabdruck": ("env_ac_ghgfp", "Treibhausgas-Fußabdruck (FIGARO, Verbrauchskonzept)"),
     "bip": ("nama_10_gdp", "Bruttoinlandsprodukt und Konsum, real (Kettenvolumen 2020) und nominell"),
     "bevoelkerung": ("demo_gind", "Bevölkerung im Jahresdurchschnitt"),
-    "projektion": ("proj_23np", "Bevölkerungsvorausschätzung EUROPOP2023, Basisszenario, Stand 1. Jänner"),
+    "projektion": ("proj_25np", "Bevölkerungsvorausschätzung EUROPOP2025, Basisszenario, Stand 1. Jänner"),
     "energieintensitaet": ("nrg_ind_ei", "Energieintensität (Bruttoinlandsverbrauch je BIP)"),
     "erneuerbare": ("nrg_ind_ren", "Anteil erneuerbarer Energie"),
 }

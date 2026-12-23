@@ -44,6 +44,7 @@
     };
     const diff = (a, ...b) => a.map((v, i) => (v == null || b.some((x) => x[i] == null) ? null : b.reduce((r, x) => r - x[i], v)));
     const summe = (reihen) => K.jahre.map((_, i) => (reihen.some((r) => r[i] != null) ? reihen.reduce((a, r) => a + (r[i] || 0), 0) : null));
+    const kern = (w) => K.jahre.map((j) => w[FF.daten.jahre.indexOf(j)]); // Werte der Datensätze auf die Jahre der Kette
     const NAMA = "Eurostat nama_10_a64", VGR = "Eurostat nama_10_gdp", NASA = "Eurostat nasa_10_nf_tr";
 
     /* 1 Wirtschaftsbereiche */
@@ -96,8 +97,8 @@
     const an = w.fakten.find((f) => f.id === "abgabe_empfaenger").zeilen;
     for (const a of w.dims.abgabe.knoten) {
       const zeilen = zahl.filter((z) => z[1] === a.id);
-      neu("g:" + a.id, "abgabe", a.name, summe(zeilen.map((z) => z[2])), { quelle: NASA, def: begriff(a.begriff) });
-      for (const z of zeilen) neu(`g:${a.id}:${z[0]}`, "abgabe", sn(z[0]), z[2], { eltern: "g:" + a.id, quelle: NASA, sektor: z[0] });
+      neu("g:" + a.id, "abgabe", a.name, summe(zeilen.map((z) => kern(z[2]))), { quelle: NASA, def: begriff(a.begriff) });
+      for (const z of zeilen) neu(`g:${a.id}:${z[0]}`, "abgabe", sn(z[0]), kern(z[2]), { eltern: "g:" + a.id, quelle: NASA, sektor: z[0] });
     }
     for (const x of SEKTOREN.concat("S2")) {
       for (const a of ["D2", "D5", "D61"]) {
@@ -119,7 +120,7 @@
         if (k.internAb) continue;
         const zeilen = f.zeilen.filter((z) => D.pfad(z[ix]).includes(k.id));
         if (!zeilen.length) continue;
-        neu(praefix + k.id, stufe, k.name, summe(zeilen.map((z) => z[2])), Object.assign({
+        neu(praefix + k.id, stufe, k.name, summe(zeilen.map((z) => kern(z[2]))), Object.assign({
           code: k.begriff || k.id, eltern: k.eltern && knoten.has(praefix + k.eltern) ? praefix + k.eltern : null,
           quelle: (f.quellen || []).join(", "), def: begriff(k.begriff),
         }, o));
@@ -157,7 +158,7 @@
     const g = FF.modell.baue(soz, soz.ketten[0].id, jahr, { offen: Object.fromEntries(Object.entries(soz.dims).map(([d, v]) => [d, (v.offen || []).slice()])), versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: true, intern: false, schwelle: 0 });
     if (!g.fehler) {
       for (const k of g.knoten.filter((x) => x.dim === "funktion" && x.art !== "saldo" && !x.intern)) {
-        neu("p:" + k.id, "sozial", k.name, K.jahre.map((j) => k.werte[FF.daten.jahre.indexOf(j)]), { quelle: (soz.quellenListe || []).join(", ") });
+        neu("p:" + k.id, "sozial", k.name, kern(k.werte), { quelle: (soz.quellenListe || []).join(", ") });
         kante(art ? "u:SOZ" : "f:C10", "p:" + k.id, "fehlt", null, t("Andere Abgrenzung (auch außerhalb des Staates): nicht verknüpft, nicht addieren."));
       }
     }

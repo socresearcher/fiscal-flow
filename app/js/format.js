@@ -42,6 +42,15 @@
       if (neu == null || alt == null || alt === 0) return null;
       return ((neu - alt) / Math.abs(alt)) * 100;
     },
+    /** Jahre als Spannen: 1995–2010, 2012 */
+    spannen(jahre) {
+      const out = [];
+      for (const j of [...jahre].map(Number).sort((a, b) => a - b)) {
+        const l = out[out.length - 1];
+        if (l && l[1] === j - 1) l[1] = j; else out.push([j, j]);
+      }
+      return out.map(([a, b]) => (a === b ? String(a) : a + "–" + b)).join(", ");
+    },
     zahl1: (v) => minus(F().f1.format(v)),
     /** Zahlen des Prüfprotokolls stehen als Text mit Dezimalpunkt im Datenpaket */
     protokoll(t) { const v = Number(t); return t === "" || t == null || isNaN(v) ? String(t == null ? "" : t) : minus(F().f3.format(v)); },

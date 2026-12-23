@@ -1,11 +1,11 @@
 # Fiscal Flow
 
-Interactive flow diagrams of economic output, public finances and social protection in the 27 EU member states, Norway, Iceland and Switzerland, 2023–2025.
+Interactive flow diagrams of economic output, public finances and social protection in the 27 EU member states, Norway, Iceland and Switzerland. Series start in 1995 (social protection in 1990) where the offices publish them.
 
 The app shows where public money comes from and what it is used for, and what changes to it would mean.
 The diagrams and tables rest on official statistics only: every figure is a published value or a sum or difference of
-published values, and gaps are shown as gaps. The scenario view is a separate, clearly marked calculation with
-assumptions from named studies.
+published values, and gaps are shown as gaps. The planning and scenario views add separate, clearly marked
+calculations: official forecasts, assumptions from named studies, and your own assumptions.
 
 ## What it shows
 
@@ -16,7 +16,8 @@ assumptions from named studies.
 | Social protection | Receipts, schemes and benefits (ESSPROS; Sozialbudget for Germany) |
 | Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type |
 | Map | World comparison of countries on a map or globe, with trade links of one or all countries: GDP, social protection, government finances and more |
-| Scenarios | Policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
+| Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
+| Scenarios | Austria and Germany: policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
 explains step by step how their totals relate to each other.
@@ -39,7 +40,7 @@ Offline: open `app/index.html` in a browser. No installation, no server, no inte
 app/                 the complete app: static files, no libraries, no build step
 daten/               build script, explanations, translations and cross-checks of the data package
 daten/quellen/       source files of the statistical offices
-tools/               check of the two languages
+tools/               checks of the texts, the flow model, the chain and the planning calculations
 wrangler.jsonc       optional: hosting on Cloudflare Workers Static Assets
 ```
 
@@ -51,17 +52,18 @@ keeps its address after `#`.
 
 ## Limits
 
+- The available years and the depth of the breakdown differ by country and year; `daten/abdeckung.csv` lists every gap with its reason.
 - Austria and Germany record social protection with different methods; the app names the differences where they matter.
 - Values for recent years are partly provisional or estimated and can be revised by the offices.
-- The scenario view is static (no behavioural or economic feedback). It is a rough calculation, not a forecast.
+- The planning and scenario views are static (no behavioural or economic feedback). They are rough calculations, not forecasts.
 - This is an independent project, not an official publication and not financial or policy advice.
 
 ## Licence
 
-Code: [MIT](LICENSE). Data: terms of Eurostat, Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
+Code: [MIT](LICENSE). Data: terms of Eurostat, the European Commission (AMECO), Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
 Other notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
-**Deutsch:** Fiscal Flow zeigt Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in Österreich und Deutschland als
-interaktive Flussdiagramme. Zum Starten `app/index.html` öffnen; die Sprache lässt sich oben rechts umstellen.
+**Deutsch:** Fiscal Flow zeigt Wirtschaftsleistung, Staatsfinanzen und Sozialschutz in 30 europäischen Staaten als
+interaktive Flussdiagramme und als Planungsansicht mit Prognosen, Maßnahmen und Kennzahlen. Zum Starten `app/index.html` öffnen; die Sprache lässt sich oben rechts umstellen.

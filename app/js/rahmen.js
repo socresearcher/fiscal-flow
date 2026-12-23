@@ -104,7 +104,7 @@
     const gewaehlt = (id) => { const b = $(id).querySelector('[aria-checked="true"]'); return b ? b.textContent.trim() : ""; };
     const land = $("w-land").selectedOptions[0];
     const v = document.body.dataset.ansicht;
-    kontext.querySelector(".kontext-text").textContent = [land && land.textContent, gewaehlt("s-bereich"), gewaehlt("f-jahr")].filter(Boolean).join(" · ");
+    kontext.querySelector(".kontext-text").textContent = [land && land.textContent, gewaehlt("s-bereich"), $("f-jahr").hidden ? "" : $("w-jahr").value].filter(Boolean).join(" · ");
     const blattA = document.querySelector(".blatt-ansichten");
     for (const q of document.querySelectorAll("#s-ansicht button")) {
       let b = blattA.querySelector(`[data-v="${q.dataset.v}"]`);

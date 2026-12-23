@@ -232,14 +232,14 @@
     const tabelle = h("details", "um-mehr", null, karte);
     h("summary", null, t("Werte als Tabelle"), tabelle);
     const huelle = h("div", "tabelle-huelle", null, tabelle), tab = h("table", "daten", null, huelle), kopf = h("tr", null, null, h("thead", null, null, tab));
-    h("th", null, t("Jahr"), kopf);
-    for (const r of reihen) h("th", null, r.name, kopf);
+    h("th", null, t("Jahr"), kopf).scope = "col";
+    for (const r of reihen) h("th", "zahl", r.name, kopf).scope = "col";
     const koerper = h("tbody", null, null, tab);
     const jahre = [...new Set(reihen.flatMap((r) => r.werte.map((w) => w[0])))].sort((a, b) => b - a);
     for (const j of jahre) {
       const z = h("tr", null, null, koerper);
-      h("td", null, String(j), z);
-      for (const r of reihen) { const w = r.werte.find((v) => v[0] === j); h("td", null, w ? zahl(w[1]) : "–", z); }
+      h("th", "jahr", String(j), z).scope = "row";
+      for (const r of reihen) { const w = r.werte.find((v) => v[0] === j); h("td", "zahl", w ? zahl(w[1]) : "–", z); }
     }
   }
 
@@ -267,7 +267,7 @@
     const proJahr = (v) => plusProz(v) + " " + t("je Jahr");
     regler(gitter, "a", t("Wohlstand: A je Kopf"), Z.um.a == null ? mittel("a") : Z.um.a, proJahr, fort("a"));
     regler(gitter, "t", t("Technologie und Struktur: T"), Z.um.t == null ? mittel("t") : Z.um.t, proJahr, fort("t"));
-    regler(gitter, "p", t("Bevölkerung: Abweichung von der Vorausschätzung"), Z.um.p || 0, proJahr, t("Grundlage: Eurostat EUROPOP2023, Basisszenario"));
+    regler(gitter, "p", t("Bevölkerung: Abweichung von der Vorausschätzung"), Z.um.p || 0, proJahr, t("Grundlage: Eurostat EUROPOP2025, Basisszenario"));
     regler(gitter, "zj", t("Zieljahr"), Z.um.zj, (v) => String(v));
     regler(gitter, "red", t("Ziel: Minderung gegenüber {jahr}", { jahr: U().jahre[0] }), Z.um.red, (v) => proz(v, 0), t("Eigene Annahme, kein gesetzliches Ziel"));
     const zurueck = h("button", "btn", t("Auf Fortschreibung zurücksetzen"), karte);
@@ -298,7 +298,7 @@
     const liste = h("ul", null, null, karte);
     const titel = {
       env_ac_ainah_r2: t("Luftemissionsrechnung nach Wirtschaftsbereichen"), env_air_gge: t("Treibhausgasinventar"), env_ac_ghgfp: t("Treibhausgas-Fußabdruck"),
-      nama_10_gdp: t("BIP und Konsum"), demo_gind: t("Bevölkerung"), proj_23np: t("Bevölkerungsvorausschätzung"), nrg_ind_ei: t("Energieintensität"), nrg_ind_ren: t("Erneuerbare Energie"),
+      nama_10_gdp: t("BIP und Konsum"), demo_gind: t("Bevölkerung"), proj_25np: t("Bevölkerungsvorausschätzung"), nrg_ind_ei: t("Energieintensität"), nrg_ind_ren: t("Erneuerbare Energie"),
     };
     for (const q of U().quellen) {
       const li = h("li", null, null, liste), a = h("a", null, titel[q.code] + " (" + q.code + ")", li);

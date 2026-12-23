@@ -4,7 +4,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 LAENDER = "AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH".split()
-JAHRE = ["2023", "2024", "2025"]
+AB = "1990"   # frühestes Jahr; was Eurostat davon führt, ist je Land und Tabelle verschieden (daten/abdeckung.csv)
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 SEKTOREN = "&".join(f"sector={s}" for s in ["S1", "S11", "S12", "S13", "S14_S15", "S2"]) + "&direct=PAID&direct=RECV"
 AUSZUEGE = {
@@ -23,7 +23,7 @@ AUSZUEGE = {
 def laden(ziel):
     ziel.mkdir(parents=True, exist_ok=True)
     for name, (ds, filt) in AUSZUEGE.items():
-        url = API + ds + "?format=JSON&lang=en&" + filt + "".join(f"&geo={g}" for g in LAENDER) + "".join(f"&time={j}" for j in JAHRE)
+        url = API + ds + "?format=JSON&lang=en&" + filt + "".join(f"&geo={g}" for g in LAENDER) + f"&sinceTimePeriod={AB}"
         with urllib.request.urlopen(url, timeout=300) as r:
             roh = r.read()
         d = json.loads(roh)

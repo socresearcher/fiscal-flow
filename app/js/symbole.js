@@ -27,7 +27,7 @@
         T1: "umbrella", T11: "alter", T12: "gesundheit", T13: "pflege", T14: "helm", T15: "koffer-aus", T2: "schild", T21: "aehre", T23: "geld", T24: "gesundheit", T25: "pflege", T3: "landmark",
         T4: "koffer", T5: "waage", T6: "rettungsring", T61: "familie", T62: "familie", T65: "hut", T67: "bausteine", T68: "haus",
       },
-      funktion: { krankheit: "gesundheit", invaliditaet: "rollstuhl", alter: "alter", hinterbliebene: "kerze", familie: "familie", arbeitslosigkeit: "koffer-aus", wohnen: "haus", ausgrenzung: "rettungsring", verwaltung: "akte", sonstige: "punkte", intern: "tausch" },
+      funktion: { krankheit: "gesundheit", invaliditaet: "rollstuhl", alter: "alter", hinterbliebene: "kerze", familie: "familie", arbeitslosigkeit: "koffer-aus", wohnen: "haus", wohnen_ausgrenzung: "haus", verwaltung_sonstige: "akte", ausgrenzung: "rettungsring", verwaltung: "akte", sonstige: "punkte", intern: "tausch" },
       leistungsart: { sozschutz: "umbrella", einkommen: "geld", sach: "pflege", verwaltung: "akte", sonstige: "punkte", intern: "tausch" },
     },
     wirtschaft: {

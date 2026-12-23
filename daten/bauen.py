@@ -1,9 +1,11 @@
-"""Baut den Datenbestand von Fiscal Flow (Österreich und Deutschland, 2023–2025).
+"""Baut den Datenbestand von Fiscal Flow (30 Länder; Kernzeitraum 2023–2025, Zeitreihen ab 1990 bzw. 1995).
 
 Liest ausschließlich vorhandene, bereits beschaffte Quelldateien und schreibt:
 
-  app/daten/fiskaldaten.js     window.FISKAL = {...}     (für file:// und statisches Hosting)
-  app/daten/fiskaldaten.json   derselbe Inhalt als JSON
+  app/daten/fiskaldaten.js     window.FISKAL = {...}          Metadaten, Quellen, Begriffe, Überleitungen
+  app/daten/land/XX.js         window.FISKAL_LAND.XX = {...}  Datensätze eines Landes, erst bei Bedarf geladen
+  app/daten/fiskaldaten.json   alles zusammen als JSON
+  daten/abdeckung.csv          übernommene Jahre und Lücken mit Grund
   app/daten/texte-en.js        window.FISKAL_EN = {...}  (englische Fassung aller Datentexte)
   daten/pruefprotokoll.csv     alle Gegenproben
   daten/quelldateien.csv       welche Quelldatei gelesen wurde (für die Weitergabe der Rohdaten)
@@ -25,6 +27,7 @@ Aufruf (im Projektordner):  python daten/bauen.py
 """
 import argparse
 import csv
+import functools
 import json
 import re
 import sys
@@ -34,8 +37,9 @@ from pathlib import Path
 import openpyxl
 
 import bau_eu
+import bau_lang
 
-DATENSTAND = "2026-12-22"   # letzter Abruf einer Quelldatei; bei neuen Quelldateien anpassen (kein Baudatum, damit das Ergebnis gleich bleiben)
+DATENSTAND = "2026-12-23"   # letzter Abruf einer Quelldatei; bei neuen Quelldateien anpassen (kein Baudatum, damit das Ergebnis gleich bleiben)
 
 HIER = Path(__file__).resolve().parent
 PROJEKT = HIER.parent
@@ -120,6 +124,10 @@ QUELLEN = {
                     url="https://www.statistik.at/statistiken/bevoelkerung-und-soziales/sozialleistungen/sozialquote-sozialausgaben-und-finanzierung",
                     stand="erstellt 10.07.2026", datei="Original/AT/1_Sozialquote_Sozialausgaben_1990-2025v.ods",
                     hinweis="Amtliche Ausgabensumme und BIP (Sozialschutz Österreich)."),
+    "SA_TAB2": dict(titel="Statistik Austria: Ausgaben für Sozialleistungen nach Funktionen 1990–2025v (Tabelle 2)",
+                    url="https://www.statistik.at/statistiken/bevoelkerung-und-soziales/sozialleistungen/sozialquote-sozialausgaben-und-finanzierung",
+                    stand="erstellt 10.07.2026", datei="Original/AT/2_Ausgaben_Funktionen_1990-2025v.ods",
+                    hinweis="Lange Reihe vor 2023; Wohnen und soziale Ausgrenzung gemeinsam."),
     "SA_TAB6": dict(titel="Statistik Austria: Finanzierung der Sozialausgaben 1990–2024 (Tabelle 6)",
                     url="https://www.statistik.at/statistiken/bevoelkerung-und-soziales/sozialleistungen/sozialquote-sozialausgaben-und-finanzierung",
                     stand="erstellt 10.12.2025", datei="Original/AT/6_Finanzierung_1990-2024.ods",
@@ -163,7 +171,7 @@ QUELLEN = {
 
 
 # ════════════════════════════════════════ Hilfen ════════════════════════════════════════
-_STAND27 = "abgerufen 22.12.2026"
+_STAND27 = "abgerufen 23.12.2026"
 for _k, _t, _ds, _datei in [
         ("EU27_MAIN", "Government revenue, expenditure and main aggregates", "gov_10a_main", "gov_10a_main"),
         ("EU27_TAX", "Main national accounts tax aggregates", "gov_10a_taxag", "gov_10a_taxag"),
@@ -473,6 +481,17 @@ def cofog_at(deg):
     return w, namen
 
 
+@functools.lru_cache(None)
+def cofog_namen(deg):
+    """deutsche Namen der COFOG-Gruppen aus der Tabelle von Statistik Austria"""
+    global JAHRE
+    merk, JAHRE = JAHRE, ["2025"]
+    try:
+        return cofog_at(deg)[1]
+    finally:
+        JAHRE = merk
+
+
 def cofog_de(deg):
     w, namen = {}, {}
     with open(lies(deg / "Original" / "Staat" / "DE" / "81000-0413_Ausgaben_des_Staates_COFOG_2021-2025.csv"), encoding="utf-8") as fh:
@@ -489,10 +508,10 @@ def cofog_de(deg):
     return w, namen
 
 
-def staat(land, eu, deg, bip, vgr_eu=None):
+def staat(land, eu, deg, bip, vgr_eu=None, national=None, mit_cofog=True):
     ds = f"{land}-staat"
     tol = 0.2 if land == "AT" else 1.0
-    national = land in bau_eu.NATIONAL
+    national = land in bau_eu.NATIONAL if national is None else national
     dims = {}
     # Einnahmen
     be, we = Baum(), {}
@@ -521,9 +540,9 @@ def staat(land, eu, deg, bip, vgr_eu=None):
         cquelle = "SA_COFOG" if land == "AT" else "DESTATIS_COFOG"
     else:
         cof, namen = bau_eu.cofog(eu, land, JAHRE), {}
-        cjahre = [j for j in JAHRE if all((f"{i:02d}", j) in cof for i in range(1, 11))]
+        cjahre = [j for j in JAHRE if mit_cofog and all((f"{i:02d}", j) in cof for i in range(1, 11))]
         cquelle = "EU_EXP"
-    at_namen = cofog_at(deg)[1] if land != "AT" else namen
+    at_namen = namen if land == "AT" and national else cofog_namen(deg)
     bc, wc = Baum(), {}
     for a in sorted(COFOG_ABT):
         bc.add("C" + a, f"{COFOG_ABT[a]} ({a})", code=f"COFOG {a}", quelle=cquelle)
@@ -587,7 +606,7 @@ def staat(land, eu, deg, bip, vgr_eu=None):
         fakt("staat_cofog", ["staat", "cofog"], [cquelle], {("S13", k): v for k, v in wc.items()}),
         fakt("staat_ausart", ["staat", "ausart"], ["EU_MAIN"], {("S13", k): v for k, v in wa.items()}),
     ]
-    status = vgr_eu.jahr_status(land) if not national else {"AT": {"2023": "endgültig", "2024": "endgültig", "2025": "vorläufig"},
+    status = vgr_eu.jahr_status(land) if vgr_eu else {"AT": {"2023": "endgültig", "2024": "endgültig", "2025": "vorläufig"},
               "DE": {"2023": "vorläufig", "2024": "vorläufig", "2025": "vorläufig"}}[land]
     return dict(
         id=ds, land=land, bereich="staat", titel="Gesamtstaat (S.13, ESVG 2010)", einheit="Mio. €",
@@ -838,6 +857,55 @@ def sozial_at(deg):
     )
 
 
+def sozial_at_lang(deg, ess):
+    """Österreich vor 2023: Statistik Austria, Tabellen 1, 2 und 6 (nach Einnahmenarten und Funktionen, ohne Systeme)."""
+    ds, j = "AT-sozial", JAHRE[0]
+    tol = 1.0
+    zw = deg / "Zwischen" / "AT"
+
+    def zeile(datei, jahr):
+        ws = openpyxl.load_workbook(lies(zw / datei), data_only=True, read_only=True).active
+        return next([x for x in r if x is not None] for r in ws.iter_rows(values_only=True) if r and str(r[0]).strip() == jahr)
+    t1, t2, t6 = zeile("1_Sozialquote_Sozialausgaben_1990-2025v.xlsx", j), zeile("2_Ausgaben_Funktionen_1990-2025v.xlsx", j), zeile("6_Finanzierung_1990-2024.xlsx", j)
+    gesamt, bip = float(t1[2]), float(t1[4])
+    z6 = [float(x) for x in t6[1:]]   # insgesamt, Arbeitgeber, Versicherte, Arbeitnehmer, Selbständige, Pensionisten, Steuermittel, Sonstige, Transfers
+    fk = [float(x) for x in t2[1:]]   # insgesamt, 8 Funktionen; Wohnen und Ausgrenzung gemeinsam
+    ba = art_baum("AT")
+    ein = {("versicherte|arbeitnehmer", "SOS"): {j: z6[3]}, ("versicherte|selbstaendige", "SOS"): {j: z6[4]}, ("versicherte|rentner", "SOS"): {j: z6[5]},
+           ("arbeitgeber", "SOS"): {j: z6[1]}, ("steuer", "SOS"): {j: z6[6]}, ("sonstige", "SOS"): {j: z6[7]}}
+    bf, aus = Baum(), {}
+    namen = dict(FUNK_TOP)
+    for fid, v in zip(("krankheit", "invaliditaet", "alter", "hinterbliebene", "familie", "arbeitslosigkeit"), fk[1:7]):
+        bf.add(fid, namen[fid])
+        aus[("SOS", fid)] = {j: v}
+    bf.add("wohnen_ausgrenzung", en("Wohnen und soziale Ausgrenzung", "Housing and social exclusion"),
+           hinweis=en("Die lange Reihe von Statistik Austria weist beide Funktionen nur gemeinsam aus.", "Statistics Austria's long series publishes the two functions only combined."))
+    aus[("SOS", "wohnen_ausgrenzung")] = {j: fk[7]}
+    rest = gesamt - fk[0]
+    if rest < 0:
+        raise SystemExit(f"AT-sozial {j}: Leistungen über den Sozialausgaben")
+    bf.add("verwaltung_sonstige", en("Verwaltung und sonstige Ausgaben", "Administration and other expenditure"), rest=True,
+           hinweis=en("Differenz aus Originalwerten: Sozialausgaben (Tabelle 1) abzüglich Sozialleistungen (Tabelle 2).",
+                      "Difference between original values: social expenditure (table 1) less social benefits (table 2)."))
+    aus[("SOS", "verwaltung_sonstige")] = {j: rest}
+    pruefe(ds, f"{j}: Statistik Austria Tab. 6: Summe der Einnahmenarten = Einnahmen insgesamt", z6[0], sum(v[j] for v in ein.values()), tol)
+    pruefe(ds, f"{j}: Statistik Austria Tab. 2: Summe der Funktionen = Sozialleistungen", fk[0], sum(fk[1:8]), tol)
+    ex = ess.wert("spr_exp_type", "AT", "TOTAL", j)
+    if ex is not None:
+        # Vergleich zweier Veröffentlichungen: Die nationale Tabelle gilt, der Abstand steht als Hinweis im Protokoll
+        PRUEF.append([ds, f"{j}: Hinweis – Statistik Austria Tab. 1 „Sozialausgaben“ gegenüber ESSPROS (Eurostat)", f"{gesamt:.3f}", f"{ex:.3f}", f"{ex - gesamt:.3f}",
+                      "ok" if abs(ex - gesamt) <= tol else "Hinweis"])
+    g = Baum()
+    g.add("SOS", "Sozialschutz insgesamt")
+    return dict(
+        id=ds, land="AT", bereich="sozial", jahrStatus={j: "endgültig"},
+        dims={"art": dict(knoten=ba.knoten), "gesamt": dict(knoten=g.knoten), "funktion": dict(knoten=bf.knoten)},
+        fakten=[fakt("einnahmen_lang", ["art", "gesamt"], ["SA_TAB6"], ein, "Ohne Aufteilung auf Sektoren und Systeme."),
+                fakt("ausgaben_lang", ["gesamt", "funktion"], ["SA_TAB2", "SA_TAB1"], aus)],
+        ketten=[], summen={j: dict(einnahmen=r3(z6[0]), ausgaben=r3(gesamt), saldo=r3(z6[0] - gesamt))},
+        bip=dict(werte={j: r3(bip)}), quellenListe=["SA_TAB1", "SA_TAB2", "SA_TAB6"])
+
+
 # ════════════════════════════════════════ Sozialbudget Deutschland ════════════════════════════════════════
 def de_csv(deg, name):
     with open(lies(deg / "Original" / "DE" / f"{name}.csv"), encoding="latin-1") as fh:
@@ -870,7 +938,8 @@ def de_kreuz(deg, tabelle, j):
     return z
 
 
-def sozial_de(deg):
+def sozial_de(deg, nur_rand=False):
+    """nur_rand: nur Tabelle I-2 (ab 1992); Kreuztabellen gibt es erst ab 2023."""
     ds = "DE-sozial"
     tol = 3.5
     # Bäume
@@ -924,7 +993,7 @@ def sozial_de(deg):
                 marg[abschnitt]["__insg__" + j] = zahl(r[sp[j]])
             continue
         lab = (a1 or a0).replace("- ", "").strip()
-        if abschnitt and lab and len(r) > sp["2025"]:
+        if abschnitt and lab and len(r) > max(sp.values()):
             for j in JAHRE:
                 marg[abschnitt][(lab, j)] = zahl(r[sp[j]])
     LA, FA, LF, FQ = "Leistungen nach Arten", "Finanzierung nach Arten", "Leistungen nach Funktionen", "Finanzierung nach Quellen"
@@ -956,7 +1025,7 @@ def sozial_de(deg):
     # Kreuztabellen. 2023 stammt aus dem Sozialbudget 2024 (Stand Mai 2025) und ist älter als Tabelle I-2: Geprüft wird es gegen
     # die Summen derselben Fassung (III-1, Zeile 0); der Abstand zu I-2 steht als Hinweis im Prüfprotokoll. Beide Fassungen
     # werden nie innerhalb einer Ansicht gemischt.
-    for j in JAHRE:
+    for j in [] if nur_rand else JAHRE:
         r1 = de_kreuz(deg, "III-1", j)
         t1 = {row[0].strip(): [zahl(x) for x in row[2:17]] for row in r1 if row and row[0].strip().isdigit()}
         bez = "III-1" if j == "2023" else "I-2"
@@ -1057,7 +1126,8 @@ def sozial_de(deg):
     alt = {"2023": "2023: ältere Fassung der Kreuztabellen (Sozialbudget 2024, Stand Mai 2025). Die Leistungen liegen dort 0,3 % und die Finanzierung 0,4 % unter den aktuellen Summen; Veränderungen gegenüber 2023 enthalten diese Revision."}
     return dict(
         id=ds, land="DE", bereich="sozial", titel="Sozialbudget (BMAS)", einheit="Mio. €",
-        jahrStatus={"2023": "Kreuztabellen vorläufig, Stand Mai 2025", "2024": "vorläufig", "2025": "geschätzt"},
+        jahrStatus={j: "nicht als vorläufig gekennzeichnet" for j in JAHRE} if nur_rand else
+                   {"2023": "Kreuztabellen vorläufig, Stand Mai 2025", "2024": "vorläufig", "2025": "geschätzt"},
         dims={
             "sektor": dict(name="Quellen (wer zahlt)", kurz="Quelle", seite="links", knoten=sektor_baum("DE").knoten, offen=["oeffentlich", "privat"]),
             "art": dict(name="Finanzierungsarten", kurz="Art", seite="links", knoten=ba.knoten),
@@ -1194,7 +1264,7 @@ SEKTOREN = [
 ]
 
 
-def wirtschaft(land, vgr, eu):
+def wirtschaft(land, vgr, eu, mit_sektoren=True):
     ds = f"{land}-wirtschaft"
     tol = 0.2 if land == "AT" else 1.0
     G = lambda code, j: vgr.g[(land, code, j)]
@@ -1256,7 +1326,7 @@ def wirtschaft(land, vgr, eu):
     for id_, name, hinweis in ABG:
         ba.add(id_, name, code=id_[0] + "." + id_[1:], quelle="EU_NASA", hinweis=hinweis)
     wp, wr = {}, {}
-    sj = [j for j in JAHRE if all(S("PAID", a, "S1", j) is not None and S("RECV", a, "S13", j) is not None for a, _, _ in ABG)]
+    sj = [j for j in JAHRE if mit_sektoren and all(S("PAID", a, "S1", j) is not None and S("RECV", a, "S13", j) is not None for a, _, _ in ABG)]
     for a, _, _ in ABG:
         for sek in [x[0] for x in SEKTOREN] + ["S2"]:
             w = {j: S("PAID", a, sek, j) for j in sj}
@@ -1403,6 +1473,116 @@ def begriffe_verknuepfen(ds, ids):
                     k["begriffTeil"] = True
 
 
+# ════════════════════════════════════════ Lange Reihen ════════════════════════════════════════
+def stufen_vor_kern(land, bereich, deg, eu27, vgr27, ess):
+    """Bausteine für ein älteres Jahr, in der Reihenfolge ihrer Tiefe: Die erste Fassung ohne Widerspruch gilt."""
+    def nach(d, pruef):
+        bau_eu.querhinweise(None, pruef, en)
+        bau_eu.bip_differenz(None, pruef, en)
+        return auf_eu27(d)
+
+    def stufen(j):
+        if bereich == "staat":
+            bip = lambda: dict(werte={j: r3(vgr27.g.get((land, "B1GQ", j)))}, quelle="EU_NAMA")
+            out = []
+            if (land == "AT" and j == "2022") or (land == "DE" and j in ("2021", "2022")):
+                out.append((lambda: staat(land, eu27, deg, bip(), vgr27, national=True), nach))
+            out.append((lambda: staat(land, eu27, deg, bip(), vgr27, national=False), nach))
+            out.append((lambda: staat(land, eu27, deg, bip(), vgr27, national=False, mit_cofog=False), nach))
+            return out
+        if bereich == "wirtschaft":
+            return [(lambda: wirtschaft(land, vgr27, eu27), nach), (lambda: wirtschaft(land, vgr27, eu27, mit_sektoren=False), nach)]
+        if land == "AT":
+            return [(lambda: sozial_at_lang(deg, ess), None)]
+        if land == "DE":
+            return [(lambda: sozial_de(deg, nur_rand=True), None)] if int(j) >= 1992 else []
+        B = sys.modules[__name__]
+        return [(lambda: bau_eu.sozial(land, ess, vgr27, B), None), (lambda: bau_eu.sozial(land, ess, vgr27, B, nur_ausgaben=True), None)]
+    return stufen
+
+
+def spannen(jahre):
+    """["1995", "1996", "1998"] → „1995–1996, 1998“"""
+    out, js = [], sorted(int(j) for j in jahre)
+    for j in js:
+        if out and out[-1][1] == j - 1:
+            out[-1][1] = j
+        else:
+            out.append([j, j])
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in out)
+
+
+def lange_hinweise(d, L):
+    """Beschreibt Umfang, Lücken und Brüche der langen Reihe im Datensatz."""
+    p = d.pop("langPruef")
+    alt = [a[1] for a in L.abdeckung if a[0] == d["id"] and a[2] == "übernommen"]
+    if not alt:
+        return
+    lueck = [a[1] for a in L.abdeckung if a[0] == d["id"] and a[2] == "Lücke" and int(a[1]) > min(map(int, alt))]
+    z = f"{p['n']:,}".replace(",", ".")
+    d["hinweise"].append(en(f"Zeitreihe {spannen(alt)} mit denselben Bausteinen, je Jahr einzeln gegliedert: {z} Gegenproben bestanden.",
+                            f"Time series {spannen(alt)} built with the same components, each year broken down separately: {p['n']:,} cross-checks passed."))
+    if p["groesste"] >= 1:
+        d["hinweise"].append(en(f"Ältere Jahre: größte Abweichung zwischen den Eurostat-Datensätzen {p['groesste']:.0f} Mio. € ({p['jahr']}).",
+                                f"Earlier years: largest discrepancy between the Eurostat datasets €{p['groesste']:.0f} million ({p['jahr']})."))
+    if lueck:
+        d["hinweise"].append(en(f"Nicht enthalten: {spannen(lueck)}. Eurostat führt die Werte nicht vollständig, oder sie widersprechen sich (daten/abdeckung.csv nennt den Grund).",
+                                f"Not included: {spannen(lueck)}. Eurostat does not publish complete values, or they contradict each other (daten/abdeckung.csv gives the reason)."))
+    stufig = {}
+    for f in d["fakten"]:
+        stufig.setdefault(f["id"].split("~")[0], []).append(f)
+    if any(len(x) > 1 for x in stufig.values()):
+        d["hinweise"].append(en("Die Gliederungstiefe wechselt innerhalb der Zeitreihe: Wo eine Unterposition in einem Jahr fehlt oder negativ ist, steht nur die übergeordnete Position.",
+                                "The level of detail changes within the time series: where a sub-item is missing or negative in a year, only the parent item is shown."))
+    if d["id"] == "DE-sozial":
+        d["hinweise"].append(en("1992–2022 nur nach Quellen, Arten, Funktionen und Leistungsarten (Tabelle I-2); Kreuztabellen mit Institutionen gibt es ab 2023.",
+                                "1992–2022 only by source, type, function and benefit type (table I-2); cross-tables with institutions are available from 2023."))
+    if d["id"] == "AT-sozial":
+        d["hinweise"].append(en("1990–2022 nur nach Einnahmenarten und Funktionen (Tabellen 1, 2 und 6); Systeme und einzelne Leistungen gibt es ab 2023.",
+                                "1990–2022 only by type of receipt and function (tables 1, 2 and 6); schemes and individual benefits are available from 2023."))
+
+
+def lang_auffuellen(o, L):
+    """Überleitungen decken nur den Kernzeitraum ab; ihre Wertelisten bekommen die Länge der ganzen Reihe."""
+    vorn = [None] * (len(L.jahre) - len(JAHRE))
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("werte", "bip") and isinstance(v, list) and len(v) == len(JAHRE) and all(x is None or isinstance(x, (int, float)) for x in v):
+                o[k] = vorn + v
+            else:
+                lang_auffuellen(v, L)
+    elif isinstance(o, list):
+        for v in o:
+            lang_auffuellen(v, L)
+
+
+def farb_plaetze(ds):
+    """Feste Farbplätze je Bereich und Dimension: die acht größten Oberkategorien aller Länder im Kernzeitraum, in Baumreihenfolge.
+    Steht im Kern, weil die App immer nur das gewählte Land lädt."""
+    out = {}
+    for bereich in dict.fromkeys(d["bereich"] for d in ds):
+        teil = [d for d in ds if d["bereich"] == bereich]
+        for dim in dict.fromkeys(x for d in teil for x in d["dims"]):
+            summen, ordnung = defaultdict(float), {}
+            for d in teil:
+                if dim not in d["dims"]:
+                    continue
+                eltern = {k["id"]: k.get("eltern") for k in d["dims"][dim]["knoten"]}
+                ordnung = ordnung or {k: i for i, k in enumerate(eltern)}
+                for f in d["fakten"]:
+                    if dim not in f["dims"]:
+                        continue
+                    i = f["dims"].index(dim)
+                    for z in f["zeilen"]:
+                        k = z[i]
+                        while eltern.get(k):
+                            k = eltern[k]
+                        summen[k] += sum(v or 0 for v in z[-1])
+            rang = sorted(summen, key=lambda k: -summen[k])[:8]
+            out.setdefault(bereich, {})[dim] = sorted(rang, key=lambda k: ordnung.get(k, 0))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quellen", help="Ordner der Quelldateien (sonst daten/quellen.pfad bzw. daten/quellen/)")
@@ -1455,6 +1635,17 @@ def main():
             if d:
                 ds.append(auf_eu27(d))
     print("nicht gebaut:", ohne)
+    # Überleitungen zwischen den Bereichen (nur Kernzeitraum)
+    dsx = {d["id"]: d for d in ds}
+    ueb = ueberleitungen("AT", eu, vgr, dsx, JAHRE, r3, pruefe, en) + ueberleitungen("DE", eu, vgr, dsx, JAHRE, r3, pruefe, en)
+    # Jahre davor: dieselben Bausteine, je Jahr einzeln
+    farben = farb_plaetze(ds)
+    L = bau_lang.Lang(sys.modules[__name__])
+    for d in ds:
+        L.verlaengere(d, stufen_vor_kern(d["land"], d["bereich"], deg, eu27, vgr27, ess), en)
+        lange_hinweise(d, L)
+    for u in ueb:
+        lang_auffuellen(u, L)
     # Konsistenz der Datensätze: jede Faktenzeile verweist auf vorhandene Knoten
     for d in ds:
         for f in d["fakten"]:
@@ -1478,14 +1669,16 @@ def main():
                 nr = str(k.get("code", ""))[6:]
                 if nr in COFOG_TEXTE and not k.get("hinweis"):
                     k["hinweis"] = en(*COFOG_TEXTE[nr])
-    # Überleitungen zwischen den Bereichen
-    dsx = {d["id"]: d for d in ds}
-    ueb = ueberleitungen("AT", eu, vgr, dsx, JAHRE, r3, pruefe, en) + ueberleitungen("DE", eu, vgr, dsx, JAHRE, r3, pruefe, en)
     fehler = [p for p in PRUEF if p[5] not in ("ok", "Hinweis")]
     with open(HIER / "pruefprotokoll.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, delimiter=";")
         w.writerow(["Datensatz", "Prüfung", "Soll", "Ist", "Abweichung", "Ergebnis"])
-        w.writerows(PRUEF)
+        w.writerows(PRUEF + L.pruef)
+    with open(HIER / "abdeckung.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh, delimiter=";")
+        w.writerow(["Datensatz", "Jahr", "Stand", "Tabellen bzw. Grund der Lücke"])
+        w.writerows(sorted(L.abdeckung))
+    print(f"ältere Jahre: {sum(1 for a in L.abdeckung if a[2] == 'übernommen')} Datensatzjahre übernommen, {sum(1 for a in L.abdeckung if a[2] == 'Lücke')} Lücken, {len(L.pruef)} Prüfungen")
     print(f"{len(PRUEF)} Prüfungen, {len(fehler)} Abweichungen")
     for p in fehler:
         print("   ", p)
@@ -1493,10 +1686,10 @@ def main():
         raise SystemExit(1)
     quellen = {k: {a: b for a, b in q.items() if a != "datei"} for k, q in QUELLEN.items()}
     paket = dict(
-        version="2.0.0", erstellt=DATENSTAND, jahre=JAHRE,
+        version="2.0.0", erstellt=DATENSTAND, jahre=L.jahre, kern=JAHRE,
         laender=[dict(id=l, name=n) for l, n, _ in bau_eu.LAENDER], quellen=quellen, datensaetze=ds,
         ueberleitungen=ueb, begriffe=begriffe,
-        pruefungen=dict(anzahl=len(PRUEF), abweichungen=0, liste=PRUEF),
+        pruefungen=dict(anzahl=len(PRUEF) + sum(1 for p in L.pruef if p[5] == "ok" or p[5] == "Hinweis"), abweichungen=0, liste=PRUEF),
         grundsaetze=[
             "Keine Schätzung: Jeder Wert ist ein Originalwert oder eine Summe bzw. Differenz von Originalwerten.",
             "Die App fasst Knoten zusammen, teilt aber nie auf. Wo eine Quelle nur gröber gliedert, bleibt der übergeordnete Knoten als Zwischenebene stehen.",
@@ -1528,7 +1721,19 @@ def main():
     ziel = PROJEKT / "app" / "daten"
     ziel.mkdir(parents=True, exist_ok=True)
     (ziel / "fiskaldaten.json").write_text(js, encoding="utf-8")
-    (ziel / "fiskaldaten.js").write_text("/* erzeugt von daten/bauen.py – nicht von Hand bearbeiten */\nwindow.FISKAL=" + js + ";\n", encoding="utf-8")
+    # Kern (Metadaten) und je Land eine Datei, die die App erst bei Bedarf lädt (js/laden.js)
+    kopf = "/* erzeugt von daten/bauen.py – nicht von Hand bearbeiten */\n"
+    knapp = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    kern = dict(paket, datensaetze=[], pruefungen=dict(paket["pruefungen"], liste=[]), farbPlaetze=farben)
+    (ziel / "fiskaldaten.js").write_text(kopf + "window.FISKAL=" + knapp(kern) + ";\n", encoding="utf-8")
+    (ziel / "land").mkdir(exist_ok=True)
+    groesse = {}
+    for land, _, _ in bau_eu.LAENDER:
+        teil = dict(datensaetze=[d for d in ds if d["land"] == land], pruefungen=[p for p in PRUEF if p[0].startswith(land + "-")])
+        text = kopf + "(window.FISKAL_LAND=window.FISKAL_LAND||{})." + land + "=" + knapp(teil) + ";\n"
+        (ziel / "land" / f"{land}.js").write_text(text, encoding="utf-8")
+        groesse[land] = round(len(text.encode()) / 1024)
+    print("je Land (KB):", groesse)
     # typografische Anführungszeichen und Apostrophe
     texte_en = {k: re.sub(r"'", "‘", re.sub(r"(?<=[\w.,)%])'", "’", v)) for k, v in texte_en.items()}
     (ziel / "texte-en.js").write_text("/* erzeugt von daten/bauen.py aus daten/englisch*.py, glossar.py und ueberleitungen.py – nicht von Hand bearbeiten */\n"

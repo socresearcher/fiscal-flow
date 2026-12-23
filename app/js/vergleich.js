@@ -1,4 +1,4 @@
-/* Zeitverlauf, Struktur und Ländervergleich: Werte einer Stufe über 2023–2025, je Land oder gegenübergestellt. */
+/* Zeitverlauf, Struktur und Ländervergleich: Werte einer Stufe über alle Jahre mit Daten, je Land oder gegenübergestellt. */
 (function (FF) {
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
@@ -23,7 +23,7 @@
    */
   function reihen(ds, ketteId, dim, zust) {
     const J = FF.daten.jahre;
-    const z = Object.assign({}, zust, { schwelle: 0, fokus: zust.fokus && zust.fokus.dim === dim ? null : zust.fokus });
+    const z = Object.assign({}, zust, { schwelle: 0, nurJahr: true, fokus: zust.fokus && zust.fokus.dim === dim ? null : zust.fokus });
     const zeilen = new Map();
     const herkunft = J.map(() => null);
     const vermerke = new Set(); // Tabellen mit abweichendem Datenstand
@@ -77,7 +77,8 @@
     const schmal = breite < 520;
     const beschr = schmal ? (bloecke.length > 1 ? 62 : 42) : 74, rechts = 8, zh = 30, gap = 10;
     const zeilen = [];
-    for (const b of bloecke) J.forEach((jahr, ji) => zeilen.push({ b, ji, label: (bloecke.length > 1 ? b.land + " " : "") + jahr }));
+    if (opt.jahre.length > 6) { saeulen(ziel, bloecke, opt); return; }
+    for (const b of bloecke) opt.jahre.forEach((ji) => zeilen.push({ b, ji, label: (bloecke.length > 1 ? b.land + " " : "") + J[ji] }));
     const H = zeilen.length * (zh + gap) + 6;
     const svg = svgEl("svg", { viewBox: `0 0 ${breite} ${H}`, width: breite, height: H, class: "struktur", role: "img", "aria-label": FF.t("Struktur je Jahr in Prozent") });
     const W = breite - beschr - rechts;
@@ -98,7 +99,7 @@
         if (!v) continue;
         const w = (v / s) * W;
         const farbe = farbeFuer(z.b.ds, r, C);
-        const rect = svgEl("rect", { x: x, y: y, width: Math.max(0, w - 2), height: zh, rx: 3, fill: farbe, class: "seg" }, svg);
+        const rect = svgEl("rect", { x: x, y: y, width: Math.max(0, w - 2), height: zh, rx: 3, fill: farbe, class: "stueck" }, svg);
         rect._info = { r, ji: z.ji, b: z.b, anteil: (v / s) * 100 };
         if (schmal ? w > 46 : w > 64) {
           const tt = svgEl("text", { x: x + 6, y: y + zh / 2, "dominant-baseline": "middle", class: "seg-t" + (hell(farbe) ? " dunkel" : "") }, svg);
@@ -109,10 +110,59 @@
       }
     });
     svg.addEventListener("pointermove", (ev) => {
-      const r = ev.target.closest(".seg");
+      const r = ev.target.closest(".stueck");
       if (!r) { opt.tooltip.weg(); return; }
       const i = r._info;
       opt.tooltip.zeige([{ wert: FF.fmt.prozent(i.anteil) }, { titel: i.r.name }, { zeile: `${i.b.land} ${FF.daten.jahre[i.ji]}: ${FF.fmt.wert(i.r.werte[i.ji], "mrd")}` }], ev.clientX, ev.clientY);
+    });
+    svg.addEventListener("pointerleave", () => opt.tooltip.weg());
+    ziel.replaceChildren(svg);
+  }
+
+  /* Runde Achsenschritte */
+  function schritte(max) {
+    const roh = max / 4, zehn = Math.pow(10, Math.floor(Math.log10(roh || 1)));
+    const s = [1, 2, 2.5, 5, 10].map((x) => x * zehn).find((x) => x >= roh);
+    const out = [];
+    for (let v = 0; v <= max * 1.0001; v += s) out.push(v);
+    return out;
+  }
+  /* Viele Jahre: eine gestapelte Säule je Jahr, in der gewählten Einheit. Jahre ohne Daten bleiben leer. */
+  function saeulen(ziel, bloecke, opt) {
+    const C = FF.sankey.farben(), J = FF.daten.jahre;
+    const breite = Math.max(260, ziel.clientWidth || 600), H = breite < 520 ? 250 : 300;
+    const links = opt.einheit === "mrd" ? 74 : 46, unten = 22, oben = 8, W = breite - links - 6, h0 = H - unten - oben;
+    const svg = svgEl("svg", { viewBox: `0 0 ${breite} ${H * bloecke.length}`, width: breite, height: H * bloecke.length, class: "struktur saeulen", role: "img", "aria-label": opt.titel + ", " + J[opt.jahre[0]] + "–" + J[opt.jahre[opt.jahre.length - 1]] });
+    bloecke.forEach((b, bi) => {
+      const y0 = bi * H + oben;
+      const wert = (v, ji) => { const basis = basisFuer(b.ds, opt.einheit, b.daten.summe, ji); return v == null ? null : opt.einheit === "mrd" ? v / 1000 : basis ? (v / basis) * 100 : null; };
+      const max = Math.max(1e-9, ...opt.jahre.map((ji) => wert(b.daten.summe[ji], ji) || 0));
+      const y = (v) => y0 + h0 - (v / max) * h0;
+      for (const v of schritte(max)) {
+        svgEl("line", { x1: links, x2: breite - 6, y1: y(v), y2: y(v), class: v ? "raster" : "nulllinie" }, svg);
+        svgEl("text", { x: links - 6, y: y(v), "text-anchor": "end", "dominant-baseline": "middle", class: "achse" }, svg).textContent = opt.einheit === "mrd" ? FF.fmt.wert(v * 1000, "mrd") : FF.fmt.prozentGanz(v);
+      }
+      const sch = W / opt.jahre.length, bw = Math.min(26, sch - (sch > 14 ? 4 : 2)), jede = Math.ceil(34 / sch);
+      opt.jahre.forEach((ji, i) => {
+        const x = links + i * sch + (sch - bw) / 2;
+        if ((opt.jahre.length - 1 - i) % jede === 0) svgEl("text", { x: x + bw / 2, y: y0 + h0 + 15, "text-anchor": "middle", class: "achse" }, svg).textContent = J[ji];
+        let lauf = 0;
+        for (const r of b.daten.zeilen) {
+          const v = r.intern ? null : wert(r.werte[ji], ji);
+          if (!v || v < 0) continue;
+          const hh = (v / max) * h0;
+          const rect = svgEl("rect", { x, y: y(lauf + v), width: bw, height: Math.max(0.5, hh - (hh > 3 ? 1 : 0)), fill: farbeFuer(b.ds, r, C), class: "stueck" }, svg);
+          rect._info = { r, ji, b };
+          lauf += v;
+        }
+      });
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      const seg = ev.target.closest(".stueck");
+      if (!seg) { opt.tooltip.weg(); return; }
+      const { r, ji, b } = seg._info, basis = basisFuer(b.ds, opt.einheit, b.daten.summe, ji), s = b.daten.summe[ji];
+      opt.tooltip.zeige([{ wert: FF.fmt.wert(r.werte[ji], opt.einheit, basis) }, { titel: r.name + " · " + J[ji] },
+        { zeile: FF.t("{anteil} der Summe von {summe}", { anteil: FF.fmt.prozent((r.werte[ji] / s) * 100), summe: FF.fmt.wert(s, "mrd") }) }], ev.clientX, ev.clientY);
     });
     svg.addEventListener("pointerleave", () => opt.tooltip.weg());
     ziel.replaceChildren(svg);
@@ -206,45 +256,47 @@
     ziel.replaceChildren(svg);
   }
 
-  /* Tabelle: Werte je Jahr (und Land) in der gewählten Einheit, mit Veränderung */
+  /* Tabelle: Werte je Jahr (und Land) in der gewählten Einheit, mit Veränderung vom ersten zum letzten Jahr mit Wert */
   function tabelle(ziel, bloecke, opt) {
-    const J = FF.daten.jahre;
-    const t = h("table", "daten");
+    const J = FF.daten.jahre, jahre = opt.jahre, a = jahre[0], z = jahre[jahre.length - 1];
+    const t = h("table", "daten" + (jahre.length * bloecke.length > 6 ? " viele" : ""));
     const cap = h("caption", null, opt.titel, t);
     cap.className = "unsichtbar";
     const thead = h("thead", null, null, t);
     const tr1 = h("tr", null, null, thead);
     h("th", null, FF.t("Position"), tr1).scope = "col";
-    for (const b of bloecke) for (const j of J) { const th = h("th", "zahl", (bloecke.length > 1 ? b.land + " " : "") + j, tr1); th.scope = "col"; }
-    for (const b of bloecke) { const th = h("th", "zahl", (bloecke.length > 1 ? b.land + " " : "") + FF.t("Δ nominal") + " " + J[0].slice(2) + "→" + J[2].slice(2), tr1); th.scope = "col"; }
+    const land = (b) => (bloecke.length > 1 ? b.land + " " : "");
+    const dKopf = FF.t("Δ nominal") + " " + J[a] + "→" + J[z];
+    for (const b of bloecke) { const th = h("th", "zahl delta", land(b) + dKopf, tr1); th.scope = "col"; }
+    // Neuestes Jahr zuerst: Es steht so ohne Rollen neben der Position
+    const folge = jahre.length > 6 ? [...jahre].reverse() : jahre;
+    for (const b of bloecke) for (const ji of folge) { const th = h("th", "zahl", land(b) + J[ji], tr1); th.scope = "col"; }
     const tb = h("tbody", null, null, t);
     const ids = [];
-    for (const b of bloecke) for (const r of b.daten.zeilen) if (!ids.includes(r.id)) ids.push(r.id);
+    for (const b of bloecke) for (const r of b.daten.zeilen) if (!ids.includes(r.id) && jahre.some((ji) => r.werte[ji] != null)) ids.push(r.id);
     const zeile = (name, werteVon, cls, dim) => {
       const tr = h("tr", cls, null, tb);
       const th = h("th", null, name, tr);
       th.scope = "row";
-      for (const b of bloecke) J.forEach((j, ji) => {
-        const v = werteVon(b, ji);
-        const td = h("td", "zahl", v == null ? "–" : FF.fmt.wert(v, opt.einheit, basisFuer(b.ds, opt.einheit, b.daten.summe, ji)), tr);
-        td.dataset.l = (bloecke.length > 1 ? b.land + " " : "") + j; // Spaltenname für die Kartenansicht am Smartphone
-      });
       for (const b of bloecke) {
-        // Veränderung zwischen erstem und letztem verfügbaren Jahr (in Prozent des Werts)
-        const vs = J.map((_, ji) => werteVon(b, ji));
-        const i0 = vs.findIndex((v) => v != null), i1 = vs.length - 1 - [...vs].reverse().findIndex((v) => v != null);
-        const p = i0 >= 0 && i1 > i0 ? FF.fmt.aenderung(vs[i1], vs[i0]) : null;
-        const td = h("td", "zahl", p == null ? "–" : FF.fmt.prozent(p, true) + (i0 !== 0 || i1 !== 2 ? ` (${J[i0].slice(2)}→${J[i1].slice(2)})` : ""), tr);
-        td.dataset.l = (bloecke.length > 1 ? b.land + " " : "") + FF.t("Δ nominal") + " " + J[0].slice(2) + "→" + J[2].slice(2);
+        const mit = jahre.filter((ji) => werteVon(b, ji) != null), i0 = mit[0], i1 = mit[mit.length - 1];
+        const p = mit.length > 1 ? FF.fmt.aenderung(werteVon(b, i1), werteVon(b, i0)) : null;
+        const td = h("td", "zahl delta", p == null ? "–" : FF.fmt.prozent(p, true) + (i0 !== a || i1 !== z ? ` (${J[i0]}→${J[i1]})` : ""), tr);
+        td.dataset.l = land(b) + dKopf;
         const u = p == null || !dim ? "" : urteil(p, wirkung(b.ds.bereich, dim));
         if (u) { td.classList.add(u); td.title = FF.t(u === "gut" ? "Verbessert den Saldo" : "Verschlechtert den Saldo"); }
+      }
+      for (const b of bloecke) for (const ji of folge) {
+        const v = werteVon(b, ji);
+        const td = h("td", "zahl", v == null ? "–" : FF.fmt.wert(v, opt.einheit, basisFuer(b.ds, opt.einheit, b.daten.summe, ji)), tr);
+        td.dataset.l = land(b) + J[ji]; // Spaltenname für die Kartenansicht am Smartphone
       }
     };
     for (const id of ids) {
       const r0 = bloecke.map((b) => b.daten.zeilen.find((x) => x.id === id)).find(Boolean);
       zeile(r0.name + (r0.intern ? " (" + FF.t("intern") + ")" : ""), (b, ji) => { const r = b.daten.zeilen.find((x) => x.id === id); return r ? r.werte[ji] : null; }, r0.intern ? "intern" : "", r0.intern ? null : r0.dim);
     }
-    zeile(FF.t("Summe (ohne interne)"), (b, ji) => b.daten.summe[ji], "summe");
+    zeile(FF.t("Summe (ohne interne)"), (b, ji) => b.daten.summe[ji], "summe", (bloecke[0].daten.zeilen[0] || {}).dim);
     const huelle = h("div", "tabelle-huelle");
     huelle.tabIndex = 0;
     huelle.setAttribute("role", "region");
@@ -287,7 +339,10 @@
       }
       const st = h("div", "kz kz-status", null, gruppe);
       h("div", "kz-t", FF.t("Datenstand {jahr}", { jahr }), st);
-      h("div", "kz-s", ds.jahrStatus[jahr] || "–", st);
+      // gleiche Schrift wie die übrigen Karten: kurzer Stand als Wert, genauer Wortlaut darunter
+      const stand = ds.jahrStatus[jahr] || "–", kurz = stand.length <= 14 ? stand : FF.t((ds.jahrFest || {})[jahr] ? "nicht vorläufig" : "vorläufig");
+      h("div", "kz-w", kurz, st);
+      if (kurz !== stand) h("div", "kz-d", stand, st);
       if (delta) h("div", "kz-sim-hinweis", FF.t("oben amtlich, darunter Simulation"), st);
     });
   }

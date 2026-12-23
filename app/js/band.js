@@ -9,7 +9,7 @@
   // Gruppe, Beschriftung, Inhalt
   const GRUPPEN = [
     ["auswahl", "Auswahl", ["w-land", "s-bereich", "b-kombi"]],
-    ["zeit", "Zeitraum", ["f-jahr", "f-vgl"]],
+    ["zeit", "Zeitraum", ["f-jahr", "f-vgl", "f-von", "f-bis"]],
     ["inhalt", "Inhalt", ["f-kette", "f-zeitdim", "band-eigen"]],
     ["darstellung", "Darstellung", ["f-einheit", "f-faerbung", "b-tabelle", "b-ebenen", "b-szenarien", "s-simfarbe", "b-zuruecksetzen"]],
     ["fenster", "Fenster", ["b-positionen", "b-details", "b-legende", "zoomleiste", "b-vollbild"]],

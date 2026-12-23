@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Long series for all 30 countries: economy and government from 1995, social protection from 1990 where published (2,572 dataset-years). Each year is built and checked on its own; `daten/abdeckung.csv` lists 398 gaps with their reasons. Nothing is interpolated.
+- Planning view for 30 countries and the EU: public finances with the European Commission forecast, distribution, population and pensions, economy and labour, climate and energy, and a country ranking with CSV export. Tax and spending changes show their static effect on the balance, on VAT burden by income quintile and on the debt ratio to 2050.
+- Year selector with previous and next buttons, period selection in the time view, mini chart and full table of all years in the details.
+- `python daten/aktualisieren.py [--laden]` fetches, builds and checks the whole data set. `tools/check-planung.js` recomputes the debt path.
 - Phones: no horizontal page overflow in the time view; indicator tiles with label and value together, value table as one card per item, item names above the change bars, charts redrawn on rotation.
 - Changes are coloured by their effect on the budget balance (green improves, red worsens), not by sign; areas without a fiscal reading stay neutral.
 - Item list beside the diagram, resizable details panel and status bar on large screens.
@@ -23,7 +27,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Data of a country are loaded when it is selected, so the first load is smaller.
+- Time view: stacked columns over the chosen period, newest year first, sum row highlighted and its change coloured like the others; the data status card uses the format of the other cards.
+- Uniform table heads, sum rows and column formats in all views; years never break across lines.
+- Climate view uses the population projection EUROPOP2025 instead of EUROPOP2023.
 - The app opens with the flow diagram instead of the globe
+
+### Fixed
+
+- Column headings of the diagram no longer run into each other on narrow phones.
+- Share of GDP in a comparison year uses the GDP of that year.
 
 ### Added
 

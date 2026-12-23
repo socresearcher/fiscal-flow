@@ -18,7 +18,7 @@
   // [Kennung, voller Name, kurzer Name, Symbol]; die Namen übersetzt erst die Steuerleiste
   const BEREICHE = [["wirtschaft", "Wirtschaftsleistung (BIP) und Abgaben", "Wirtschaft", "fabrik"], ["staat", "Gesamtstaat", "Staat", "landmark"],
     ["sozial", "Sozialschutz", null, "umbrella"]];
-  const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"],
+  const ANSICHTEN = [["fluss", "Flüsse", null, "flows"], ["zeit", "Zeitverlauf", null, "chart"], ["planung", "Planung: Prognosen, Maßnahmen und Kennzahlen", "Planung", "waage"],
     ["ueberleitung", "Überleitungen: wie die Bereiche zusammenhängen", "Überleitungen", "bruecke"],
     ["szenarien", "Szenarien: Stellschrauben und ihre Wirkung", "Szenarien", "regler"],
     ["welt", "Weltvergleich: Länder auf der Karte", "Karte", "globus"],
@@ -33,10 +33,18 @@
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: J[J.length - 1], jahrAuto: true, vgl: null,
     einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
-    thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, szp: false,
+    thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, pl: null, szp: false,
   });
   let Z = STANDARD();
 
+  /* Welches Land gleich gebraucht wird: Seine Daten müssen vor dem Prüfen des Zustands geladen sein */
+  function landVorab() {
+    let gemerkt = null;
+    try { gemerkt = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch (e) { gemerkt = null; }
+    const alt = FF.adresse.alterLink(), a = alt || FF.adresse.lies(FF.adresse.aktuelle());
+    const land = a && (a.land || a.genau) ? a.land || "AT" : gemerkt && gemerkt.land;
+    return P.laender.some((l) => l.id === land) ? land : "AT";
+  }
   function lade() {
     const alt = FF.adresse.alterLink();
     if (alt) { Z = pruefeZustand(alt); return; }
@@ -61,7 +69,8 @@
     if (!a) return Object.assign(gemerkt, { ansicht: "fluss" });
     if (!a.genau) return Object.assign(gemerkt, { sprache: a.sprache, ansicht: "fluss" }); // nur „/de“ bzw. „/en“
     const neu = pruefeZustand(Object.assign({}, a, { thema: gemerkt.thema, simFarbe: gemerkt.simFarbe, zoom: gemerkt.zoom, details: gemerkt.details, legende: gemerkt.legende }));
-    return adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
+    // Das gemerkte Land ist vielleicht noch nicht geladen; vergleichbar ist nur dasselbe Land
+    return neu.land === gemerkt.land && adresse(neu) === adresse(gemerkt) ? gemerkt : neu;
   }
   /* Gespeicherten Zustand mit Standardwerten zusammenführen und gegen die Daten prüfen */
   function pruefeZustand(roh) {
@@ -103,11 +112,13 @@
     if (typeof gk.k !== "string" || !/^[a-z]+:[A-Za-z0-9_:-]+$/.test(gk.k)) gk.k = null;
     z.gk = gk;
     z.um = FF.umwelt.pruefe(z.um);
+    z.pl = FF.planung.pruefe(z.pl);
     if (typeof z.zeitDim !== "object" || !z.zeitDim) z.zeitDim = {};
     if (typeof z.sicht !== "object" || !z.sicht) z.sicht = {};
     for (const id of Object.keys(z.sicht)) {
       const ds = FF.verbund.finde(id);
-      if (ds) z.sicht[id] = pruefeSicht(ds, z.sicht[id]); else delete z.sicht[id];
+      if (ds) z.sicht[id] = pruefeSicht(ds, z.sicht[id]);
+      else if (FF.laden.hat(id.slice(0, 2)) || !P.laender.some((l) => l.id === id.slice(0, 2))) delete z.sicht[id]; // sonst: Land noch nicht geladen, sicht() prüft später
     }
     // Mehrere Bereiche gemeinsam: nur je Land; der erste Teil bestimmt Gliederung und Adresse
     z.kombi = FF.verbund.pruefe(z.kombi);
@@ -148,10 +159,13 @@
     const karte = (m, f) => Object.keys(ds.dims).filter((d) => m[d] && m[d].length).map((d) => [d, f(m[d])]);
     return [karte(s.offen, (x) => [...x].sort()), karte(s.versteckt, (x) => [...x].sort()), karte(s.gruppen, (x) => x.map((g) => g.id)), [...s.aus].sort(), s.fokus];
   }
+  const geprueft = new WeakSet();
   function sicht(ds) {
+    if (Z.sicht[ds.id] && !geprueft.has(Z.sicht[ds.id])) geprueft.add(Z.sicht[ds.id] = pruefeSicht(ds, Z.sicht[ds.id]));
     if (!Z.sicht[ds.id]) Z.sicht[ds.id] = standardSicht(ds);
     return Z.sicht[ds.id];
   }
+  let landGeladen = "AT";
   let speicherTimer = null;
   function speichere() {
     clearTimeout(speicherTimer);
@@ -264,10 +278,11 @@
   }
   /* Jahre, für die die gezeigte Gliederung Werte hat: je Stufenpaar irgendeine Tabelle, über alle Paare zugleich.
      „irgend“ genügt für die Auswahl, „alle“ (Voreinstellung) verlangt jedes Paar vollständig. */
-  function jahreMitDaten() {
+  function jahreMitDaten(ketteId) {
+    if (Z.ansicht === "ueberleitung") return J.filter((_, i) => (P.ueberleitungen || []).some((u) => u.land === Z.land && u.schritte.some((s) => s.werte[i] != null)));
     const je = aktiveDs().map((ds) => {
       if (Z.ansicht !== "fluss") return J.filter((j) => ds.fakten.some((f) => f.jahre.includes(j)));
-      const k = ds.ketten.find((x) => x.id === ketteFuer(ds));
+      const k = ds.ketten.find((x) => x.id === (ketteId || ketteFuer(ds))) || ds.ketten[0];
       const paare = k.dims.slice(1).map((d, i) => [k.dims[i], d]);
       const jahre = paare.map(([a, b]) => ds.fakten.filter((f) => f.dims.includes(a) && f.dims.includes(b)))
         .filter((fs) => fs.length).map((fs) => J.filter((j) => fs.some((f) => f.jahre.includes(j))));
@@ -277,10 +292,26 @@
   }
   /* Ohne eigene Wahl gilt das neueste Jahr, das alle gezeigten Teile vollständig haben; eine Wahl ohne Daten wird ersetzt */
   function jahrPruefen() {
-    const mit = jahreMitDaten();
+    let mit = jahreMitDaten();
+    if (!Z.jahrAuto && !mit.includes(Z.jahr)) {
+      // Ältere Jahre gibt es oft nur in einer gröberen Gliederung: dorthin wechseln und es sagen
+      const k = Z.ansicht === "fluss" && !verbunden() ? kettenListe().find((x) => jahreMitDaten(x.id).includes(Z.jahr)) : null;
+      if (k) {
+        Z.kette[Z.bereich] = k.id;
+        mit = jahreMitDaten();
+        melde(t("{jahr} gibt es nur in der Gliederung „{name}“.", { jahr: Z.jahr, name: k.name }), true);
+      }
+    }
     if (mit.length && (Z.jahrAuto || !mit.includes(Z.jahr))) Z.jahr = mit[mit.length - 1];
     if (Z.vgl === Z.jahr || (Z.vgl && !mit.includes(Z.vgl))) Z.vgl = null;
   }
+  /* Alle Jahre, die sich zeigen lassen – notfalls in einer anderen Gliederung */
+  function jahreWaehlbar() {
+    if (Z.ansicht !== "fluss" || verbunden()) return jahreMitDaten();
+    const alleJ = new Set(kettenListe().flatMap((k) => jahreMitDaten(k.id)));
+    return J.filter((j) => alleJ.has(j));
+  }
+  function setzeJahr(j) { Z.jahr = j; Z.jahrAuto = false; alles(true); }
   function steuerleiste() {
     optionen($("w-land"), laenderListe(), Z.land);
     for (const id of ["s-bereich"]) {
@@ -309,14 +340,22 @@
       if (a.right > l.right) leiste.scrollLeft += a.right - l.right + 4;
       else if (a.left < l.left) leiste.scrollLeft -= l.left - a.left + 4;
     });
-    for (const id of ["s-jahr"]) segment($(id), J.map((j) => [j, j]), Z.jahr, (v) => { Z.jahr = v; Z.jahrAuto = false; alles(true); }, true);
-    const mit = jahreMitDaten();
-    for (const b of $("s-jahr").children) {
-      b.disabled = Z.ansicht !== "szenarien" && !mit.includes(b.dataset.v);
-      b.title = b.disabled ? t("{jahr}: keine Daten", { jahr: b.dataset.v }) : "";
-    }
+    const mit = jahreMitDaten(), waehlbar = jahreWaehlbar();
+    const wj = $("w-jahr"), stelle = waehlbar.indexOf(Z.jahr);
+    wj.replaceChildren();
+    const gruppe = (liste, name) => {
+      if (!liste.length) return;
+      const g = name ? h("optgroup", null, null, wj) : wj;
+      if (name) g.label = name;
+      for (const j of [...liste].reverse()) { const o = h("option", null, j, g); o.value = j; o.selected = j === Z.jahr; }
+    };
+    const andere = waehlbar.filter((j) => !mit.includes(j));
+    gruppe(mit, andere.length ? t("diese Gliederung") : null);
+    gruppe(andere, t("gröbere Gliederung"));
+    $("b-jahr-zurueck").disabled = stelle <= 0;
+    $("b-jahr-vor").disabled = stelle < 0 || stelle >= waehlbar.length - 1;
     optionen($("w-kette"), kettenListe().map((k) => [k.id, k.name]), ketteId());
-    optionen($("w-vgl"), [["", t("keines")]].concat(mit.filter((j) => j !== Z.jahr).map((j) => [j, j])), Z.vgl || "");
+    optionen($("w-vgl"), [["", t("keines")]].concat(mit.filter((j) => j !== Z.jahr).reverse().map((j) => [j, j])), Z.vgl || "");
     // Überleitungen verbinden alle Bereiche: Bereich, Gliederung und „% der Summe“ haben dort keine Bedeutung
     const ueb = Z.ansicht === "ueberleitung";
     for (const b of $("s-bereich").children) b.disabled = ueb;
@@ -341,12 +380,16 @@
       $("s-bereich").title = t("Die Kette umfasst alle Bereiche");
     }
     // Die Klimaansicht hat eigene Auswahlfelder; nur das Land gilt von oben
-    const klima = Z.ansicht === "umwelt";
+    const klima = Z.ansicht === "umwelt", planung = Z.ansicht === "planung";
+    if (planung) {
+      for (const b of $("s-bereich").children) b.disabled = true;
+      $("s-bereich").title = t("Die Planung umfasst alle Bereiche");
+    }
     if (klima) {
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Die Klimaansicht hat eigene Auswahlfelder");
     }
-    const eigeneFelder = Z.ansicht === "quellen" || sz || welt || gesamt || klima;
+    const eigeneFelder = Z.ansicht === "quellen" || sz || welt || gesamt || klima || planung;
     $("f-kette").hidden = ueb || eigeneFelder;
     for (const id of ["f-jahr", "f-vgl", "f-einheit"]) $(id).hidden = eigeneFelder;
     // Nur zeigen, was in dieser Ansicht wirkt: vollständig ausgegraute Auswahlen kosten sonst Platz
@@ -728,6 +771,7 @@
 
   /* ───────── Darstellung ───────── */
   let graphen = [];
+  let spiel = null; // Jahre, die gerade abgespielt werden
   let detail = null; // {dsId, typ:"knoten"|"fluss", key}
   const tooltip = FF.panel.tooltip();
 
@@ -794,7 +838,10 @@
     const H = verbunden() ? null : hoeheFuer(gs);
     const ji = J.indexOf(Z.jahr);
     const vgl = Z.vgl ? J.indexOf(Z.vgl) : null;
-    const massstabJahre = Z.festerMassstab ? J.map((_, i) => i) : null;
+    // Fester Maßstab: beim Abspielen über alle gezeigten Jahre, sonst über den Kernzeitraum bzw. Jahr und Vergleichsjahr
+    // (mit Werten von 1995 im selben Maßstab wäre jedes ältere Diagramm nur ein Strich)
+    const kern = P.kern.map((j) => J.indexOf(j)), spielJahre = spiel ? spiel.map((j) => J.indexOf(j)) : null;
+    const massstabJahre = Z.festerMassstab ? spielJahre || (kern.includes(ji) && (vgl == null || kern.includes(vgl)) ? kern : [ji].concat(vgl == null ? [] : [vgl])) : null;
     let kyListe = gs.map(() => null);
     if (verbunden() && gs.length > 1 && gs.every((g) => !g.fehler)) {
       // Verbundene Bereiche: ein Maßstab, damit gleiche Höhe gleichen Betrag heißt
@@ -838,7 +885,7 @@
         nachZug: () => zeichneAlle(false),
         aktiv: detail && detail.dsId === g.ds.id ? detail.fluss || detail.key : null,
         beiAuf: (k) => umschalten(g.ds, k),
-        basis: (k) => (Z.einheit === "bip" ? g.ds.bip.werte[Z.jahr] : Z.einheit === "anteil" ? spaltenSumme(g, k) : null),
+        basis: (k, i = g.ji) => (Z.einheit === "bip" ? g.ds.bip.werte[J[i]] : Z.einheit === "anteil" ? spaltenSumme(g, k, i) : null),
         beiKlick: (k, ev) => waehlePosition(g, k, null, ev),
         beiDoppel: (k) => umschalten(g.ds, k),
         // Ein Fluss öffnet dieselbe Detail- und Bearbeitungsansicht wie die Position, zu der er gehört
@@ -937,7 +984,8 @@
       b.addEventListener("click", () => document.querySelector(`#diagramme .diagramm-karte[data-ds="${ds.id}"]`)?.scrollIntoView({ block: "start", behavior: weniger() ? "auto" : "smooth" }));
     });
   }
-  function spaltenSumme(g, k) {
+  function spaltenSumme(g, k, i = g.ji) {
+    if (i !== g.ji) return g.stufenSumme[k.art === "saldo" ? g.stufen[g.hub] : k.dim][i];
     if (k.art === "saldo") return g.knoten.filter((x) => x.stufe === g.hub && x.art !== "saldo" && x.art !== "zwischen").reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
     return g.knoten.filter((x) => x.dim === k.dim && x.art !== "saldo" && x.art !== "zwischen" && !x.intern).reduce((s, x) => s + (x.werte[g.ji] || 0), 0);
   }
@@ -964,7 +1012,11 @@
     const cap = h("caption", null, t("Flüsse {land} {jahr}: {name}", { land: g.ds.land, jahr: Z.jahr, name: g.kette.name }), tab);
     cap.className = "unsichtbar";
     const tr0 = h("tr", null, null, h("thead", null, null, tab));
-    for (const s of ["Von", "Nach", ...J, "Art"]) h("th", J.includes(s) ? "zahl" : null, J.includes(s) ? s : t(s), tr0).scope = "col";
+    // Das gewählte Jahr, die vier davor und das Vergleichsjahr – die ganze Reihe steht im Zeitverlauf
+    const spalten = J.map((_, i) => i).filter((i) => (i > g.ji - 5 && i <= g.ji && g.links.some((l) => l.werte[i] != null)) || J[i] === Z.vgl);
+    for (const s of ["Von", "Nach"]) h("th", null, t(s), tr0).scope = "col";
+    for (const i of spalten) h("th", "zahl", J[i], tr0).scope = "col";
+    h("th", null, t("Art"), tr0).scope = "col";
     const tb = h("tbody", null, null, tab);
     const V = FF.modell.vorbereiten(g.ds);
     const eintrag = (k) => V.dims[k.dim] && V.dims[k.dim].map.get(k.id);
@@ -982,7 +1034,7 @@
       von.scope = "row";
       erklaere(von, l.qk);
       erklaere(h("td", null, l.zk.name, tr), l.zk);
-      J.forEach((j, ji) => h("td", "zahl" + (ji === g.ji ? " aktuell" : ""), FF.fmt.wert(l.werte[ji], Z.einheit, Z.einheit === "bip" ? g.ds.bip.werte[j] : Z.einheit === "anteil" ? l.qk.werte[ji] : null), tr));
+      spalten.forEach((ji) => h("td", "zahl" + (ji === g.ji ? " aktuell" : ""), FF.fmt.wert(l.werte[ji], Z.einheit, Z.einheit === "bip" ? g.ds.bip.werte[J[ji]] : Z.einheit === "anteil" ? l.qk.werte[ji] : null), tr));
       h("td", "klein", t({ fluss: "Zahlungsstrom", ebene: "Zusammenfassung", saldo: "Saldo", kontext: "Kontext" }[l.art]), tr);
     }
     const huelle = h("div", "tabelle-huelle");
@@ -1254,15 +1306,30 @@
     let dim = Z.zeitDim[Z.bereich];
     if (!dims.includes(dim)) dim = dims[dims.length - 1];
     optionen($("w-zeitdim"), dims.map((d) => [d, dsListe[0].dims[d].name]), dim);
-    optionen($("w-von"), J.map((j) => [j, j]), Z.von);
-    optionen($("w-bis"), J.map((j) => [j, j]), Z.bis);
     const bloecke = dsListe.map((ds) => ({ ds, land: ds.land, daten: FF.vergleich.reihen(ds, kid, dim, modellZustand(ds, true)) }));
+    // Zeitraum: nur Jahre, in denen irgendetwas steht; Lücken dazwischen bleiben sichtbar
+    const belegt = J.map((_, i) => i).filter((i) => bloecke.some((b) => b.daten.summe[i] != null));
+    const mitWert = J.filter((_, i) => i >= belegt[0] && i <= belegt[belegt.length - 1]);
+    const von = Z.von > mitWert[0] ? Z.von : mitWert[0], ende = mitWert[mitWert.length - 1], bis = Z.bis < ende ? Z.bis : ende;
+    optionen($("w-von"), mitWert.map((j) => [j, j]), von);
+    optionen($("w-bis"), mitWert.map((j) => [j, j]).reverse(), bis);
+    const jahre = mitWert.filter((j) => j >= von && j <= bis).map((j) => J.indexOf(j));
     const info = [];
-    for (const b of bloecke) b.daten.herkunft.forEach((hk, ji) => { if (hk) info.push(t("{land} {jahr}: Werte aus „{name}“", { land: b.land, jahr: J[ji], name: hk })); });
-    for (const b of bloecke) b.daten.summe.forEach((s, ji) => { if (s == null) info.push(t("{land} {jahr}: keine Daten", { land: b.land, jahr: J[ji] })); });
-    for (const b of bloecke) for (const x of b.daten.vermerke) info.push(`${b.land} ${x}`);
+    for (const b of bloecke) {
+      const je = new Map();
+      for (const ji of jahre) { const hk = b.daten.herkunft[ji]; if (hk) je.set(hk, (je.get(hk) || []).concat(J[ji])); }
+      for (const [name, js] of je) info.push(t("{land} {jahr}: Werte aus „{name}“", { land: b.land, jahr: FF.fmt.spannen(js), name }));
+      const leer = jahre.filter((ji) => b.daten.summe[ji] == null).map((ji) => J[ji]);
+      if (leer.length) info.push(t("{land} {jahr}: keine Daten", { land: b.land, jahr: FF.fmt.spannen(leer) }));
+      for (const x of b.daten.vermerke) info.push(`${b.land} ${x}`);
+    }
+    if (jahre.length > 6) info.push(t("Ältere Jahre sind oft gröber gegliedert; „–“ heißt: in diesem Jahr nicht einzeln veröffentlicht."));
     $("zeit-info").textContent = info.join(" · ");
-    const opt = { tooltip, einheit: Z.einheit, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
+    const opt = { tooltip, einheit: Z.einheit, jahre, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
+    const anteile = jahre.length <= 6 || Z.einheit === "anteil";
+    $("z-stitel").textContent = t(anteile ? "Struktur je Jahr" : "Entwicklung");
+    $("z-stext").textContent = anteile ? t("Anteile der sichtbaren Positionen an der Summe (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.")
+      : t("Sichtbare Positionen je Jahr, nominal (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.");
     FF.vergleich.struktur($("z-struktur"), bloecke, opt);
     // Legende für Strukturbalken
     const leg = $("z-legende");
@@ -1283,8 +1350,8 @@
       m.style.background = C.intern;
       s.appendChild(document.createTextNode(t("übrige") + ": " + [...vorhanden].filter((id) => !slots.has(id)).map((id) => D.map.get(id).name).join(", ")));
     }
-    const ja = J.indexOf(Z.von), jb = J.indexOf(Z.bis);
-    $("z-vtitel").textContent = t("Veränderung {a} → {b}", { a: Z.von, b: Z.bis });
+    const ja = J.indexOf(von), jb = J.indexOf(bis);
+    $("z-vtitel").textContent = t("Veränderung {a} → {b}", { a: von, b: bis });
     if (ja >= jb) {
       const z = $("z-veraenderung");
       z.replaceChildren();
@@ -1422,6 +1489,19 @@
 
   /* ───────── Gesamtablauf ───────── */
   function alles(animiert) {
+    if (!FF.laden.hat(Z.land)) {
+      // Daten des Landes fehlen noch: altes Land stehen lassen, laden, dann erst wechseln
+      const wunsch = Z.land;
+      Z.land = landGeladen;
+      document.body.setAttribute("aria-busy", "true");
+      FF.laden.land(wunsch, (gut) => {
+        document.body.removeAttribute("aria-busy");
+        if (gut) { Z.land = wunsch; alles(animiert); }
+        else { alles(false); melde(t("Die Daten für {land} ließen sich nicht laden.", { land: landName(wunsch) })); }
+      });
+      return;
+    }
+    landGeladen = Z.land;
     spracheAnwenden();
     jahrPruefen();
     if (Z.thema) document.documentElement.dataset.thema = Z.thema; else delete document.documentElement.dataset.thema;
@@ -1434,6 +1514,7 @@
     $("ansicht-welt").hidden = Z.ansicht !== "welt";
     $("ansicht-kette").hidden = Z.ansicht !== "kette";
     $("ansicht-umwelt").hidden = Z.ansicht !== "umwelt";
+    $("ansicht-planung").hidden = Z.ansicht !== "planung";
     // Überleitungen, Szenarien, Kette und Klima beruhen auf Quellen, die es bisher nur für Österreich und Deutschland gibt
     const fehlt = !mitNationalenQuellen() && NUR_AT_DE.includes(Z.ansicht);
     $("ansicht-fehlt").hidden = !fehlt;
@@ -1446,7 +1527,7 @@
     vollbildKlassen();
     kennzahlenZeigen();
     farbModusKnopf();
-    $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt";
+    $("kennzahlen").hidden = Z.ansicht === "kette" || Z.ansicht === "welt" || Z.ansicht === "quellen" || Z.ansicht === "ueberleitung" || Z.ansicht === "szenarien" || Z.ansicht === "umwelt" || Z.ansicht === "planung";
     szSeitenleiste();
     baueGraphen();
     hinweiseAnzeigen();
@@ -1475,6 +1556,8 @@
       FF.kette.zeichne($("ansicht-kette"), Z, () => alles(false));
     } else if (Z.ansicht === "umwelt") {
       FF.umwelt.zeichne($("ansicht-umwelt"), Z, () => alles(false));
+    } else if (Z.ansicht === "planung") {
+      FF.planung.zeichne($("ansicht-planung"), Z, () => alles(false));
     } else if (Z.ansicht === "welt") {
       FF.welt.zeichne($("ansicht-welt"), Z, () => alles(false));
     } else {
@@ -1660,7 +1743,20 @@
   /* ───────── Ereignisse ───────── */
   function verdrahten() {
     $("w-land").addEventListener("change", (ev) => { Z.land = ev.target.value; auswahl.clear(); detail = null; alles(); });
-    $("w-kette").addEventListener("change", (ev) => { Z.kette[Z.bereich] = ev.target.value; detail = null; auswahl.clear(); alles(); });
+    $("w-kette").addEventListener("change", (ev) => {
+      Z.kette[Z.bereich] = ev.target.value;
+      const mit = jahreMitDaten();
+      if (!Z.jahrAuto && mit.length && !mit.includes(Z.jahr)) {
+        melde(t("Diese Gliederung gibt es für {jahr} nicht; gezeigt wird {neu}.", { jahr: Z.jahr, neu: mit[mit.length - 1] }), true);
+        Z.jahr = mit[mit.length - 1];
+      }
+      detail = null; auswahl.clear(); alles();
+    });
+    $("w-jahr").addEventListener("change", (ev) => setzeJahr(ev.target.value));
+    for (const [id, d] of [["b-jahr-zurueck", -1], ["b-jahr-vor", 1]]) $(id).addEventListener("click", () => {
+      const liste = jahreWaehlbar(), j = liste[liste.indexOf(Z.jahr) + d];
+      if (j) setzeJahr(j);
+    });
     $("w-vgl").addEventListener("change", (ev) => { Z.vgl = ev.target.value || null; alles(false); });
     $("w-einheit").addEventListener("change", (ev) => { Z.einheit = ev.target.value; alles(false); });
     $("w-faerbung").addEventListener("change", (ev) => { Z.faerbung = ev.target.value; alles(false); });
@@ -1758,21 +1854,22 @@
       b.setAttribute("aria-label", text);
       b.setAttribute("aria-pressed", String(an));
     };
-    const halt = () => { clearInterval(spielt); spielt = null; spielKnopf(false); };
+    const halt = () => { clearInterval(spielt); spielt = spiel = null; spielKnopf(false); };
     $("b-abspielen").addEventListener("click", () => {
       if (spielt) { halt(); return; }
+      // ab dem gewählten Jahr, am Ende der Reihe wieder von vorn
+      const mit = jahreMitDaten(), ab = mit.indexOf(Z.jahr);
+      spiel = ab >= 0 && ab < mit.length - 1 ? mit.slice(ab) : mit;
       let i = 0;
       spielKnopf(true);
-      Z.jahr = J[0];
-      alles(true);
+      setzeJahr(spiel[0]);
       spielt = setInterval(() => {
         i++;
-        if (i >= J.length) { halt(); return; }
-        Z.jahr = J[i];
-        alles(true);
-      }, 1600);
+        if (!spiel || i >= spiel.length) { halt(); alles(false); return; }
+        setzeJahr(spiel[i]);
+      }, spiel.length > 6 ? 1000 : 1600);
     });
-    $("s-jahr").addEventListener("click", () => { if (spielt) halt(); }, true);
+    for (const e of [$("w-jahr"), $("b-jahr-zurueck"), $("b-jahr-vor")]) for (const typ of ["pointerdown", "keydown"]) e.addEventListener(typ, () => { if (spielt) halt(); }, true);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!Z.thema) alles(false); });
     let rt = null, breite = window.innerWidth, hoehe = window.innerHeight;
     window.addEventListener("resize", () => {
@@ -1857,7 +1954,9 @@
     setze();
     if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); ro.observe(wz); }
   })();
+  const starten = () => {
   lade();
+  landGeladen = FF.laden.hat(Z.land) ? Z.land : "AT";
   FF.band.start(() => alles(false));
   FF.rahmen.start();
   verdrahten();
@@ -1870,5 +1969,13 @@
       if (hot.ready) hot.ready((d) => { if (d && typeof d === "object" && d.land) { Z = pruefeZustand(d); alles(false); } });
     }
   } catch (e) { /* ohne Vorschau-Umgebung */ }
+  };
+  const vorab = landVorab();
+  FF.laden.land(vorab, (gut) => {
+    if (gut) { starten(); return; }
+    const p = h("p", "fehlt-hinweis", null);
+    p.textContent = "Daten nicht geladen – bitte die Seite neu laden. / Data not loaded – please reload the page.";
+    $("inhalt").prepend(p);
+  });
   FF.app = { zustand: () => Z, graphen: () => graphen, springe, zeigePosition };
 })(window.FF = window.FF || {});

@@ -3,8 +3,8 @@
 "use strict";
 global.window = global;
 const app = require("path").join(__dirname, "..", "app");
-require(app + "/daten/fiskaldaten.js");
-window.FF = { t: (s) => s, daten: window.FISKAL };
+require("./load-data.js");
+Object.assign(window.FF, { t: (s) => s, daten: window.FISKAL });
 require(app + "/js/modell.js");
 window.FF.sprache = { aktuell: () => "de" };
 require(app + "/js/verbund.js");
@@ -16,7 +16,9 @@ const tot = new Map();
 let geprueft = 0;
 for (const ds of DS) {
   for (const kette of ds.ketten) {
-    for (const jahr of FF.daten.jahre) {
+    // je Tabellensatz genügt ein Jahr: Der Aufbau hängt nur an den Tabellen
+    const saetze = new Map(FF.daten.jahre.map((j) => [FF.modell.herkunft(ds, kette, j), j]).filter((x) => x[0]));
+    for (const jahr of saetze.values()) {
       for (const zwischen of [true, false]) {
         const start = {};
         for (const [d, v] of Object.entries(ds.dims)) start[d] = (v.offen || []).slice();
@@ -24,7 +26,7 @@ for (const ds of DS) {
         const schlange = [start];
         while (schlange.length) {
           const offen = schlange.shift();
-          const z = { offen, versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen, intern: false, schwelle: 0 };
+          const z = { offen, versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen, intern: false, schwelle: 0, nurJahr: true };
           const g = FF.modell.baue(ds, kette.id, jahr, z);
           if (g.fehler) continue;
           for (const k of g.knoten) {
@@ -86,16 +88,20 @@ if (JSON.stringify(window.FISKAL, (k, v) => (k === "_v" ? undefined : v)) !== vo
 /* 3. Verbundene Ansicht: dieselben amtlichen Werte wie in den Einzelansichten, nichts dazu, nichts angeglichen */
 let nv = 0;
 for (const land of ["AT", "DE"]) {
-  const v = FF.verbund.datensatz(land), s = FF.daten.datensaetze.find((d) => d.id === land + "-staat");
+  const v = FF.verbund.datensatz(land), s = FF.daten.datensaetze.find((d) => d.id === land + "-staat"), w = FF.daten.datensaetze.find((d) => d.id === land + "-wirtschaft");
   FF.daten.jahre.forEach((jahr, ji) => {
+    if (!s.fakten.some((f) => f.jahre.includes(jahr))) return;
     for (const kette of s.ketten) {
       const z = { offen: {}, versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: true, intern: false, schwelle: 0 };
       const a = FF.modell.baue(s, kette.id, jahr, z), b = FF.modell.baue(v, kette.id, jahr, z);
+      if (a.fehler && b.fehler) continue; // Jahr ohne Daten
+      // verbunden braucht es zusätzlich Sektorkonten; fehlen sie, fehlt das Jahr nur dort
+      if (!a.fehler && b.fehler && !w.fakten.some((f) => f.dims.includes("sektor") && f.jahre.includes(jahr))) continue;
       if (a.fehler || b.fehler) { probleme.push(`${land} ${jahr} verbunden: ${a.fehler || b.fehler}`); continue; }
       const hub = (g, seite) => g.links.filter((l) => l.art === "fluss" && l[seite] === "staat:S13").reduce((x, l) => x + l.werte[ji], 0);
       for (const seite of ["q", "z"]) { nv++; if (Math.abs(hub(a, seite) - hub(b, seite)) > 0.01) probleme.push(`${land} ${jahr} ${kette.id}: Staat ${seite} weicht ab`); }
     }
-    for (const p of FF.verbund.pruefung(land, ji)) {
+    if (v.fakten.some((f) => f.dims[0] === "abgabe" && f.jahre.includes(jahr))) for (const p of FF.verbund.pruefung(land, ji)) {
       nv++;
       // Toleranz wie in bauen.py: AT 0,6 bzw. DE 1,5 Mio. € je Vergleich, hier zwei Vergleiche
       const tol = land === "AT" ? 2.5 : 3;
@@ -108,7 +114,7 @@ for (const land of ["AT", "DE"]) {
    zeigen die Positionen des Staates genau dieselben Werte wie in der Staatsansicht. */
 let nw = 0;
 const zustand = (ds, alle) => ({ offen: Object.fromEntries(Object.entries(ds.dims).map(([d, v]) => [d, alle ? v.knoten.map((k) => k.id) : (v.offen || []).slice()])),
-  versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: true, intern: false, schwelle: 0 });
+  versteckt: {}, gruppen: {}, aus: [], fokus: null, zwischen: true, intern: false, schwelle: 0, nurJahr: true });
 for (const ds of DS) {
   const V = FF.modell.vorbereiten(ds);
   for (const kette of ds.ketten) {
@@ -161,6 +167,23 @@ for (const land of ["AT", "DE"]) {
   }
 }
 console.log("Positionswerte geprüft:", nw);
+/* 5. Werte anderer Jahre: Was ein Diagramm für ein anderes Jahr nennt, stimmt mit dem Diagramm dieses Jahres überein */
+let na = 0;
+for (const ds of DS) for (const kette of ds.ketten) {
+  const jahre = FF.daten.jahre.filter((j) => FF.modell.herkunft(ds, kette, j));
+  if (!jahre.length) continue;
+  const g = FF.modell.baue(ds, kette.id, jahre[jahre.length - 1], Object.assign(zustand(ds, false), { nurJahr: false }));
+  for (const j of jahre.filter((_, i) => i % 4 === 0)) {
+    const x = FF.modell.baue(ds, kette.id, j, zustand(ds, false)), kn = new Map(x.knoten.map((k) => [k.key, k]));
+    for (const k of g.knoten) {
+      const q = kn.get(k.key);
+      if (!q || k.rest || k.art === "saldo" || k.werte[x.ji] == null) continue;
+      na++;
+      if (Math.abs(q.werte[x.ji] - k.werte[x.ji]) > 0.01) probleme.push(`${ds.id} ${kette.id} ${k.key} ${j}: ${k.werte[x.ji]} statt ${q.werte[x.ji]}`);
+    }
+  }
+}
+console.log("Werte anderer Jahre geprüft:", na);
 console.log("Nahtstellen geprüft:", nv);
 console.log("Änderungen geprüft:", n, "Probleme:", probleme.length);
 console.log(probleme.slice(0, 40).join("\n"));

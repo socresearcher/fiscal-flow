@@ -2,7 +2,8 @@
 
    Begriffe
    - Dimension: Baum von Knoten (z. B. Einnahmen nach ESVG, Aufgaben nach COFOG).
-   - Fakt: Tabelle mit Zeilen [Schlüssel je Dimension…, [Wert 2023, 2024, 2025]] auf der feinsten verfügbaren Ebene.
+   - Fakt: Tabelle mit Zeilen [Schlüssel je Dimension…, [Wert je Jahr]] auf der feinsten verfügbaren Ebene. Für dieselben
+     Stufen kann es mehrere geben, jede für ihre Jahre (f.jahre), weil die Quellen früher gröber gliedern.
    - Kette: Folge von Dimensionen (Stufen). Zwischen zwei Stufen liefert ein Fakt, der beide enthält, die Flüsse.
    - Offen: aufgeklappter Knoten. Liegt eine Quelle auf einer Seite nur gröber vor, bleibt der Knoten als
      Zwischenebene stehen (Kinder → Knoten oder Knoten → Kinder). Die App teilt nie auf, sie fasst nur zusammen.
@@ -513,20 +514,26 @@
       if (k.art !== "saldo") k.kontext = [...links.values()].every((l) => (l.q !== k.key && l.z !== k.key) || l.art === "kontext");
     }
     const ji = J.indexOf(jahr);
+    // Summe je Stufe und Jahr, solange auch Knoten ohne Wert im gewählten Jahr noch da sind
+    const stufenSumme = {};
+    for (const d of ST) stufenSumme[d] = J.map((_, i) => {
+      const v = [...knoten.values()].filter((k) => k.dim === d && k.art !== "saldo" && k.art !== "zwischen" && !k.intern).map((k) => k.werte[i]).filter((x) => x != null);
+      return v.length ? v.reduce((a, b) => a + b, 0) : null;
+    });
     // Knoten ohne Wert im gewählten Jahr entfernen (mit ihren Flüssen)
     for (const [key, k] of knoten) {
-      if (!k.werte[ji]) {
+      if (!zust._alle && !k.werte[ji]) {
         knoten.delete(key);
       }
     }
-    const linkArr = [...links.values()].filter((l) => l.werte[ji] && knoten.has(l.q) && knoten.has(l.z));
+    const linkArr = [...links.values()].filter((l) => (zust._alle || l.werte[ji]) && knoten.has(l.q) && knoten.has(l.z));
 
     if (fokus && !linkArr.length) {
       hinweise.push(FF.t("Der gewählte Fokus hat in diesem Jahr keine Werte."));
     }
 
     return {
-      ds, kette, jahr, ji, stufen: ST, hub, mitBilanz, spalten, knoten: [...knoten.values()], links: linkArr, hinweise, fokus,
+      ds, kette, jahr, ji, stufen: ST, hub, mitBilanz, spalten, knoten: [...knoten.values()], links: linkArr, hinweise, fokus, stufenSumme, auto: zust._auto || null,
       paare: paare.map((p) => ({ a: p.a, b: p.b, fakt: p.f.id, quellen: p.f.quellen, hinweis: p.f.hinweis, jahrHinweis: p.f.jahrHinweis })),
     };
   }
@@ -563,6 +570,38 @@
     }
     if (!Object.keys(auto).length) return g1;
     return baue(ds, ketteId, jahr, Object.assign({}, zust, { _auto: auto }));
+  }
+
+  /* Tabellen, aus denen ein Jahr entsteht; null = keine Daten */
+  function herkunft(ds, kette, jahr, aus) {
+    const s = stufen(ds, kette, jahr, aus);
+    return s.fehler ? null : s.stufen.map((d, i) => (i ? paarFakt(ds, s.stufen[i - 1], d, jahr, kette).f.id : "")).join("|");
+  }
+  /* Ein Graph gilt für die Tabellen seines Jahres. Werte anderer Jahre stammen teils aus anderen Tabellen: je Tabellensatz
+     einmal bauen und die Werte gleicher Positionen übernehmen. Restposten bleiben leer, ihr Inhalt hängt von der Gliederung ab. */
+  function baueVoll(ds, ketteId, jahr, zust) {
+    const g = baueMitBuendelung(ds, ketteId, jahr, zust);
+    if (g.fehler || zust.nurJahr) return g;
+    const J = FF.daten.jahre, satz = J.map((j) => herkunft(ds, g.kette, j, zust.aus)), eigen = satz[g.ji];
+    if (satz.every((x) => x === eigen)) return g;
+    const reihen = (x) => [...x.knoten.flatMap((k) => [k.werte, k.ein, k.aus]), ...x.links.map((l) => l.werte), ...Object.values(x.stufenSumme)];
+    for (const w of reihen(g)) satz.forEach((x, i) => { if (x !== eigen) w[i] = null; });
+    for (const andere of new Set(satz)) {
+      if (!andere || andere === eigen) continue;
+      const jahre = J.map((_, i) => i).filter((i) => satz[i] === andere);
+      const x = baue(ds, ketteId, J[jahre[jahre.length - 1]], Object.assign({}, zust, { _auto: g.auto, _alle: true }));
+      if (x.fehler) continue;
+      const kn = new Map(x.knoten.map((k) => [k.key, k])), li = new Map(x.links.map((l) => [l.key, l])), rest = new Set();
+      const hole = (ziel, quelle) => { for (const i of jahre) ziel[i] = quelle[i]; };
+      for (const k of g.knoten) {
+        if (k.rest) { rest.add(k.key); continue; }
+        const q = kn.get(k.key);
+        if (q) for (const f of ["werte", "ein", "aus"]) hole(k[f], q[f]);
+      }
+      for (const l of g.links) { const q = li.get(l.key); if (q && !rest.has(l.q) && !rest.has(l.z)) hole(l.werte, q.werte); }
+      for (const d of Object.keys(g.stufenSumme)) if (x.stufenSumme[d]) hole(g.stufenSumme[d], x.stufenSumme[d]);
+    }
+    return g;
   }
 
   function kurzName(n) { return n.length > 34 ? n.slice(0, 32) + "…" : n; }
@@ -602,5 +641,5 @@
     return { fakt: best.f.id, kinder: [...out.entries()].map(([c, w]) => ({ id: c, name: D.map.get(c).name, werte: w })).sort((a, b) => D.map.get(a.id).ord - D.map.get(b.id).ord) };
   }
 
-  FF.modell = { vorbereiten, baue: baueMitBuendelung, stufen, zusammensetzung, teile, hatPaar };
+  FF.modell = { vorbereiten, baue: baueVoll, stufen, zusammensetzung, teile, hatPaar, herkunft };
 })(window.FF = window.FF || {});
