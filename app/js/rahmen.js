@@ -1,9 +1,10 @@
 /* Rahmen wie in Büroprogrammen: Positionsbaum links, verstellbare Details, Statusleiste; am Smartphone eine
-   Befehlsleiste unten. Die Daten liefert app.js über FF.rahmen.stand(). */
+   Kopfzeile mit Auswahl und
+   eine Navigationsleiste unten. Die Daten liefert app.js über FF.rahmen.stand(). */
 (function (FF) {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  let zuletzt = null, unten, status, baum, blatt = "";
+  let zuletzt = null, unten, status, baum, kontext, blatt = "";
 
   function el(tag, klasse, eltern, text) {
     const e = document.createElement(tag);
@@ -35,24 +36,94 @@
     status = el("div", "statusleiste");
     status.setAttribute("role", "status");
     rumpf.after(status);
-    unten = el("nav", "unten", document.body);
-    for (const [name, ic, text] of [["auswahl", "regler", "Auswahl"], ["werkzeug", "layers", "Werkzeuge"], ["export", "extern", "Export"]]) {
-      const b = knopf(ic, text, unten, () => zeigeBlatt(name));
-      b.dataset.blatt = name;
-      b.setAttribute("aria-expanded", "false");
-    }
-    knopf("vollbild", "Vollbild", unten, () => { zeigeBlatt(blatt); $("b-vollbild").click(); });
-    const ex = el("div", "exportblatt", document.body);
-    for (const [ziel, ic, text] of [["x-csv", "table", "CSV (Werte)"], ["x-svg", "flows", "SVG (Diagramm)"], ["x-png", "bild", "PNG (Bild)"]]) {
-      knopf(ic, text, ex, () => { $(ziel).click(); zeigeBlatt("export"); });
-    }
-    document.addEventListener("pointerdown", (ev) => { if (blatt && !ev.target.closest(".unten, .exportblatt, .steuerung, #wz")) zeigeBlatt(blatt); });
-    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && blatt) zeigeBlatt(blatt); });
+    handy();
     breite();
     const b = knopf("seitenleiste", "Positionen", null, () => { document.body.classList.toggle("ohne-positionen"); });
     b.id = "b-positionen";
     b.classList.add("spiegel");
     document.querySelector(".band-fest").prepend(b);
+  }
+
+  /* Smartphone: oben steht, was gezeigt wird, unten wohin man wechseln kann. Die Blätter lösen vorhandene Knöpfe aus. */
+  function handy() {
+    const nav = document.querySelector(".ansichten");
+    kontext = el("div", "kontext");
+    nav.prepend(kontext);
+    const wahl = el("button", "btn kontext-wahl", kontext);
+    wahl.type = "button";
+    wahl.setAttribute("aria-haspopup", "true");
+    el("span", "kontext-text", wahl);
+    wahl.appendChild(FF.icon("regler"));
+    wahl.addEventListener("click", () => zeigeBlatt("auswahl"));
+    knopf("search", "Suchen", kontext, () => {
+      if (document.body.dataset.ansicht !== "fluss") ansicht("fluss");
+      if (blatt !== "werkzeug") zeigeBlatt("werkzeug");
+      $("w-suche").focus();
+    }).classList.add("icon");
+
+    unten = el("nav", "unten", document.body);
+    for (const [v, ic, text] of [["fluss", "flows", "Flüsse"], ["zeit", "chart", "Verlauf"], ["welt", "globus", "Karte"]]) {
+      const b = knopf(ic, text, unten, () => { if (blatt) zeigeBlatt(blatt); ansicht(v); });
+      b.dataset.v = v;
+    }
+    for (const [name, ic, text] of [["ansichten", "layers", "Ansichten"], ["mehr", "regler", "Mehr"]]) {
+      const b = knopf(ic, text, unten, () => zeigeBlatt(name));
+      b.dataset.blatt = name;
+      b.setAttribute("aria-expanded", "false");
+    }
+
+    const ansichten = el("div", "blatt blatt-ansichten", document.body);
+    const mehr = el("div", "blatt blatt-mehr", document.body);
+    const klick = (id) => () => { zeigeBlatt(blatt); $(id).click(); };
+    knopf("layers", "Werkzeuge", mehr, () => zeigeBlatt("werkzeug")).classList.add("nur-fluss");
+    knopf("vollbild", "Vollbild", mehr, klick("b-vollbild")).classList.add("nur-fluss");
+    knopf("table", "CSV (Werte)", mehr, klick("x-csv")).classList.add("nur-fluss");
+    knopf("flows", "SVG (Diagramm)", mehr, klick("x-svg")).classList.add("nur-fluss");
+    knopf("bild", "PNG (Bild)", mehr, klick("x-png")).classList.add("nur-fluss");
+    knopf("undo", "Rückgängig", mehr, klick("b-zurueck")).classList.add("nur-quer");
+    knopf("redo", "Wiederholen", mehr, klick("b-vor"));
+    knopf("link", "Link kopieren", mehr, klick("b-teilen"));
+    knopf("moon", "Hell oder dunkel", mehr, klick("b-thema"));
+    knopf("globus", "Deutsch / English", mehr, klick("b-sprache"));
+    knopf("help", "Anleitung", mehr, klick("b-hilfe"));
+
+    document.addEventListener("pointerdown", (ev) => { if (blatt && !ev.target.closest(".unten, .blatt, .steuerung, #wz, .kontext")) zeigeBlatt(blatt); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && blatt) zeigeBlatt(blatt); });
+  }
+  function ansicht(v) {
+    const b = document.querySelector(`#s-ansicht [data-v="${v}"]`);
+    if (b) b.click();
+    window.scrollTo(0, 0);
+  }
+  /* Kopfzeile und Leiste dem aktuellen Stand angleichen */
+  function angleichen() {
+    const gewaehlt = (id) => { const b = $(id).querySelector('[aria-checked="true"]'); return b ? b.textContent.trim() : ""; };
+    const land = $("w-land").selectedOptions[0];
+    const v = document.body.dataset.ansicht;
+    kontext.querySelector(".kontext-text").textContent = [land && land.textContent, gewaehlt("s-bereich"), gewaehlt("f-jahr")].filter(Boolean).join(" · ");
+    const blattA = document.querySelector(".blatt-ansichten");
+    for (const q of document.querySelectorAll("#s-ansicht button")) {
+      let b = blattA.querySelector(`[data-v="${q.dataset.v}"]`);
+      if (!b) {
+        b = el("button", "btn", blattA);
+        b.type = "button";
+        b.dataset.v = q.dataset.v;
+        b.addEventListener("click", () => { zeigeBlatt(blatt); ansicht(q.dataset.v); });
+      }
+      b.replaceChildren(...[...q.childNodes].map((n) => n.cloneNode(true)));
+      b.setAttribute("aria-pressed", String(q.dataset.v === v));
+    }
+    const haupt = ["fluss", "zeit", "welt"].includes(v);
+    for (const b of unten.children) {
+      if (b.dataset.v) { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+      else if (b.dataset.blatt === "ansichten") b.classList.toggle("hier", !haupt);
+    }
+    for (const e of document.querySelectorAll(".unten [data-text], .blatt-mehr [data-text], .kontext [data-text], #b-positionen [data-text]")) {
+      e.textContent = FF.t(e.dataset.text);
+      const b = e.closest("button");
+      b.title = e.textContent;
+      b.setAttribute("aria-label", e.textContent);
+    }
   }
 
   /* Detailbereich breiter oder schmaler: am linken Rand ziehen, oder Alt + Pfeil links/rechts */
@@ -182,18 +253,12 @@
 
   FF.rahmen = {
     start: baue,
+    kontext: angleichen,
     /* info: { texte: [Statusangaben], graph, wert(k), waehle(k), ausblenden(k) } */
     stand(info) {
       zuletzt = info;
       status.replaceChildren(...info.texte.filter(Boolean).map((x) => el("span", null, null, x)));
       positionen();
-      for (const e of document.querySelectorAll(".unten [data-text], .exportblatt [data-text], #b-positionen [data-text]")) {
-        e.textContent = FF.t(e.dataset.text);
-        const b = e.closest("button");
-        b.title = e.textContent;
-        b.setAttribute("aria-label", e.textContent);
-      }
-      for (const b of unten.children) if (b.dataset.blatt && b.dataset.blatt !== "auswahl") b.disabled = document.body.dataset.ansicht !== "fluss";
     }
   };
 })(window.FF = window.FF || {});

@@ -269,8 +269,9 @@
     const C = farben();
     const flaeche = huelle.querySelector(".zf") || huelle;
     // So eng wie lesbar: Die Fläche staucht und dehnt sich mit dem Fenster und den Details, statt zu rollen
-    const minSp = opt.minSpalte || (window.innerWidth < 700 ? 150 : 110);
     const ncol = Math.max(1, graph.spalten.length + (graph.knoten.some((k) => k.col < 0) ? 1 : 0));
+    // Schmal: bis zu drei Spalten passen auf den Bildschirm, mehr rollen waagrecht
+    const minSp = opt.minSpalte || (window.innerWidth < 700 ? (ncol <= 3 ? 100 : 140) : 110);
     const Wbasis = Math.max(huelle.clientWidth - 2, ncol * minSp);
     const W = Wbasis;
     const H = opt.hoehe;

@@ -43,6 +43,15 @@
     let gemerkt = null;
     try { gemerkt = JSON.parse(localStorage.getItem(SPEICHER) || localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { gemerkt = null; }
     Z = ausAdresse(FF.adresse.lies(FF.adresse.aktuelle()), pruefeZustand(gemerkt));
+    // Am Smartphone einmalig: früher gemerkte, unveränderte Standardsichten zugunsten der zugeklappten verwerfen
+    if (SCHMAL && !Z.handy) {
+      for (const [id, s] of Object.entries(Z.sicht)) {
+        const ds = FF.verbund.finde(id);
+        if (ds && Object.entries(ds.dims).every(([d, v]) => String(s.offen[d] || []) === String(v.offen || []))
+          && !s.fokus && !s.aus.length && !Object.values(s.versteckt).flat().length && !Object.values(s.gruppen).flat().length) delete Z.sicht[id];
+      }
+      Z.handy = true;
+    }
   }
   const adresse = (z) => FF.adresse.aus(z, STANDARD(), (id) => standardSicht(FF.verbund.finde(id)));
   /* Ein Link zeigt überall dasselbe: Was er nicht nennt, hat den Standardwert. Nur persönliche Einstellungen (Design, Zoom,
@@ -107,9 +116,11 @@
     z.szp = z.szp === true;
     return z;
   }
+  /* Am Smartphone beginnt jede Gliederung zugeklappt: Nur dann passt das Diagramm auf den Bildschirm */
+  const SCHMAL = matchMedia("(max-width: 700px)").matches;
   function standardSicht(ds) {
     const offen = {};
-    for (const [d, v] of Object.entries(ds.dims)) offen[d] = (v.offen || []).slice();
+    for (const [d, v] of Object.entries(ds.dims)) offen[d] = SCHMAL ? [] : (v.offen || []).slice();
     return { offen, versteckt: {}, gruppen: {}, aus: [], fokus: null };
   }
   function pruefeSicht(ds, s) {
@@ -1437,6 +1448,7 @@
       $("ansicht-fehlt").textContent = t("Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.", { land: landName(Z.land) });
     }
     FF.band.stand(Z.ansicht, Z.tabelle, !$("ansicht-fehlt").hidden);
+    FF.rahmen.kontext();
     vollbildKlassen();
     kennzahlenZeigen();
     farbModusKnopf();
