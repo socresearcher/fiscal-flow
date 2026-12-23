@@ -62,6 +62,9 @@
     const nav = document.querySelector(".ansichten");
     kontext = el("div", "kontext");
     nav.prepend(kontext);
+    // Das Land ist in jeder Ansicht direkt wählbar; das Feld spiegelt die Auswahl im Menü
+    const land = el("select", "kontext-land", kontext);
+    land.addEventListener("change", () => { $("w-land").value = land.value; $("w-land").dispatchEvent(new Event("change")); });
     const wahl = el("button", "btn kontext-wahl", kontext);
     wahl.type = "button";
     wahl.setAttribute("aria-haspopup", "true");
@@ -102,9 +105,12 @@
   /* Kopfzeile und Leiste dem aktuellen Stand angleichen */
   function angleichen() {
     const gewaehlt = (id) => { const b = $(id).querySelector('[aria-checked="true"]'); return b ? b.textContent.trim() : ""; };
-    const land = $("w-land").selectedOptions[0];
-    const v = document.body.dataset.ansicht;
-    kontext.querySelector(".kontext-text").textContent = [land && land.textContent, gewaehlt("s-bereich"), $("f-jahr").hidden ? "" : $("w-jahr").value].filter(Boolean).join(" · ");
+    const v = document.body.dataset.ansicht, land = kontext.querySelector(".kontext-land");
+    land.replaceChildren(...[...$("w-land").children].map((x) => x.cloneNode(true)));
+    land.value = $("w-land").value;
+    land.setAttribute("aria-label", FF.t("Land"));
+    const teile = [$("s-bereich").hidden ? "" : gewaehlt("s-bereich"), $("f-jahr").hidden ? "" : $("w-jahr").value].filter(Boolean);
+    kontext.querySelector(".kontext-text").textContent = teile.join(" · ") || FF.t("Auswahl");
     const blattA = document.querySelector(".blatt-ansichten");
     for (const q of document.querySelectorAll("#s-ansicht button")) {
       let b = blattA.querySelector(`[data-v="${q.dataset.v}"]`);

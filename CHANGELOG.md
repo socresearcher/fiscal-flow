@@ -8,6 +8,33 @@ How the numbers are used here: major for changes that break saved links or remov
 views or data, patch for corrections only. Versions 2.1.0 to 2.5.0 were numbered afterwards on 23 December 2026: they had
 been published without an entry of their own and carried running file numbers from 2.0.1 to 2.0.25, which were not versions.
 
+## [2.7.0] - 2026-12-23
+
+### Added
+
+- Amounts in the flow diagram and over time can be shown in real terms, at 2025 prices: adjusted with the GDP deflator or with consumer prices (HICP). In the address: `unit=real-gdp` or `unit=real-cpi`.
+- Planning, new topic “Prices and purchasing power” for 30 countries and the EU: inflation (HICP, national CPI, GDP deflator) with the Commission forecast to 2028, prices of energy, electricity, gas, motor fuels, food, rents and services, energy prices in cents per kilowatt-hour, weekly fuel prices, long-term interest rates, and nominal next to real values of GDP, wages, social benefits, revenue and expenditure.
+- Price shock scenario: follows higher energy prices or interest rates through consumer prices, wages, businesses and households by income to the public budget. Each step is labelled as official data, model calculation or own assumption. The result can be shown in the flow diagram and carried into the debt path.
+- Climate view for all 30 countries (before: Austria and Germany). Data of a country are loaded when it is selected. Gaps in the source are named: Switzerland ends in 2023 and Iceland in 2024 for emissions by activity, Iceland has no published footprint, Sweden 2022 lacks part of the energy sources.
+- Export as SVG, PNG and CSV also in the planning, climate and time views, with title, legend and sources in the image.
+- Preview image and description when a link to the app is shared.
+
+### Changed
+
+- The country can be changed in every view, on every device, in the same place, and is kept when the view changes. On the map, selecting one of the 30 countries changes it everywhere.
+- Emissions by domestic source show the difference to the official total as a row of its own instead of leaving it out.
+- Labels in the flow diagram use two lines where there is room, so fewer names are cut off on narrow screens.
+- Smartphone: tables in the planning, climate and sources views appear as cards, country details on the map as a sheet at the bottom. Medium windows need one row less for the controls.
+- The comparison country in planning links is also accepted in lower case (`with=fr`).
+
+### Fixed
+
+- Simulating an item in the flow diagram stopped the rest of the page from updating: the list of changes stayed empty and the SVG and PNG export was disabled. A new check (`tools/check-names.js`) finds this kind of error before publication.
+
+### Removed
+
+- Unused markup and styles of the former toolbar.
+
 ## [2.6.0] - 2026-12-23
 
 ### Added

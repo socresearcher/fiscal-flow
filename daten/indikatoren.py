@@ -44,6 +44,22 @@ AMECO = {
     "zinssatz": ("haushalt", "1.0.0.0.AYIGD", "prozent", -1, "Durchschnittszins der Staatsschuld", "Implicit interest rate on government debt"),
     "bip_mrd": ("wirtschaft", "1.0.99.0.UVGD", "mrd", 0, "BIP, nominal", "GDP, nominal"),
     "bip_real": ("wirtschaft", "1.1.0.0.OVGD", "roh", 1, "BIP, real", "GDP, real"),
+    # Indexreihen: Für die Anzeige werden Jahresänderungen daraus (AENDERUNG); daten/preise.py nutzt sie als Preisbereinigung
+    "hvpi_ix": ("intern", "1.0.0.0.ZCPIH", "roh", 0, "", ""),
+    "vpi_ix": ("intern", "3.0.0.0.ZCPIN", "roh", 0, "", ""),
+    "deflator_ix": ("intern", "3.1.0.0.PVGD", "roh", 0, "", ""),
+    "deflator_eur_ix": ("intern", "3.1.99.0.PVGD", "roh", 0, "", ""),
+    "lohn_ix": ("intern", "1.0.0.0.HWCDW", "roh", 0, "", ""),
+    "lohn_eur": ("intern", "1.0.99.0.HWCDW", "roh", 0, "", ""),
+    "sozial_mrd": ("intern", "1.0.99.0.UYTGH", "roh", 0, "", ""),
+    "lohn_real_ix": ("intern", "3.1.0.0.RWCDC", "roh", 0, "", ""),
+}
+# Jahresänderungen in Prozent aus den Indexreihen: Kennung → (Indexreihe, Wirkung, deutsch, englisch)
+AENDERUNG = {
+    "vpi": ("vpi_ix", 0, "Inflation (nationaler VPI)", "Inflation (national CPI)"),
+    "deflator": ("deflator_ix", 0, "Preisanstieg der Wirtschaftsleistung (BIP-Deflator)", "Price change of economic output (GDP deflator)"),
+    "lohn": ("lohn_ix", 0, "Arbeitnehmerentgelt je Beschäftigten, nominal", "Compensation per employee, nominal"),
+    "lohn_real": ("lohn_real_ix", 1, "Arbeitnehmerentgelt je Beschäftigten, real (Preise des privaten Konsums)", "Compensation per employee, real (private consumption prices)"),
 }
 # Kennung: (Gruppe, Datensatz, Auswahl, Einheit, Wirkung, deutsch, englisch)
 REIHEN = {
@@ -57,7 +73,16 @@ REIHEN = {
     "investitionen": ("wirtschaft", "nama_10_gdp", "unit=PC_GDP&na_item=P51G", "bip", 1, "Bruttoanlageinvestitionen", "Gross fixed capital formation"),
     "forschung": ("wirtschaft", "rd_e_gerdtot", "unit=PC_GDP&sectperf=TOTAL", "bip", 1, "Ausgaben für Forschung und Entwicklung", "Research and development expenditure"),
     "leistungsbilanz": ("wirtschaft", "tipsbp20", "unit=PC_GDP&partner=WRL_REST", "bip", 0, "Leistungsbilanzsaldo", "Current account balance"),
-    "inflation": ("wirtschaft", "prc_hicp_aind", "unit=RCH_A_AVG&coicop=CP00", "prozent", 0, "Inflation (HVPI)", "Inflation (HICP)"),
+    "inflation": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=TOTAL", "prozent", 0, "Inflation (HVPI)", "Inflation (HICP)"),
+    "p_energie": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=NRG", "prozent", 0, "Energie (HVPI)", "Energy (HICP)"),
+    "p_strom": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=CP0451", "prozent", 0, "Strom (HVPI)", "Electricity (HICP)"),
+    "p_gas": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=CP0452", "prozent", 0, "Gas (HVPI)", "Gas (HICP)"),
+    "p_sprit": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=CP0722", "prozent", 0, "Treibstoffe (HVPI)", "Motor fuels (HICP)"),
+    "p_nahrung": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=FOOD", "prozent", 0, "Nahrung, Alkohol und Tabak (HVPI)", "Food, alcohol and tobacco (HICP)"),
+    "p_miete": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=CP041", "prozent", 0, "Mieten (HVPI)", "Rents (HICP)"),
+    "p_dienste": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=SERV", "prozent", 0, "Dienstleistungen (HVPI)", "Services (HICP)"),
+    "p_kern": ("preise", "prc_hicp_ainr", "unit=RCH_A_AVG&coicop18=TOT_X_NRG_FOOD", "prozent", 0, "Kerninflation, ohne Energie und Nahrung", "Core inflation, excluding energy and food"),
+    "zins_lang": ("preise", "irt_lt_mcby_a", "", "prozent", 0, "Rendite zehnjähriger Staatsanleihen", "Ten-year government bond yield"),
     "beschaeftigung": ("arbeit", "lfsi_emp_a", "indic_em=EMP_LFS&sex=T&age=Y20-64&unit=PC_POP", "prozent", 1, "Beschäftigungsquote, 20 bis 64 Jahre", "Employment rate, ages 20 to 64"),
     "beschaeftigung_f": ("arbeit", "lfsi_emp_a", "indic_em=EMP_LFS&sex=F&age=Y20-64&unit=PC_POP", "prozent", 1, "Beschäftigungsquote der Frauen", "Employment rate of women"),
     "beschaeftigung_55": ("arbeit", "lfsi_emp_a", "indic_em=EMP_LFS&sex=T&age=Y55-64&unit=PC_POP", "prozent", 1, "Beschäftigungsquote, 55 bis 64 Jahre", "Employment rate, ages 55 to 64"),
@@ -169,7 +194,7 @@ def wuerfel(ordner, name, frei=()):
     return aus
 
 
-def ameco(ordner):
+def ameco(ordner, jahre=JAHRE):
     aus = {}
     with open(ordner / "ameco_auszug.csv", encoding="utf-8") as f:
         for z in csv.DictReader(f, delimiter=";"):
@@ -177,7 +202,7 @@ def ameco(ordner):
             for k, v in AMECO.items():
                 for land, iso in ISO3.items():
                     if code == f"{iso}.{v[1]}":
-                        for j in JAHRE:
+                        for j in jahre:
                             w = (z.get(str(j)) or "").strip()
                             if w and w != "NA":
                                 aus[k, land, j] = float(w)
@@ -210,6 +235,23 @@ def main():
                 werte.setdefault(k, {}).setdefault(land, [None] * len(JAHRE))[j - JAHRE[0]] = w
                 if f:
                     zeichen.setdefault(k, {}).setdefault(land, {})[str(j)] = f
+
+    # Jahresänderungen aus den Indexreihen von AMECO; die Indexreihen selbst liest daten/preise.py
+    def aenderung(r):
+        return [None] + [round((b / a - 1) * 100, 3) if a and b else None for a, b in zip(r, r[1:])]
+    hvpi_am = {l: aenderung(r) for l, r in werte["hvpi_ix"].items()}
+    for k, (quelle, *_) in AENDERUNG.items():
+        werte[k] = {l: aenderung(r) for l, r in werte[quelle].items() if any(aenderung(r))}
+    for k in [k for k, v in AMECO.items() if v[0] == "intern"]:
+        werte.pop(k)
+    # Inflation: ausgewiesene Werte von Eurostat, Prognosejahre aus dem HVPI der Kommission; dieselbe Größe, daher Gegenprobe
+    for land, r in hvpi_am.items():
+        ziel = werte["inflation"].setdefault(land, [None] * len(JAHRE))
+        for i, j in enumerate(JAHRE):
+            if j >= PROGNOSE_AB:
+                ziel[i] = r[i]
+            elif None not in (r[i], ziel[i]):
+                pruefe(f"{land} {j} Inflation AMECO = Eurostat", r[i], ziel[i], 0.15, streng=False)
 
     # Gegenproben: Definitionen innerhalb von AMECO, dann AMECO gegen Eurostat (gleiche Meldung, anderer Datenstand möglich)
     for land in laender:
@@ -278,6 +320,8 @@ def main():
     for k, v in AMECO.items():
         if k in werte:
             meta[k] = {"gruppe": v[0], "einheit": v[2], "wirkung": v[3], "de": v[4], "en": v[5], "quelle": "AMECO", "code": v[1].split(".")[-1]}
+    for k, v in AENDERUNG.items():
+        meta[k] = {"gruppe": "preise", "einheit": "prozent", "wirkung": v[1], "de": v[2], "en": v[3], "quelle": "AMECO", "code": AMECO[v[0]][1].split(".")[-1]}
     for k, v in REIHEN.items():
         if k in werte:
             meta[k] = {"gruppe": v[0], "einheit": v[3], "wirkung": v[4], "de": v[5], "en": v[6], "quelle": "Eurostat", "code": v[1]}
@@ -285,6 +329,8 @@ def main():
     for k, m in meta.items():
         m["ohne"] = [l for l in LAENDER if l not in werte[k]]
         werte[k] = {l: [None if x is None else round(x, 3) for x in r] for l, r in werte[k].items()}
+    # „Inflation“ zuerst, dann die übrigen Preisreihen in der Reihenfolge der Tabellen oben
+    meta = dict(sorted(meta.items(), key=lambda x: (x[1]["gruppe"] == "preise", x[1]["quelle"] == "AMECO")))
     paket = {
         "erstellt": date.today().isoformat(), "stand": (ordner / "stand.txt").read_text(encoding="utf-8").strip() if (ordner / "stand.txt").exists() else STAND, "amecoStand": AMECO_STAND, "prognoseAb": PROGNOSE_AB, "jahre": JAHRE,
         "reihen": meta, "werte": werte, "zeichen": zeichen,

@@ -33,11 +33,11 @@ gaps with the reason. Last build: 2,572 dataset-years, 398 gaps, 44,992 checks o
 
 | Office | Data | Licence and attribution |
 |---|---|---|
-| European Commission, Directorate-General for Economic and Financial Affairs | [AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en), autumn 2026 forecast (file of 27 November 2026): debt, balance, primary and structural balance, revenue, expenditure, interest, implicit interest rate, GDP; 1995–2028 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: AMECO, European Commission |
-| Eurostat | `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pc`, `nama_10_lp_ulc`, `rd_e_gerdtot`, `tipsbp20`, `prc_hicp_aind`, `lfsi_emp_a`, `une_rt_a`, `earn_nt_taxwedge`, `ilc_di01`, `ilc_di11`, `ilc_di12`, `ilc_di12b`, `ilc_di12c`, `ilc_li02`, `ilc_li03`, `ilc_li10`, `ilc_peps01n`, `icw_tax_03`, `icw_tax_06`, `icw_res_02`, `spr_exp_pens`, `demo_pjanind`, `demo_find`, `demo_mlexpec`, `proj_25ndbi`, `sdg_13_10`, `nrg_ind_ren`, `nrg_ind_ei`, `nrg_ind_id`, `env_ac_tax`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+| European Commission, Directorate-General for Economic and Financial Affairs | [AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en), autumn 2026 forecast (file of 27 November 2026): debt, balance, primary and structural balance, revenue, expenditure, interest, implicit interest rate, GDP, deflators, consumer prices, compensation per employee, social benefits; 1995–2028 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: AMECO, European Commission |
+| Eurostat | `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pc`, `nama_10_lp_ulc`, `rd_e_gerdtot`, `tipsbp20`, `prc_hicp_aind`, `prc_hicp_ainr`, `irt_lt_mcby_a`, `lfsi_emp_a`, `une_rt_a`, `earn_nt_taxwedge`, `ilc_di01`, `ilc_di11`, `ilc_di12`, `ilc_di12b`, `ilc_di12c`, `ilc_li02`, `ilc_li03`, `ilc_li10`, `ilc_peps01n`, `icw_tax_03`, `icw_tax_06`, `icw_res_02`, `spr_exp_pens`, `demo_pjanind`, `demo_find`, `demo_mlexpec`, `proj_25ndbi`, `sdg_13_10`, `nrg_ind_ren`, `nrg_ind_ei`, `nrg_ind_id`, `env_ac_tax`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
 
 `python daten/indikatoren.py` builds `app/daten/indikatoren.js` (`--laden` fetches the files again; from AMECO only the
-lines used are kept, verbatim). 7,316 checks, 0 deviations; `daten/indikatoren_pruefung.csv` lists 24 differences between
+lines used are kept, verbatim). 8,174 checks, 0 deviations; `daten/indikatoren_pruefung.csv` lists 24 differences between
 sources that are shown, not adjusted (mainly the EU debt ratio, which AMECO does not adjust for loans between governments).
 
 What is official and what is calculated:
@@ -55,6 +55,42 @@ What is official and what is calculated:
   2020) and full pass-through. For other measures the app states that comparable data are missing.
 - Missing: Switzerland has no AMECO debt forecast, so there is no projection. Structural balance and current account are
   missing for Norway, Iceland and Switzerland; tax burden by quintile for IS, NO, CH (VAT) and IS, NO, CH (direct taxes).
+
+## Prices, real values and price shock
+
+| Office | Data | Licence and attribution |
+|---|---|---|
+| European Commission | AMECO, autumn 2026 forecast: GDP deflator in national currency and in euros, harmonised and national consumer price index, compensation per employee, social benefits | CC BY 4.0. Source: AMECO, European Commission |
+| European Commission, Directorate-General for Energy | [Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en), price history: Euro-super 95 and diesel with and without taxes, weekly; only these columns are kept | CC BY 4.0 ([legal notice](https://commission.europa.eu/legal-notice_en)). Source: Weekly Oil Bulletin, European Commission |
+| Eurostat | `prc_hicp_minr`, `prc_hicp_iw`, `prc_hicp_ainr`, `nrg_pc_202` to `nrg_pc_205`, `hbs_str_t223`, `naio_10_cp16`, `nama_10_gdp`, `gov_10a_taxag`, `gov_10dd_rmd`, `gov_10dd_edpt1`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+
+`python daten/preise.py` builds `app/daten/preise.js`: 1,277 checks, 0 deviations; `daten/preise_pruefung.csv` lists 17 notes.
+`tools/check-planung.js` recomputes the real values and the scenario independently. The consumer prices of the national offices
+(such as Statistics Austria) are used as reported to Eurostat and in AMECO, not from their own publications.
+
+**Real values.** Amount × index of 2025 / index of the year. Shares of the total or of GDP do not change.
+
+- GDP deflator: how much economic output stands behind an amount. Consumer prices (HICP): what households could buy with it.
+- All amounts in the app are in euros. For countries with their own currency both indices therefore also contain the change of
+  the exchange rate. Growth in real terms is then close to growth in national currency at constant prices.
+- Without an index for a year there is no real value; the year stays empty.
+- Real GDP growth from the app's values matches the official rate within 0.3 points in 868 of 891 country-years. The other 23
+  (BG, HR, LV, NO, IS, CH) differ by up to 3.3 points, probably because the national accounts and AMECO have different data vintages. They
+  are printed by `tools/check-planung.js` and not adjusted.
+
+**Price shock.** A static calculation with unchanged quantities; the formulas are at the top of `app/js/preise.js`.
+
+- Official: weights of energy in the HICP, energy purchases by industry (use tables), energy share of consumption by income quintile
+  (household budget survey 2020), revenue and expenditure of the latest complete year, debt maturing within a year.
+- Own assumptions, all adjustable: price change, pass-through by businesses, wage and benefit adjustment, interest rates, real output.
+  Real output is set separately and not derived from the price increase. The app quotes an ECB simulation as orientation.
+- Model calculation: consumer prices, business costs, taxes, contributions, public expenditure and nominal GDP. Energy taxes are levied per quantity
+  and therefore do not rise with the price. The extra cost of energy counts as a payment abroad.
+- The preset “as in 2022” uses the highest annual price increase of household energy in that country and motor fuels of the same year.
+- Not included: lower consumption, price caps and relief packages, bracket creep, extra profits of domestic energy producers.
+- Missing: use tables for IE, LT, LU, MT, IS, CH (business costs and the government's own energy bill are left out, so inflation is a lower
+  bound); household budgets for IT, IS, CH; debt maturity for HU, LU, NO, IS, CH; fuel prices for NO, IS, CH.
+- Some industries are confidential in the use tables. A table is used only if at least 95% of energy purchases are published by industry.
 
 ## Follow-on costs (part of the planning view)
 
@@ -120,7 +156,22 @@ Definitions and comparability:
   notes of the country. Ireland publishes a statistical discrepancy between the GDP approaches.
 - Gaps stay gaps: functions of government mostly end in 2024 and social protection ends in 2024;
   Denmark has revenue by type only up to 2023, Bulgaria sector accounts only up to 2022.
-- Bridges, scenarios, the full chain and the climate view exist only for Austria and Germany.
+- Bridges, scenarios and the full chain exist only for Austria and Germany.
+
+## Climate view (since 1.8.0, all 30 countries since 2.7.0)
+
+`daten/umwelt.py` builds `app/daten/umwelt.js` and one file per country in `app/daten/umwelt/`. It reads the Eurostat
+responses in `daten/quellen/Original/Umwelt/`; `--laden` fetches them again.
+
+| Source | Content | Terms |
+|---|---|---|
+| Eurostat | `env_ac_ainah_r2` (emissions by economic activity and households), `env_air_gge` (greenhouse gas inventory), `env_ac_ghgfp` (footprint), `nama_10_gdp`, `demo_gind`, `proj_25np` (population projection), `nrg_ind_ei`, `nrg_ind_ren`; retrieved 23 December 2026 | CC BY 4.0. Source: Eurostat |
+
+- Activities and households must add up to the published total, and inventory sources to the national total. The remainder
+  of the inventory (indirect CO₂ and emissions not allocated by the source) is shown as a row, not distributed.
+- Emissions by activity end in 2023 for Switzerland and in 2024 for Iceland. Iceland has no published footprint.
+  For Sweden in 2022, Eurostat does not report about 6 million tonnes from energy by source; the app says so.
+- The pathway to 2050 is a calculation from annual rates the user sets, not a forecast.
 
 ## Full chain (since 1.7.0)
 

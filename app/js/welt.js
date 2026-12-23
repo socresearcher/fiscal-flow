@@ -14,11 +14,13 @@
   const TEMPO = 5; // Grad je Sekunde: ein Umlauf in gut einer Minute
   let lauf = 0, male = null, zuletzt = 0;
   const breit = () => window.matchMedia("(min-width: 861px)").matches;
-  /* Land der Detailkarte: ohne eigene Wahl auf breiten Fenstern Österreich, auf schmalen geschlossen */
-  const gewaehlt = () => (zust().d == null ? (breit() ? "AUT" : "") : zust().d);
-  // Vorausgewählt ist Österreich (Hervorhebung, Handelsströme), auch wo die Karte zunächst geschlossen bleibt
-  const fokus = () => (zust().d == null ? "AUT" : zust().d);
-  let ziel, Z, aendern, laden = null, rangOffen = false, gedreht = null;
+  /* Land der Detailkarte: ohne eigene Wahl auf breiten Fenstern das Land der App, auf schmalen geschlossen */
+  const gewaehlt = () => (zust().d == null ? (breit() ? ISO[Z.land] : "") : zust().d);
+  // Hervorgehoben ist immer ein Land: das der ganzen App oder eines, das es nur auf der Karte gibt
+  const fokus = () => zust().d || ISO[Z.land];
+  // Verglichen wird, solange nichts gewählt ist, nur das Land der App
+  const verglichen = () => zust().l || [ISO[Z.land]];
+  let ziel, Z, aendern, laden = null, rangOffen = false, gedreht = "AUT";
 
   const h = (tag, klasse, text, eltern) => {
     const e = document.createElement(tag);
@@ -42,6 +44,7 @@
   let namen = null;
   const EU_ISO = { AUT: "AT", BEL: "BE", BGR: "BG", HRV: "HR", CYP: "CY", CZE: "CZ", DNK: "DK", DEU: "DE", EST: "EE", FIN: "FI", FRA: "FR", GRC: "EL", HUN: "HU", IRL: "IE",
     ITA: "IT", LVA: "LV", LTU: "LT", LUX: "LU", MLT: "MT", NLD: "NL", POL: "PL", PRT: "PT", ROU: "RO", SVK: "SK", SVN: "SI", ESP: "ES", SWE: "SE", NOR: "NO", ISL: "IS", CHE: "CH" };
+  const ISO = Object.fromEntries(Object.entries(EU_ISO).map(([iso, l]) => [l, iso]));
   function landName(iso) {
     if (iso === "EU27") return t("Europäische Union (27)");
     const sp = FF.sprache.aktuell();
@@ -127,8 +130,8 @@
   const zust = () => Z.welt;
   function umschaltenLand(iso) {
     if (!D().laender[iso]) return;
-    const l = zust().l.filter((x) => x !== iso);
-    if (l.length === zust().l.length) { l.push(iso); if (l.length > MAX) l.shift(); }
+    const l = verglichen().filter((x) => x !== iso);
+    if (l.length === verglichen().length) { l.push(iso); if (l.length > MAX) l.shift(); }
     zust().l = l;
     aendern();
   }
@@ -152,10 +155,12 @@
   }
   function oeffne(iso, hinrollen) {
     zust().d = iso;
+    if (EU_ISO[iso]) Z.land = EU_ISO[iso]; // gilt damit in allen Ansichten
     const m = iso && mitte(iso);
     // Ein gewähltes Land dreht sich nach vorne und bleibt dort stehen; Schließen setzt die Drehung fort
     if (hinrollen && m) { sicht.lon = m[0]; sicht.lat = Math.max(-60, Math.min(60, m[1])); }
     sicht.ruhtBis = iso ? Infinity : 0;
+    if (iso) gedreht = iso;
     aendern();
   }
 
@@ -365,7 +370,7 @@
       const land = window.FF_KARTE.find((l) => l.i === iso) || (ring && { r: ring });
       if (land) rahmen.push([s("path", { class: "welt-umriss " + art }, ebene), land]);
     };
-    for (const iso of zust().l) if (iso !== fokus()) rahme(iso, "vergleich");
+    for (const iso of verglichen()) if (iso !== fokus()) rahme(iso, "vergleich");
     if (fokus()) { rahme(fokus(), "hof"); rahme(fokus(), "wahl"); }
     const zeiger = s("path", { class: "welt-umriss zeiger" }, ebene);
     let unter = null;
@@ -520,11 +525,11 @@
     zu.addEventListener("click", () => oeffne("", false));
     const knoepfe = h("div", "welt-chips", null, aside);
     const knopf = (text, fn) => { const b = h("button", "btn", text, knoepfe); b.type = "button"; b.addEventListener("click", fn); };
-    if (D().laender[iso]) knopf(zust().l.includes(iso) ? t("Aus dem Vergleich") : t("In den Vergleich"), () => umschaltenLand(iso));
+    if (D().laender[iso]) knopf(verglichen().includes(iso) ? t("Aus dem Vergleich") : t("In den Vergleich"), () => umschaltenLand(iso));
     const eigen = EU_ISO[iso];
     if (eigen) {
       knopf(t("Flussdiagramm öffnen"), () => { Z.land = eigen; Z.ansicht = "fluss"; aendern(); });
-      if (eigen === "AT" || eigen === "DE") knopf(t("Klima öffnen"), () => { Z.land = eigen; Z.ansicht = "umwelt"; aendern(); });
+      knopf(t("Klima öffnen"), () => { Z.land = eigen; Z.ansicht = "umwelt"; aendern(); });
     }
     for (const [gid, gname] of GRUPPEN) {
       const zeilen = D().kennzahlen.filter((x) => x.gruppe === gid).map((x) => [x, wert(x.id, iso, zust().j) || wert(x.id, iso, "neu")]).filter((x) => x[1]);
@@ -591,7 +596,7 @@
     a.rel = "noopener noreferrer";
   }
   function vergleich(box) {
-    const l = zust().l.filter((i) => D().laender[i]);
+    const l = verglichen().filter((i) => D().laender[i]);
     h("h2", null, t("Ländervergleich"), box);
     if (!l.length) { h("p", "klein", t("Land in der Rangliste wählen, oben oder in den Details hinzufügen: bis zu vier nebeneinander."), box); return; }
     const chips = h("div", "welt-chips", null, box);
@@ -650,7 +655,7 @@
       ["#", t("Land"), t(EINHEITEN[k.einheit]), t("Jahr")].forEach((x, i) => (h("th", i === 2 ? "zahl" : null, x, kopf).scope = "col"));
       const tb = h("tbody", null, null, tab);
       liste.slice().sort((a, b) => b[1].v - a[1].v).forEach(([iso, w], i) => {
-        const tr = h("tr", zust().l.includes(iso) ? "aktiv" : null, null, tb);
+        const tr = h("tr", verglichen().includes(iso) ? "aktiv" : null, null, tb);
         h("td", null, String(i + 1), tr);
         const b = h("button", "welt-name", landName(iso), h("td", null, null, tr));
         b.type = "button";
@@ -678,7 +683,7 @@
     sel.addEventListener("change", () => fn(sel.value));
   }
   function aufbauen() {
-    const fokus = document.activeElement && (ziel.contains(document.activeElement) || document.activeElement.closest(".welt-leiste")) ? document.activeElement.id : null;
+    const feld = document.activeElement && (ziel.contains(document.activeElement) || document.activeElement.closest(".welt-leiste")) ? document.activeElement.id : null;
     ziel.replaceChildren();
     if (!D().kennzahlen.some((k) => k.id === zust().k)) zust().k = "bip_kopf_kkp";
     const k = kennzahl(zust().k);
@@ -696,7 +701,7 @@
         (v) => { zust().n = +v; aendern(); });
     }
     const alle = Object.keys(D().laender).map((i) => [i, landName(i)]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell()));
-    auswahl(leiste, t("Land hinzufügen"), { id: "l", liste: [[null, [["", t("wählen …")]].concat(alle.filter((x) => !zust().l.includes(x[0])))]] }, "",
+    auswahl(leiste, t("Land hinzufügen"), { id: "l", liste: [[null, [["", t("wählen …")]].concat(alle.filter((x) => !verglichen().includes(x[0])))]] }, "",
       (v) => { if (v) umschaltenLand(v); });
     if (FF.band) FF.band.felder(leiste);
 
@@ -705,12 +710,12 @@
     if (zust().j === "neu") h("p", "klein welt-warnung", t("Die Länder zeigen verschiedene Jahre. Vor einem Vergleich die Jahresangabe prüfen."), ziel);
     if (!liste.length) h("p", "leer-box", t("Für dieses Jahr sind keine Werte veröffentlicht. Anderes Jahr wählen."), ziel);
     const offen = gewaehlt();
-    // Auch ein per Link oder Rückgängig gewähltes Land dreht sich nach vorne
-    if (zust().d && zust().d !== gedreht) {
-      const m = mitte(zust().d);
-      if (m) { sicht.lon = m[0]; sicht.lat = Math.max(-60, Math.min(60, m[1])); sicht.ruhtBis = Infinity; }
+    // Auch ein anderswo, per Link oder Rückgängig gewähltes Land dreht sich nach vorne
+    if (fokus() !== gedreht) {
+      const m = mitte(fokus());
+      if (m) { sicht.lon = m[0]; sicht.lat = Math.max(-60, Math.min(60, m[1])); sicht.ruhtBis = zust().d ? Infinity : 0; }
     }
-    gedreht = zust().d;
+    gedreht = fokus();
     const buehne = h("div", "welt-buehne" + (offen ? " mit-detail" : ""), null, ziel), haupt = h("div", "welt-haupt", null, buehne);
     karte(haupt, kl);
     legende(haupt, k, liste, kl);
@@ -721,7 +726,7 @@
     h("p", "klein", t("Grenzen: Natural Earth (gemeinfrei), vereinfacht; keine Aussage zu völkerrechtlichen Ansprüchen. Kleinstaaten fehlen auf der Karte, stehen aber in Auswahl und Rangliste."), ziel);
     vergleich(ziel);
     rangliste(ziel, k, liste);
-    if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
+    if (feld) document.getElementById(feld)?.focus({ preventScroll: true });
   }
 
   function skript(src) {
@@ -735,16 +740,20 @@
   }
   function zeichne(box, zustand, beiAenderung) {
     ziel = box; Z = zustand; aendern = beiAenderung;
+    // Ein in einer anderen Ansicht gewähltes Land gilt auch hier
+    if (EU_ISO[zust().d] && EU_ISO[zust().d] !== Z.land) zust().d = ISO[Z.land];
     if (window.FF_WELT && window.FF_KARTE) { aufbauen(); return; }
     ziel.replaceChildren();
     h("p", "leer-box", t("Kartendaten werden geladen …"), ziel);
     const v = document.querySelector('script[src*="js/welt.js"]').src.split("?")[1];
     laden = laden || Promise.all([skript("daten/welt.js?" + v), skript("daten/karte.js?" + v)]);
-    laden.then(() => { if (!ziel.hidden) aufbauen(); }, () => {
+    laden.then(() => { if (!ziel.hidden) aendern(); }, () => {
       laden = null;
       ziel.replaceChildren();
       h("p", "leer-box", t("Die Kartendaten konnten nicht geladen werden. Seite neu laden."), ziel);
     });
   }
-  FF.welt = { zeichne, zoome: (f) => { if (karte.zoome) karte.zoome(f); } };
+  /* Länder, die es nur auf der Karte gibt: [ISO3, Name]; leer, solange die Kartendaten nicht geladen sind */
+  const nurKarte = () => (D() ? Object.keys(D().laender).filter((i) => !EU_ISO[i]).map((i) => [i, landName(i)]).sort((a, b) => a[1].localeCompare(b[1], FF.sprache.aktuell())) : []);
+  FF.welt = { nurKarte, iso: (land) => ISO[land], land: (iso) => EU_ISO[iso], zeichne, zoome: (f) => { if (karte.zoome) karte.zoome(f); } };
 })(window.FF = window.FF || {});

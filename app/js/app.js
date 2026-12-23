@@ -31,7 +31,7 @@
   /* ───────── Zustand ───────── */
   const STANDARD = () => ({
     land: "AT", bereich: "staat", kette: { wirtschaft: "entstehung", staat: "cofog", sozial: "gesamtfluss" }, jahr: J[J.length - 1], jahrAuto: true, vgl: null,
-    einheit: "mrd", faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
+    einheit: "mrd", preise: null, faerbung: "kategorie", zwischen: true, intern: false, schwelle: 0, festerMassstab: true,
     ansicht: "fluss", zoom: 1, tabelle: false, zeitDim: {}, von: J[0], bis: J[J.length - 1],
     thema: null, simFarbe: "kategorie", sprache: "en", sicht: {}, details: true, legende: true, sz: {}, kombi: null, welt: null, gk: null, um: null, pl: null, szp: false,
   });
@@ -93,15 +93,17 @@
     if (!J.includes(z.von)) z.von = J[0];
     if (!J.includes(z.bis)) z.bis = J[J.length - 1];
     if (!["mrd", "anteil", "bip"].includes(z.einheit)) z.einheit = "mrd";
+    if (z.einheit !== "mrd" || !["bip", "hvpi"].includes(z.preise)) z.preise = null;
     if (!["richtung", "kategorie", "veraenderung"].includes(z.faerbung)) z.faerbung = "richtung";
     z.zoom = Math.min(4, Math.max(0.25, +z.zoom || 1));
     z.schwelle = [0, 0.005, 0.01, 0.02, 0.05].includes(+z.schwelle) ? +z.schwelle : 0;
     for (const k of ["zwischen", "intern", "festerMassstab", "tabelle", "details", "legende"]) z[k] = !!z[k];
-    const w = Object.assign({ k: "bip_kopf_kkp", j: "neu", p: "globus", l: ["AUT"], d: null, h: true }, z.welt);
+    const w = Object.assign({ k: "bip_kopf_kkp", j: "neu", p: "globus", l: null, d: null, h: true }, z.welt);
     if (typeof w.k !== "string") w.k = "bip_kopf_kkp";
     if (!/^(20\d\d|neu)$/.test(w.j)) w.j = "neu";
     if (!["karte", "globus"].includes(w.p)) w.p = "globus";
-    w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : [];
+    w.l = Array.isArray(w.l) ? w.l.filter((x) => /^[A-Z0-9]{2,4}$/.test(x)).slice(0, 4) : null;
+    if (w.l && w.l.join() === "AUT") w.l = null; // frühere Voreinstellung: folgt jetzt dem gewählten Land
     if (w.d != null && w.d !== "" && !/^[A-Z0-9]{2,4}$/.test(w.d)) w.d = null;
     w.h = w.h !== false;
     w.g = w.g === true;
@@ -178,13 +180,15 @@
 
   /* ───────── Datensätze und Ketten ───────── */
   const dsVon = (land, bereich) => P.datensaetze.find((d) => d.land === land && d.bereich === bereich);
-  const NUR_AT_DE = ["ueberleitung", "szenarien", "kette", "umwelt"];
+  const NUR_AT_DE = ["ueberleitung", "szenarien", "kette"];
   const mitNationalenQuellen = () => Z.land === "AT" || Z.land === "DE";
   const verbunden = () => !!Z.kombi && Z.ansicht === "fluss";
   function aktiveDs() {
-    if (verbunden()) return FF.verbund.teile(Z.land, Z.kombi);
-    return [dsVon(Z.land, Z.bereich)];
+    return (verbunden() ? FF.verbund.teile(Z.land, Z.kombi) : [dsVon(Z.land, Z.bereich)]).map(inPreisen);
   }
+  /* Real: dieselben Datensätze zu Preisen eines Jahres. Nur Flüsse und Verlauf; Quellen und Überleitungen bleiben nominal. */
+  const realGilt = () => !!Z.preise && Z.einheit === "mrd" && (Z.ansicht === "fluss" || Z.ansicht === "zeit");
+  const inPreisen = (ds) => (realGilt() ? FF.preise.real(ds, Z.preise) : ds);
   /* Datensätze, für die Gliederung, Ebenen und Suche gemeinsam gelten: verbunden nur der erste Teil */
   const leitDs = () => (verbunden() ? aktiveDs().slice(0, 1) : aktiveDs());
   const ketteFuer = (ds) => (ds.ketten.some((k) => k.id === Z.kette[ds.bereich]) ? Z.kette[ds.bereich] : ds.ketten[0].id);
@@ -312,8 +316,34 @@
     return J.filter((j) => alleJ.has(j));
   }
   function setzeJahr(j) { Z.jahr = j; Z.jahrAuto = false; alles(true); }
+  /* Eine Länderwahl für alle Ansichten. Die Karte kennt weitere Länder; sie stehen dort in einer zweiten Gruppe. */
+  function landWahl() {
+    const w = $("w-land"), fremd = Z.ansicht === "welt" ? FF.welt.nurKarte() : [];
+    optionen(w, laenderListe(), Z.land);
+    if (!fremd.length) return;
+    const g = h("optgroup"), k = h("optgroup");
+    g.label = t("in allen Ansichten");
+    k.label = t("nur auf der Karte");
+    g.append(...w.children);
+    for (const [iso, name] of fremd) h("option", null, name, k).value = NUR_KARTE + iso;
+    w.append(g, k);
+    const d = Z.welt.d;
+    w.value = d && !FF.welt.land(d) ? NUR_KARTE + d : Z.land;
+  }
+  const NUR_KARTE = "karte:";
+  function waehleLand(wahl) {
+    if (wahl.startsWith(NUR_KARTE)) Z.welt.d = wahl.slice(NUR_KARTE.length);
+    else {
+      Z.land = wahl;
+      // Auf der Karte öffnet eine Wahl die Angaben zum Land; sonst folgt sie, falls dort schon ein Land offen ist
+      if (Z.ansicht === "welt" || Z.welt.d) Z.welt.d = FF.welt.iso(wahl);
+    }
+    auswahl.clear();
+    detail = null;
+    alles();
+  }
   function steuerleiste() {
-    optionen($("w-land"), laenderListe(), Z.land);
+    landWahl();
     for (const id of ["s-bereich"]) {
       segment($(id), uebersetzt(BEREICHE), Z.bereich, waehleBereich);
       for (const b of $(id).children) {
@@ -372,7 +402,6 @@
       for (const b of $("s-bereich").children) b.disabled = true;
       $("s-bereich").title = t("Der Weltvergleich hat eigene Auswahlfelder");
     }
-    $("w-land").disabled = welt;
     // Die Gesamtkette umfasst alle Bereiche eines Landes
     const gesamt = Z.ansicht === "kette";
     if (gesamt) {
@@ -393,11 +422,11 @@
     $("f-kette").hidden = ueb || eigeneFelder;
     for (const id of ["f-jahr", "f-vgl", "f-einheit"]) $(id).hidden = eigeneFelder;
     // Nur zeigen, was in dieser Ansicht wirkt: vollständig ausgegraute Auswahlen kosten sonst Platz
-    $("w-land").hidden = $("w-land").disabled;
     $("s-bereich").hidden = [...$("s-bereich").children].every((b) => b.disabled);
     $("b-kombi").hidden = $("s-bereich").hidden;
     $("w-einheit").querySelector('[value="anteil"]').disabled = ueb;
-    $("w-einheit").value = ueb ? uebEinheit() : Z.einheit;
+    for (const o of $("w-einheit").querySelectorAll('[value^="mrd:"]')) o.disabled = ueb;
+    $("w-einheit").value = ueb ? uebEinheit() : Z.einheit + (Z.preise ? ":" + Z.preise : "");
     $("w-faerbung").value = Z.faerbung;
     $("f-faerbung").hidden = Z.ansicht !== "fluss";
     $("b-tabelle").setAttribute("aria-pressed", String(Z.tabelle));
@@ -650,7 +679,7 @@
     for (const ds of aktiveDs()) {
       const s = sicht(ds);
       const V = FF.modell.vorbereiten(ds);
-            const chip = (text, titel, aktion, cls) => {
+      const chip = (text, titel, aktion, cls) => {
         const b = h("button", "chip" + (cls ? " " + cls : ""), null, ziel);
         b.type = "button";
         b.title = titel;
@@ -861,7 +890,7 @@
         h("div", "zf", null, huelle);
         gesten(huelle);
       }
-      karte.querySelector(".diagramm-titel").textContent = `${landName(g.ds.land)} · ${g.ds.titel} · ${Z.jahr}` + (g.ds.jahrStatus[Z.jahr] ? ` (${g.ds.jahrStatus[Z.jahr]})` : "");
+      karte.querySelector(".diagramm-titel").textContent = `${landName(g.ds.land)} · ${g.ds.titel} · ${Z.jahr}` + (g.ds.jahrStatus[Z.jahr] ? ` (${g.ds.jahrStatus[Z.jahr]})` : "") + (realGilt() ? " · " + FF.preise.kurz() : "");
       const huelle = karte.querySelector(".huelle");
       naht(karte, g, ji);
       if (g.fehler) {
@@ -1174,12 +1203,12 @@
       dazu("ausgaben", aus);
       dazu("saldo", ein - aus);
     }
-    if (extra) for (const art of ["einnahmen", "ausgaben", "saldo"]) dazu(art, extra[art][0], extra[art][1]);
+    if (extra) for (const art of ["einnahmen", "ausgaben", "saldo"]) { const f = realGilt() ? FF.preise.faktor(ds.land, Z.jahr, Z.preise) : 1; dazu(art, extra[art][0] * f, extra[art][1] * f); }
     return Object.values(d).some((x) => Math.abs(x[0]) >= 0.5 || Math.abs(x[1]) >= 0.5) ? d : null;
   }
   function kennzahlenZeigen() {
     const liste = aktiveDs();
-    FF.vergleich.kennzahlen($("kennzahlen"), liste.map((ds) => (ds.simId ? dsVon(ds.land, "staat") : ds)), Z.jahr,
+    FF.vergleich.kennzahlen($("kennzahlen"), liste.map((ds) => (ds.simId ? inPreisen(dsVon(ds.land, "staat")) : ds)), Z.jahr,
       Z.vgl ? J.indexOf(Z.vgl) : null, Z.einheit, liste.map(simDelta));
   }
   /* Was die Simulation im gezeigten Diagramm verändert: je Position und Fluss +1 (verbessert den Saldo) oder −1 */
@@ -1258,7 +1287,7 @@
     if (Z.ansicht !== "fluss") return;
     for (const ds of dsListe) {
       const V = FF.modell.vorbereiten(ds);
-            const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
+      const g = graphen.find((x) => x && !x.fehler && x.ds === ds);
       const chips = h("div", "sim-chips", null, ziel);
       const imBild = new Set(g ? g.paare.flatMap((p) => ds.fakten.find((f) => f.id === p.fakt).dims) : []);
       let fremd = 0;
@@ -1272,7 +1301,7 @@
         b.type = "button";
         b.title = titel;
         b.setAttribute("aria-label", titel);
-        h("span", null, `${pre}${k ? k.name : x.id}: ${FF.sim.prozentText(x.f)}`, b);
+        h("span", null, `${k ? k.name : x.id}: ${FF.sim.prozentText(x.f)}`, b);
         b.appendChild(FF.icon("x", "x"));
         b.addEventListener("click", () => { FF.sim.setze(simVon(ds), x.dim, [x.id], 1); alles(false); });
       }
@@ -1285,6 +1314,7 @@
     const ziel = $("hinweise");
     ziel.replaceChildren();
     const texte = new Set();
+    if (realGilt()) texte.add(FF.preise.hinweis(Z.preise, Z.land));
     for (const g of graphen) for (const x of (g && g.hinweise) || []) texte.add((graphen.length > 1 ? g.ds.land + ": " : "") + x);
     // Tabellen mit abweichendem Datenstand: Hinweis, sobald das betroffene Jahr gezeigt oder verglichen wird
     for (const g of graphen) for (const p of (g && g.paare) || []) for (const j of new Set([Z.jahr, Z.vgl])) if (p.jahrHinweis && p.jahrHinweis[j]) texte.add(`${g.ds.land} ${p.jahrHinweis[j]}`);
@@ -1294,7 +1324,7 @@
       if (ds.jahrStatus[Z.jahr] && !ds.jahrFest[Z.jahr] && !genannt) texte.add(`${ds.land} ${Z.jahr}: ${ds.jahrStatus[Z.jahr]}.`);
     }
     for (const x of texte) h("p", null, x, ziel);
-    ziel.hidden = !texte.size || Z.ansicht === "planung"; // betrifft nur die Flussdaten; die Planung nennt ihren Datenstand selbst
+    ziel.hidden = !texte.size || ["planung", "umwelt", "welt", "szenarien"].includes(Z.ansicht); // betrifft nur die Flussdaten; diese Ansichten nennen ihren Datenstand selbst
   }
 
   /* ───────── Zeitansicht ───────── */
@@ -1325,11 +1355,11 @@
     }
     if (jahre.length > 6) info.push(t("Ältere Jahre sind oft gröber gegliedert; „–“ heißt: in diesem Jahr nicht einzeln veröffentlicht."));
     $("zeit-info").textContent = info.join(" · ");
-    const opt = { tooltip, einheit: Z.einheit, jahre, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
+    const opt = { tooltip, einheit: Z.einheit, real: realGilt(), jahre, titel: t("Werte nach {name}", { name: dsListe[0].dims[dim].name }) };
     const anteile = jahre.length <= 6 || Z.einheit === "anteil";
     $("z-stitel").textContent = t(anteile ? "Struktur je Jahr" : "Entwicklung");
     $("z-stext").textContent = anteile ? t("Anteile der sichtbaren Positionen an der Summe (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.")
-      : t("Sichtbare Positionen je Jahr, nominal (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.");
+      : t(realGilt() ? "Sichtbare Positionen je Jahr, real (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier." : "Sichtbare Positionen je Jahr, nominal (ohne interne Zahlungen). Aufklappen und Zusammenführen aus der Flussansicht gelten auch hier.");
     FF.vergleich.struktur($("z-struktur"), bloecke, opt);
     // Legende für Strukturbalken
     const leg = $("z-legende");
@@ -1506,7 +1536,7 @@
     jahrPruefen();
     if (Z.thema) document.documentElement.dataset.thema = Z.thema; else delete document.documentElement.dataset.thema;
     steuerleiste();
-    $("ansicht-fluss").hidden = $("wz").hidden = Z.ansicht !== "fluss";
+    $("ansicht-fluss").hidden = Z.ansicht !== "fluss";
     $("ansicht-zeit").hidden = Z.ansicht !== "zeit";
     $("ansicht-ueberleitung").hidden = Z.ansicht !== "ueberleitung";
     $("ansicht-szenarien").hidden = Z.ansicht !== "szenarien";
@@ -1515,14 +1545,23 @@
     $("ansicht-kette").hidden = Z.ansicht !== "kette";
     $("ansicht-umwelt").hidden = Z.ansicht !== "umwelt";
     $("ansicht-planung").hidden = Z.ansicht !== "planung";
-    // Überleitungen, Szenarien, Kette und Klima beruhen auf Quellen, die es bisher nur für Österreich und Deutschland gibt
+    // Überleitungen, Szenarien und Kette beruhen auf Quellen, die es bisher nur für Österreich und Deutschland gibt
     const fehlt = !mitNationalenQuellen() && NUR_AT_DE.includes(Z.ansicht);
     $("ansicht-fehlt").hidden = !fehlt;
     if (fehlt) {
       $("ansicht-" + Z.ansicht).hidden = true;
-      $("ansicht-fehlt").textContent = t("Diese Ansicht gibt es bisher nur für Österreich und Deutschland. Für {land} zeigen „Flüsse“, „Zeitverlauf“ und „Quellen“ die verfügbaren Daten.", { land: landName(Z.land) });
+      const box = $("ansicht-fehlt");
+      box.replaceChildren();
+      h("p", null, t("Diese Ansicht beruht auf nationalen Quellen, die bisher nur für Österreich und Deutschland ausgewertet sind."), box);
+      const reihe = (text, liste) => {
+        const r = h("p", "fehlt-reihe", null, box);
+        h("span", null, text, r);
+        for (const [name, fn] of liste) { const b = h("button", "btn", name, r); b.type = "button"; b.addEventListener("click", fn); }
+      };
+      reihe(t("Diese Ansicht zeigen für"), ["AT", "DE"].map((l) => [landName(l), () => waehleLand(l)]));
+      reihe(t("{land} ansehen in", { land: landName(Z.land) }), ANSICHTEN.filter((a) => !NUR_AT_DE.includes(a[0]) && a[0] !== "quellen").map((a) => [t(a[2] || a[1]), () => { Z.ansicht = a[0]; alles(); }]));
     }
-    FF.band.stand(Z.ansicht, Z.tabelle, !$("ansicht-fehlt").hidden);
+    FF.band.stand(Z.ansicht, !$("ansicht-fehlt").hidden);
     FF.rahmen.kontext();
     vollbildKlassen();
     kennzahlenZeigen();
@@ -1742,7 +1781,7 @@
 
   /* ───────── Ereignisse ───────── */
   function verdrahten() {
-    $("w-land").addEventListener("change", (ev) => { Z.land = ev.target.value; auswahl.clear(); detail = null; alles(); });
+    $("w-land").addEventListener("change", (ev) => waehleLand(ev.target.value));
     $("w-kette").addEventListener("change", (ev) => {
       Z.kette[Z.bereich] = ev.target.value;
       const mit = jahreMitDaten();
@@ -1758,7 +1797,7 @@
       if (j) setzeJahr(j);
     });
     $("w-vgl").addEventListener("change", (ev) => { Z.vgl = ev.target.value || null; alles(false); });
-    $("w-einheit").addEventListener("change", (ev) => { Z.einheit = ev.target.value; alles(false); });
+    $("w-einheit").addEventListener("change", (ev) => { [Z.einheit, Z.preise = null] = ev.target.value.split(":"); alles(false); });
     $("w-faerbung").addEventListener("change", (ev) => { Z.faerbung = ev.target.value; alles(false); });
     $("w-zeitdim").addEventListener("change", (ev) => { Z.zeitDim[Z.bereich] = ev.target.value; alles(); });
     $("w-von").addEventListener("change", (ev) => { Z.von = ev.target.value; alles(); });
@@ -1770,15 +1809,24 @@
     $("b-einpassen").addEventListener("click", einpassen);
     $("b-tabelle").addEventListener("click", () => { Z.tabelle = !Z.tabelle; alles(false); });
     $("b-vollbild").addEventListener("click", () => setzeVollbild(!vollbild));
-    const dateiname = () => `fiscal-flow_${Z.land}_${Z.bereich}_${Z.jahr}`.toLowerCase();
-    const exportTitel = () => `Fiscal Flow · ${landName(Z.land)} · ${Z.jahr}`;
-    $("x-csv").addEventListener("click", () => FF.export.csv(dateiname(), graphen.filter((g) => !g.fehler).map((g) => {
+    /* Export: in der Flussansicht das Flussdiagramm, sonst die Diagramme und Tabellen der gezeigten Ansicht */
+    const imFluss = () => Z.ansicht === "fluss";
+    const bilder = () => (imFluss() ? (Z.tabelle ? [] : diagrammBilder()) : [...$("ansicht-" + Z.ansicht).querySelectorAll("svg")].filter((x) => x._bild));
+    FF.band.bilder = bilder;
+    const ansichtName = () => { const b = document.querySelector('#s-ansicht [aria-checked="true"]'); return b ? b.textContent.trim() : ""; };
+    const dateiname = () => ["fiscal-flow", Z.land].concat(imFluss() ? [Z.bereich, Z.jahr] : Z.ansicht === "zeit" ? [Z.bereich, "zeitverlauf"] : Z.ansicht === "planung" ? ["planung", Z.pl.t] : ["klima"]).join("_").toLowerCase();
+    const exportTitel = () => `Fiscal Flow · ${landName(Z.land)} · ${imFluss() ? Z.jahr : ansichtName()}` + (realGilt() ? " · " + FF.preise.kurz() : "");
+    const exportQuellen = () => {
+      const namen = imFluss() || Z.ansicht === "zeit" ? [] : [...$("ansicht-" + Z.ansicht).querySelectorAll(".um-quellen li a")].map((a) => a.textContent.trim());
+      return namen.length ? t("Daten: {quellen}; eigene Berechnung und Darstellung.", { quellen: [...new Set(namen)].join(", ") }) : null;
+    };
+    $("x-csv").addEventListener("click", () => FF.export.csv(dateiname(), !imFluss() ? FF.export.tabellen($("ansicht-" + Z.ansicht)) : graphen.filter((g) => !g.fehler).map((g) => {
       const kasten = document.createElement("div");
       flussTabelle(kasten, g);
       return kasten.querySelector("table");
     })));
-    $("x-svg").addEventListener("click", () => FF.export.svg(dateiname(), diagrammBilder(), exportTitel()));
-    $("x-png").addEventListener("click", () => FF.export.png(dateiname(), diagrammBilder(), exportTitel()));
+    $("x-svg").addEventListener("click", () => FF.export.svg(dateiname(), bilder(), exportTitel(), exportQuellen()));
+    $("x-png").addEventListener("click", () => FF.export.png(dateiname(), bilder(), exportTitel(), exportQuellen()));
     $("b-vb-ende").addEventListener("click", () => setzeVollbild(false));
     $("b-auswahl").addEventListener("click", () => wahlZeigen(!document.body.classList.contains("auswahl-offen")));
     // Die aufgeklappte Auswahl liegt über dem Diagramm; ein Griff ins Diagramm schließt sie
@@ -1801,12 +1849,6 @@
     $("b-hilfe-zu").addEventListener("click", () => $("hilfe").close());
     $("hilfe").addEventListener("click", (ev) => { if (ev.target === $("hilfe")) $("hilfe").close(); });
     suchfeld();
-    $("b-optionen").addEventListener("click", () => {
-      const nav = document.querySelector(".steuerung");
-      const offen = !nav.classList.contains("optionen-offen");
-      nav.classList.toggle("optionen-offen", offen);
-      $("b-optionen").setAttribute("aria-expanded", String(offen));
-    });
     $("b-ebenen").addEventListener("click", () => {
       const e = $("ebenen");
       e.hidden = !e.hidden;
@@ -1944,15 +1986,14 @@
   FF.icons.einsetzen();
   // Höhe der Kopfbereiche messen: Oben stehen bleibt nur die Ansichtsleiste (--oben), Kopfzeile und Auswahl rollen weg
   (function messen() {
-    const kopf = document.querySelector(".kopfzeile"), tabs = document.querySelector(".ansichten"), wz = $("wz");
+    const kopf = document.querySelector(".kopfzeile"), tabs = document.querySelector(".ansichten");
     const setze = () => {
       // Bruchteile behalten: gerundete Höhen ließen einen Spalt, durch den der Inhalt beim Rollen schien
       document.documentElement.style.setProperty("--kopf-h", kopf.getBoundingClientRect().height.toFixed(2) + "px");
       document.documentElement.style.setProperty("--oben", Math.max(0, tabs.getBoundingClientRect().height - 1).toFixed(2) + "px");
-      document.documentElement.style.setProperty("--wz", wz.getBoundingClientRect().height.toFixed(2) + "px");
     };
     setze();
-    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); ro.observe(wz); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setze); ro.observe(kopf); ro.observe(tabs); }
   })();
   const starten = () => {
   lade();

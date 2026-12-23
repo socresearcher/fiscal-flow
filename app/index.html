@@ -8,6 +8,16 @@
   <meta name="color-scheme" content="light dark">
   <title>Fiscal Flow – economic output, public finances and social protection in the EU, Norway, Iceland and Switzerland 1995–2025</title>
   <meta name="description" content="Interactive flow diagram of economic output, taxes, government expenditure and social protection in the EU, Norway, Iceland and Switzerland from 1995 to 2025, with sources and cross-checks.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fiscal Flow">
+  <meta property="og:title" content="Fiscal Flow: economy, government and social protection in 30 European countries">
+  <meta property="og:description" content="Interactive diagrams, maps and planning tools on public finances from 1995 to 2025, with sources and cross-checks. English and German.">
+  <meta property="og:url" content="https://fiscal-flow.hobersdorfer.workers.dev/">
+  <meta property="og:image" content="https://fiscal-flow.hobersdorfer.workers.dev/vorschau.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flow diagram of Austria's government revenue and expenditure next to the name Fiscal Flow">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/app.css?v=2.6.0">
+  <link rel="stylesheet" href="css/app.css?v=2.7.0">
 </head>
 <body>
   <!-- Texte: data-t* nennt den deutschen Schlüssel, der Inhalt ist die englische Fassung (siehe js/sprache.js). -->
@@ -45,37 +55,55 @@
     <button type="button" class="btn" id="b-auswahl" aria-expanded="false" title="Country, area, year and more" data-t-title="Land, Bereich, Jahr und mehr"><span data-ic="regler"></span><span data-t="Auswahl">Selection</span></button>
     <button type="button" class="btn" id="b-vb-ende"><span data-ic="vollbild-aus"></span><span data-t="Beenden">Exit</span></button>
   </nav>
-  <div class="steuerung" role="group" aria-label="Selection" data-t-label="Auswahl">
-    <div class="zeile">
-      <select id="w-land" class="land" aria-label="Country" data-t-label="Land"></select>
-      <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
-      <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
-    </div>
-    <div class="zeile" id="z-einstellungen">
-      <label class="feld breit" id="f-kette"><span class="feld-l" data-t="Gliederung">Breakdown</span><select id="w-kette"></select></label>
-      <div class="feld feld-jahr" id="f-jahr"><span id="l-jahr" data-t="Jahr">Year</span>
+  <!-- Bedienelemente des Menübands: js/band.js ordnet sie beim Start in seine Gruppen ein -->
+  <div id="vorrat" hidden>
+    <select id="w-land" class="land" aria-label="Country" data-t-label="Land"></select>
+    <div class="seg" role="radiogroup" aria-label="Area" data-t-label="Bereich" id="s-bereich"></div>
+    <button type="button" class="btn kombi" id="b-kombi" aria-pressed="false"><span data-ic="merge"></span><span data-t="Verbinden">Combine</span></button>
+    <label class="feld breit" id="f-kette"><span class="feld-l" data-t="Gliederung">Breakdown</span><select id="w-kette"></select></label>
+    <div class="feld feld-jahr" id="f-jahr"><span id="l-jahr" data-t="Jahr">Year</span>
         <span class="jahr-reihe">
           <button type="button" class="btn icon" id="b-jahr-zurueck" title="Previous year" aria-label="Previous year" data-t-title="Vorheriges Jahr" data-t-label="Vorheriges Jahr"><span data-ic="chevron-left"></span></button>
           <select id="w-jahr" aria-labelledby="l-jahr"></select>
           <button type="button" class="btn icon" id="b-jahr-vor" title="Next year" aria-label="Next year" data-t-title="Nächstes Jahr" data-t-label="Nächstes Jahr"><span data-ic="chevron-right"></span></button>
           <button type="button" class="btn icon" id="b-abspielen" title="Play the years in sequence" aria-label="Play the years in sequence" data-t-title="Jahre nacheinander abspielen" data-t-label="Jahre nacheinander abspielen" aria-pressed="false"><span data-ic="play"></span></button>
-          <button type="button" class="btn icon" id="b-optionen" title="More settings: comparison year, unit, colouring" aria-label="More settings" data-t-title="Weitere Einstellungen: Vergleichsjahr, Einheit, Färbung" data-t-label="Weitere Einstellungen" aria-expanded="false"><span data-ic="regler"></span></button>
         </span>
-      </div>
-      <label class="feld option" id="f-vgl"><span data-t="Vergleichsjahr">Compare with</span><select id="w-vgl"></select></label>
-      <label class="feld nur-zeit" id="f-von"><span data-t="von">from</span><select id="w-von"></select></label>
-      <label class="feld nur-zeit" id="f-bis"><span data-t="bis">to</span><select id="w-bis"></select></label>
-      <label class="feld option" id="f-einheit"><span data-t="Einheit">Unit</span><select id="w-einheit">
+    </div>
+    <label class="feld option" id="f-vgl"><span data-t="Vergleichsjahr">Compare with</span><span class="kurz" data-t="ggü.">vs</span><select id="w-vgl"></select></label>
+    <label class="feld nur-zeit" id="f-von"><span data-t="von">from</span><select id="w-von"></select></label>
+    <label class="feld nur-zeit" id="f-bis"><span data-t="bis">to</span><select id="w-bis"></select></label>
+    <label class="feld option" id="f-einheit"><span data-t="Einheit">Unit</span><select id="w-einheit">
         <option value="mrd" data-t="Mrd. €">€ bn</option>
+        <option value="mrd:bip" data-t="Mrd. € real (BIP)">€ bn real (GDP)</option>
+        <option value="mrd:hvpi" data-t="Mrd. € real (HVPI)">€ bn real (HICP)</option>
         <option value="anteil" data-t="% der Summe">% of total</option>
         <option value="bip" data-t="% des BIP">% of GDP</option>
-      </select></label>
-      <label class="feld option" id="f-faerbung"><span data-t="Färbung">Colour by</span><select id="w-faerbung">
+    </select></label>
+    <label class="feld option" id="f-faerbung"><span data-t="Färbung">Colour by</span><select id="w-faerbung">
         <option value="kategorie" data-t="Herkunft und Zweck (Kategorien)">Origin and purpose (categories)</option>
         <option value="richtung" data-t="Richtung (Einnahmen/Ausgaben)">Direction (revenue/expenditure)</option>
         <option value="veraenderung" data-t="Veränderung">Change</option>
-      </select></label>
+    </select></label>
+    <div class="suche" role="search">
+        <span data-ic="search" data-ic-klasse="suche-ic"></span>
+        <input type="search" id="w-suche" placeholder="Search items …" data-t-platz="Position suchen …" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suche-liste" aria-label="Search for an item in the diagram (key /)" data-t-label="Position im Diagramm suchen (Taste /)">
+        <ul class="suche-liste" id="suche-liste" role="listbox" aria-label="Results" data-t-label="Treffer" hidden></ul>
     </div>
+    <button type="button" class="btn" id="b-ebenen" aria-label="Levels and filters" title="Levels and filters" data-t-title="Ebenen und Filter" data-t-label="Ebenen und Filter" aria-expanded="false" aria-controls="ebenen"><span data-ic="layers"></span><span data-t="Ebenen">Levels</span></button>
+    <button type="button" class="btn" id="b-tabelle" aria-pressed="false" aria-label="Table instead of diagram" title="Show the flows as a table instead of a diagram" data-t-title="Flüsse als Tabelle statt als Diagramm" data-t-label="Tabelle statt Diagramm"><span data-ic="table"></span><span data-t="Tabelle">Table</span></button>
+    <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
+    <button type="button" class="btn" id="b-szenarien" aria-label="Scenarios" aria-pressed="false" aria-controls="szpanel" title="Show scenario levers next to the diagram" data-t-title="Szenario-Regler neben dem Diagramm zeigen" data-t-label="Szenarien"><span data-ic="regler"></span><span data-t="Regler">Levers</span></button>
+    <div class="gruppe-knoepfe zoom" id="zoomleiste" role="group" aria-label="Zoom" data-t-label="Zoom">
+        <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
+        <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
+        <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
+        <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
+    </div>
+    <span class="seg" role="radiogroup" id="s-simfarbe" aria-label="Simulation colours" data-t-label="Farben der Simulation" title="Green: improves the balance. Red: worsens it." data-t-title="Grün: verbessert den Saldo. Rot: verschlechtert ihn." hidden></span>
+    <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
+    <button type="button" class="btn" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
+    <button type="button" class="btn" id="b-vollbild" aria-label="Full screen" aria-pressed="false" title="Show the diagram in full screen (F)" data-t-title="Diagramm im Vollbild zeigen (F)" data-t-label="Vollbild"><span data-ic="vollbild"></span><span data-t="Vollbild">Full screen</span></button>
   </div>
 
   <main id="inhalt" tabindex="-1">
@@ -83,31 +111,6 @@
     <section class="kennzahlen" id="kennzahlen" aria-label="Official totals" data-t-label="Amtliche Summen"></section>
     <div class="hinweise" id="hinweise" aria-live="polite"></div>
 
-    <!-- Außerhalb der Arbeitsfläche: über Diagramm und Details, im Vollbild am selben Platz -->
-    <div class="werkzeug" id="wz" role="group" aria-label="Diagram tools" data-t-label="Diagrammwerkzeuge">
-      <div class="suche" role="search">
-        <span data-ic="search" data-ic-klasse="suche-ic"></span>
-        <input type="search" id="w-suche" placeholder="Search items …" data-t-platz="Position suchen …" autocomplete="off" spellcheck="false"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suche-liste" aria-label="Search for an item in the diagram (key /)" data-t-label="Position im Diagramm suchen (Taste /)">
-        <ul class="suche-liste" id="suche-liste" role="listbox" aria-label="Results" data-t-label="Treffer" hidden></ul>
-      </div>
-      <button type="button" class="btn" id="b-ebenen" aria-label="Levels and filters" title="Levels and filters" data-t-title="Ebenen und Filter" data-t-label="Ebenen und Filter" aria-expanded="false" aria-controls="ebenen"><span data-ic="layers"></span><span data-t="Ebenen">Levels</span></button>
-      <button type="button" class="btn" id="b-tabelle" aria-pressed="false" aria-label="Table instead of diagram" title="Show the flows as a table instead of a diagram" data-t-title="Flüsse als Tabelle statt als Diagramm" data-t-label="Tabelle statt Diagramm"><span data-ic="table"></span><span data-t="Tabelle">Table</span></button>
-      <button type="button" class="btn" id="b-zuruecksetzen" aria-label="Reset view" title="Reset expanded items, hidden items, groups and focus of this view (can be undone)" data-t-title="Aufklappen, Ausblenden, Gruppen und Fokus dieser Ansicht zurücksetzen (rückgängig machbar)" data-t-label="Ansicht zurücksetzen"><span data-ic="reset"></span><span data-t="Zurücksetzen">Reset</span></button>
-      <button type="button" class="btn" id="b-szenarien" aria-label="Scenarios" aria-pressed="false" aria-controls="szpanel" title="Show scenario levers next to the diagram" data-t-title="Szenario-Regler neben dem Diagramm zeigen" data-t-label="Szenarien"><span data-ic="regler"></span><span data-t="Regler">Levers</span></button>
-      <div class="gruppe-knoepfe zoom" id="zoomleiste" role="group" aria-label="Zoom" data-t-label="Zoom">
-        <button type="button" class="btn icon" id="b-zoom-aus" title="Zoom out" aria-label="Zoom out" data-t-title="Verkleinern" data-t-label="Verkleinern"><span data-ic="zoom-out"></span></button>
-        <button type="button" class="btn zoomwert" id="b-zoom-fit">100%</button>
-        <button type="button" class="btn icon" id="b-zoom-ein" title="Zoom in" aria-label="Zoom in" data-t-title="Vergrößern" data-t-label="Vergrößern"><span data-ic="zoom-in"></span></button>
-        <button type="button" class="btn icon" id="b-einpassen" title="Fit the whole diagram to the width" aria-label="Fit the whole diagram to the width" data-t-title="Ganzes Diagramm auf Breite einpassen" data-t-label="Ganzes Diagramm auf Breite einpassen"><span data-ic="fit"></span></button>
-      </div>
-      <span class="seg" role="radiogroup" id="s-simfarbe" aria-label="Simulation colours" data-t-label="Farben der Simulation" title="Green: improves the balance. Red: worsens it." data-t-title="Grün: verbessert den Saldo. Rot: verschlechtert ihn." hidden></span>
-      <span class="werkzeug-rechts">
-        <button type="button" class="btn" id="b-details" aria-label="Details" aria-pressed="true" aria-controls="panel" title="Show or hide the details (D)" data-t-title="Detailbereich ein- oder ausblenden (D)" data-t-label="Details"><span data-ic="seitenleiste"></span><span data-t="Details">Details</span></button>
-        <button type="button" class="btn" id="b-legende" aria-label="Legend" aria-pressed="true" aria-controls="legende" title="Show or hide the legend (L)" data-t-title="Legende ein- oder ausblenden (L)" data-t-label="Legende"><span data-ic="legende"></span><span data-t="Legende">Legend</span></button>
-        <button type="button" class="btn" id="b-vollbild" aria-label="Full screen" aria-pressed="false" title="Show the diagram in full screen (F)" data-t-title="Diagramm im Vollbild zeigen (F)" data-t-label="Vollbild"><span data-ic="vollbild"></span><span data-t="Vollbild">Full screen</span></button>
-      </span>
-    </div>
     <div class="arbeitsflaeche" id="ansicht-fluss">
       <div class="diagramm-spalte">
         <div class="ebenen" id="ebenen" hidden></div>
@@ -145,7 +148,7 @@
 
     <div class="ueberleitungen" id="ansicht-ueberleitung" hidden></div>
     <div class="szenarien" id="ansicht-szenarien" hidden></div>
-    <p id="ansicht-fehlt" class="fehlt-hinweis" hidden></p>
+    <div id="ansicht-fehlt" class="fehlt-hinweis" hidden></div>
     <div class="quellenansicht" id="ansicht-quellen" hidden></div>
     <div class="weltansicht" id="ansicht-welt" hidden></div>
     <div class="kettenansicht" id="ansicht-kette" hidden></div>
@@ -184,13 +187,18 @@
         <p>Under <em>Scenarios</em> you move policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and see revenue, expenditure and balance next to the official figures of 2024. The calculation is static: no avoidance and no effects on the economy. Amounts with a source come from the study named there; two sources are not automatically compatible, and measures can overlap. The costs of not acting are listed separately and are not added in.</p>
         <h3>Planning</h3>
         <p>Under <em>Planning</em> you see indicators for all 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy. The European Commission forecast is drawn as a dashed line. Change taxes or expenditure by a percentage and see the effect on the balance and on the debt ratio to 2050. After the forecast years the line is a calculation from your assumptions, not a prediction. The country comparison ranks all countries for one indicator and year.</p>
+        <p><em>Prices and purchasing power</em> shows inflation, energy prices and real values. In the scenario you change energy prices or interest rates and see step by step what this means for households, businesses and the public budget. Each step says whether it is official data, a model calculation or an own assumption.</p>
         <p><em>Follow-on costs</em> covers three things that appear in no budget as a single figure: ageing, environmental damage and unemployment. For unemployment you can run a weak economy, a recession or job losses through AI and carry the result into the debt path. The three areas must not be added up.</p>
+        <h3>Nominal and real</h3>
+        <p>Under <em>Unit</em> you convert amounts to 2025 prices. “Real (GDP)” uses the GDP deflator and shows how much economic output stands behind an amount. “Real (HICP)” uses consumer prices and shows what households could buy with it.</p>
         <h3>Years</h3>
         <p>The diagrams go back to 1995, social protection in many countries to 1990. Years differ by country and breakdown. If a year is not available for the chosen breakdown, the app switches to a coarser one and says so. Missing years stay empty.</p>
         <h3>Simulation in the key figures</h3>
         <p>Once you change a lever, every official total shows the simulated value and the difference underneath. In the diagram, changed items are marked; choose between their category colours and the effect on the budget (green improves the balance, red worsens it).</p>
         <h3>Climate</h3>
-        <p>Under <em>Climate</em> you see greenhouse gases next to population, GDP and energy, the IPAT identity I = P × A × T with its decomposition, emissions by economic activity, domestic source and country of origin, and your own pathway to 2050. A pathway is a calculation with your assumed annual rates, not a forecast.</p>
+        <p>Under <em>Climate</em> you see greenhouse gases next to population, GDP and energy, the IPAT identity I = P × A × T with its decomposition, emissions by economic activity, domestic source and country of origin, and your own pathway to 2050, for all 30 countries. A pathway is a calculation with your assumed annual rates, not a forecast. Gaps in the source are named.</p>
+        <h3>Saving diagrams</h3>
+        <p>Under <em>Export</em> you save the diagrams of the flow, time, planning and climate views as an SVG or PNG image with title, legend and sources, and their values as CSV.</p>
         <h3>Globe</h3>
         <p>Under <em>Map</em> you see the globe. It turns by itself; drag to turn it yourself. Selecting a country opens its details from the right: indicators, and the trade flows to the ten largest partners: goods and services in euros for EU and a few other countries (Eurostat), goods only in US dollars for most others (IMF). Where neither reports data, the card says so. Ctrl + mouse wheel or two fingers zoom the map.</p>
         <h3>Zoom and move</h3>
@@ -234,13 +242,18 @@
         <p>Unter <em>Szenarien</em> drehst du an Stellschrauben (Steuern, CO₂-Preis, Vermögensteuer, Pensionen, schädliche Subventionen, Ausgaben) und siehst Einnahmen, Ausgaben und Saldo neben den amtlichen Werten von 2024. Gerechnet wird statisch: ohne Ausweichverhalten und Folgen für die Wirtschaft. Beträge mit Quelle stammen aus der dort genannten Studie; zwei Quellen passen nicht automatisch zusammen, und Maßnahmen können sich überschneiden. Die Kosten des Nicht-Handelns stehen getrennt und werden nicht eingerechnet.</p>
         <h3>Planung</h3>
         <p>Unter <em>Planung</em> stehen Kennzahlen für alle 30 Länder und die EU: Staatsfinanzen, Verteilung, Bevölkerung und Pensionen, Wirtschaft und Arbeit, Klima und Energie. Die Prognose der Europäischen Kommission ist gestrichelt gezeichnet. Du änderst Steuern oder Ausgaben um einen Prozentsatz und siehst die Wirkung auf den Saldo und auf die Schuldenquote bis 2050. Nach den Prognosejahren ist die Linie eine Rechnung aus deinen Annahmen, keine Vorhersage. Der Ländervergleich reiht alle Länder nach einer Kennzahl und einem Jahr.</p>
+        <p><em>Preise und Kaufkraft</em> zeigt Inflation, Energiepreise und reale Werte. Im Szenario änderst du Energiepreise oder Zinsen und siehst Schritt für Schritt, was das für Haushalte, Betriebe und den Staatshaushalt bedeutet. Bei jedem Schritt steht, ob er amtliche Daten, eine Modellrechnung oder eine eigene Annahme ist.</p>
         <p><em>Folgekosten</em> zeigt drei Dinge, die in keinem Haushalt als eine Zahl stehen: Alterung, Umweltschäden und Arbeitslosigkeit. Bei der Arbeitslosigkeit kannst du Konjunkturschwäche, Rezession oder Stellenabbau durch KI durchrechnen und in den Schuldenpfad übernehmen. Die drei Bereiche dürfen nicht zusammengezählt werden.</p>
+        <h3>Nominal und real</h3>
+        <p>Unter <em>Einheit</em> rechnest du Beträge auf Preise von 2025 um. „Real (BIP)“ nutzt den BIP-Deflator und zeigt, wie viel Wirtschaftsleistung hinter einem Betrag steht. „Real (HVPI)“ nutzt die Verbraucherpreise und zeigt, was Haushalte dafür kaufen könnten.</p>
         <h3>Jahre</h3>
         <p>Die Diagramme reichen bis 1995 zurück, der Sozialschutz in vielen Ländern bis 1990. Welche Jahre es gibt, hängt von Land und Gliederung ab. Fehlt ein Jahr in der gewählten Gliederung, wechselt die App auf eine gröbere und weist darauf hin. Fehlende Jahre bleiben leer.</p>
         <h3>Simulation in den Kennzahlen</h3>
         <p>Sobald du eine Stellschraube änderst, steht unter jeder amtlichen Summe der simulierte Wert mit der Differenz. Im Diagramm sind geänderte Positionen markiert; wählbar sind ihre Kategorienfarben oder die Wirkung auf den Haushalt (Grün verbessert den Saldo, Rot verschlechtert ihn).</p>
         <h3>Klima</h3>
-        <p>Unter <em>Klima</em> siehst du Treibhausgase neben Bevölkerung, BIP und Energie, die IPAT-Identität I = P × A × T mit Zerlegung, Emissionen nach Wirtschaftsbereichen, Quellen im Inland und Herkunftsländern sowie deinen eigenen Pfad bis 2050. Ein Pfad ist eine Rechnung mit deinen angenommenen Jahresraten, keine Prognose.</p>
+        <p>Unter <em>Klima</em> siehst du Treibhausgase neben Bevölkerung, BIP und Energie, die IPAT-Identität I = P × A × T mit Zerlegung, Emissionen nach Wirtschaftsbereichen, Quellen im Inland und Herkunftsländern sowie deinen eigenen Pfad bis 2050, für alle 30 Länder. Ein Pfad ist eine Rechnung mit deinen angenommenen Jahresraten, keine Prognose. Lücken der Quelle sind benannt.</p>
+        <h3>Diagramme speichern</h3>
+        <p>Unter <em>Export</em> speicherst du die Diagramme aus Flüssen, Zeitverlauf, Planung und Klima als SVG- oder PNG-Bild mit Titel, Legende und Quellen, die Werte dazu als CSV.</p>
         <h3>Globus</h3>
         <p>Unter <em>Karte</em> siehst du den Globus. Er dreht sich von selbst; durch Ziehen drehst du ihn selbst. Ein Klick auf ein Land öffnet rechts die Details: Kennzahlen und die Handelsströme zu den zehn größten Partnern: für EU-Staaten und einige weitere Länder Waren und Dienstleistungen in Euro (Eurostat), für die meisten übrigen nur Waren in US-Dollar (IMF). Wo beide nichts ausweisen, steht das dort. Strg + Mausrad oder zwei Finger zoomen die Karte.</p>
         <h3>Zoomen und Verschieben</h3>
@@ -281,7 +294,7 @@
         <p>Every figure in the diagrams and tables is an original value published by a statistical office or a sum or difference of such values. Nothing is estimated, and gaps are shown as gaps. The view “Scenarios” is different: it is a calculation with assumptions from the studies named there. The view “Climate” uses Eurostat data, including official estimates (footprint) and an official population projection; its pathways rest on your assumptions. The tables, links and cross-checks are listed under “Sources”.</p>
         <ul class="einfach">
           <li>Source: Eurostat. Content licensed under CC BY 4.0; own selection and calculations.</li>
-          <li>Source: AMECO, European Commission, Directorate-General for Economic and Financial Affairs (planning view). Content licensed under CC BY 4.0; own selection and calculations.</li>
+          <li>Source: AMECO, European Commission, Directorate-General for Economic and Financial Affairs (planning, real values), and Weekly Oil Bulletin (fuel prices). Content licensed under CC BY 4.0; own selection and calculations.</li>
           <li>Follow-on costs: European Commission (2024 Ageing Report), European Environment Agency and International Labour Organization, each under CC BY; single values from the German Environment Agency. Own selection and calculations. The adaptation of the ILO data has not been reviewed or endorsed by the ILO.</li>
           <li>Source: STATISTIK AUSTRIA. The data were edited: own selection and calculations.</li>
           <li>Data source: Statistisches Bundesamt (Destatis), Genesis-Online, <a href="https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413" target="_blank" rel="noopener noreferrer">table 81000-0413</a>, 13 December 2026; data licence <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; own calculations and presentation.</li>
@@ -302,7 +315,7 @@
         <p>Jede Zahl in Diagrammen und Tabellen ist ein veröffentlichter Originalwert eines Statistikamts oder eine Summe bzw. Differenz solcher Werte. Nichts ist geschätzt, Lücken bleiben als Lücken sichtbar. Die Ansicht „Szenarien“ ist etwas anderes: eine Rechnung mit Annahmen aus den dort genannten Studien. Die Ansicht „Klima“ nutzt Eurostat-Daten samt amtlicher Schätzungen (Fußabdruck) und amtlicher Bevölkerungsvorausschätzung; ihre Pfade beruhen auf deinen Annahmen. Tabellen, Links und Gegenproben stehen unter „Quellen“.</p>
         <ul class="einfach">
           <li>Quelle: Eurostat. Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
-          <li>Quelle: AMECO, Europäische Kommission, Generaldirektion Wirtschaft und Finanzen (Planungsansicht). Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
+          <li>Quelle: AMECO, Europäische Kommission, Generaldirektion Wirtschaft und Finanzen (Planung, reale Werte), und Weekly Oil Bulletin (Treibstoffpreise). Inhalte unter CC BY 4.0; eigene Auswahl und Berechnung.</li>
           <li>Folgekosten: Europäische Kommission (Ageing Report 2024), Europäische Umweltagentur und Internationale Arbeitsorganisation, jeweils unter CC BY; Einzelwerte des Umweltbundesamts. Eigene Auswahl und Berechnung. Die Bearbeitung der IAO-Daten hat die IAO weder geprüft noch gebilligt.</li>
           <li>Quelle: STATISTIK AUSTRIA. Die Daten wurden bearbeitet: eigene Auswahl und Berechnung.</li>
           <li>Datenquelle: Statistisches Bundesamt (Destatis), Genesis-Online, <a href="https://www-genesis.destatis.de/datenbank/online/statistic/81000/table/81000-0413" target="_blank" rel="noopener noreferrer">Tabelle 81000-0413</a>, 13.12.2026; Datenlizenz <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>; eigene Berechnung und Darstellung.</li>
@@ -322,42 +335,44 @@
   </dialog>
 
   <footer class="fuss">
-    <p data-t="Daten: Eurostat, Statistik Austria, Statistisches Bundesamt (Destatis), Bundesministerium für Arbeit und Soziales; eigene Berechnung und Darstellung. Alle Werte in Euro zu jeweiligen Preisen. Einzelheiten unter „Quellen“.">Data: Eurostat, Statistics Austria, Federal Statistical Office of Germany (Destatis), Federal Ministry of Labour and Social Affairs (BMAS); own calculations and presentation. All values in euros at current prices. Details under “Sources”.</p>
+    <p data-t="Daten: Eurostat, Statistik Austria, Statistisches Bundesamt (Destatis), Bundesministerium für Arbeit und Soziales; eigene Berechnung und Darstellung. Werte in Euro zu jeweiligen Preisen, sofern nicht als real gekennzeichnet. Einzelheiten unter „Quellen“.">Data: Eurostat, Statistics Austria, Federal Statistical Office of Germany (Destatis), Federal Ministry of Labour and Social Affairs (BMAS); own calculations and presentation. Values in euros at current prices unless marked as real. Details under “Sources”.</p>
     <p><a class="quellcode" href="https://github.com/socresearcher/fiscal-flow" target="_blank" rel="noopener noreferrer"><span data-ic="code"></span><span data-t="Quellcode auf GitHub">Source code on GitHub</span></a></p>
   </footer>
 
-  <script src="daten/fiskaldaten.js?v=2.6.0"></script>
-  <script src="daten/texte-en.js?v=2.6.0"></script>
-  <script src="daten/szenarien.js?v=2.6.0"></script>
-  <script src="daten/umwelt.js?v=2.6.0"></script>
-  <script src="daten/indikatoren.js?v=2.6.0"></script>
-  <script src="daten/folgekosten.js?v=2.6.0"></script>
-  <script src="js/icons.js?v=2.6.0"></script>
-  <script src="js/symbole.js?v=2.6.0"></script>
-  <script src="js/sprache.js?v=2.6.0"></script>
-  <script src="js/adresse.js?v=2.6.0"></script>
-  <script src="js/format.js?v=2.6.0"></script>
-  <script src="js/modell.js?v=2.6.0"></script>
-  <script src="js/simulation.js?v=2.6.0"></script>
-  <script src="js/gesten.js?v=2.6.0"></script>
-  <script src="js/laden.js?v=2.6.0"></script>
-  <script src="js/verbund.js?v=2.6.0"></script>
-  <script src="js/layout.js?v=2.6.0"></script>
-  <script src="js/sankey.js?v=2.6.0"></script>
-  <script src="js/vergleich.js?v=2.6.0"></script>
-  <script src="js/panel.js?v=2.6.0"></script>
-  <script src="js/ueberleitung.js?v=2.6.0"></script>
-  <script src="js/szenarien.js?v=2.6.0"></script>
-  <script src="js/welt.js?v=2.6.0"></script>
-  <script src="js/kettenmodell.js?v=2.6.0"></script>
-  <script src="js/kette.js?v=2.6.0"></script>
-  <script src="js/umwelt.js?v=2.6.0"></script>
-  <script src="js/folgekosten.js?v=2.6.0"></script>
-  <script src="js/planung.js?v=2.6.0"></script>
-  <script src="js/export.js?v=2.6.0"></script>
-  <script src="js/befehle.js?v=2.6.0"></script>
-  <script src="js/band.js?v=2.6.0"></script>
-  <script src="js/rahmen.js?v=2.6.0"></script>
-  <script src="js/app.js?v=2.6.0"></script>
+  <script src="daten/fiskaldaten.js?v=2.7.0"></script>
+  <script src="daten/texte-en.js?v=2.7.0"></script>
+  <script src="daten/szenarien.js?v=2.7.0"></script>
+  <script src="daten/umwelt.js?v=2.7.0"></script>
+  <script src="daten/indikatoren.js?v=2.7.0"></script>
+  <script src="daten/folgekosten.js?v=2.7.0"></script>
+  <script src="daten/preise.js?v=2.7.0"></script>
+  <script src="js/icons.js?v=2.7.0"></script>
+  <script src="js/symbole.js?v=2.7.0"></script>
+  <script src="js/sprache.js?v=2.7.0"></script>
+  <script src="js/adresse.js?v=2.7.0"></script>
+  <script src="js/format.js?v=2.7.0"></script>
+  <script src="js/modell.js?v=2.7.0"></script>
+  <script src="js/simulation.js?v=2.7.0"></script>
+  <script src="js/gesten.js?v=2.7.0"></script>
+  <script src="js/laden.js?v=2.7.0"></script>
+  <script src="js/verbund.js?v=2.7.0"></script>
+  <script src="js/layout.js?v=2.7.0"></script>
+  <script src="js/sankey.js?v=2.7.0"></script>
+  <script src="js/vergleich.js?v=2.7.0"></script>
+  <script src="js/panel.js?v=2.7.0"></script>
+  <script src="js/ueberleitung.js?v=2.7.0"></script>
+  <script src="js/szenarien.js?v=2.7.0"></script>
+  <script src="js/welt.js?v=2.7.0"></script>
+  <script src="js/kettenmodell.js?v=2.7.0"></script>
+  <script src="js/kette.js?v=2.7.0"></script>
+  <script src="js/umwelt.js?v=2.7.0"></script>
+  <script src="js/folgekosten.js?v=2.7.0"></script>
+  <script src="js/preise.js?v=2.7.0"></script>
+  <script src="js/planung.js?v=2.7.0"></script>
+  <script src="js/export.js?v=2.7.0"></script>
+  <script src="js/befehle.js?v=2.7.0"></script>
+  <script src="js/band.js?v=2.7.0"></script>
+  <script src="js/rahmen.js?v=2.7.0"></script>
+  <script src="js/app.js?v=2.7.0"></script>
 </body>
 </html>

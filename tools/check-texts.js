@@ -43,7 +43,8 @@ for (const f of fs.readdirSync(path.join(APP, "js")).filter((x) => x !== "sprach
   }
 }
 require(path.join(APP, "js/folgekosten.js"));
-for (const x of window.FF.folgekosten.TEXTE) used.add(x); // Namen aus Listen, nicht als t("…") im Code
+require(path.join(APP, "js/preise.js"));
+for (const x of [...window.FF.folgekosten.TEXTE, ...window.FF.preise.TEXTE]) used.add(x); // Namen aus Listen, nicht als t("…") im Code
 for (const x of used) if (!(x in EN)) errors.push(`no English version (code): ${x}`);
 
 // 1b. + 2. Markup

@@ -16,7 +16,8 @@ calculations: official forecasts, assumptions from named studies, and your own a
 | Social protection | Receipts, schemes and benefits (ESSPROS; Sozialbudget for Germany) |
 | Chain | From industries through GDP, income and levies to government revenue and expenditure, each link labelled with its type |
 | Map | World comparison of countries on a map or globe, with trade links of one or all countries: GDP, social protection, government finances and more |
-| Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, climate and energy; follow-on costs of ageing, environmental damage and unemployment with scenarios for recession and AI; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
+| Planning | Indicators for 30 countries and the EU: public finances, distribution, population and pensions, economy and labour, prices and purchasing power, climate and energy; price shock scenario from the energy bill to the public budget; follow-on costs of ageing, environmental damage and unemployment with scenarios for recession and AI; European Commission forecast; static effect of tax and spending changes on the balance and on the debt ratio to 2050; country ranking |
+| Climate | Greenhouse gases of 30 countries next to population, GDP and energy: IPAT decomposition, emissions by activity, domestic source and country of origin, own pathway to 2050 |
 | Scenarios | Austria and Germany: policy levers (taxes, CO₂ price, wealth tax, pensions, harmful subsidies, spending) and their static effect on the 2024 budget; environmental taxes and emissions; published estimates of the cost of not acting |
 
 The three areas use different definitions. They are therefore shown as separate diagrams, and the **Bridges** view
@@ -30,8 +31,9 @@ Offline: open `app/index.html` in a browser. No installation, no server, no inte
 
 - Click an item for its meaning, values, calculation and sources.
 - Use the circle next to an item to expand or collapse it.
-- Pick a country, compare two years, or values in billion euros, % of the total and % of GDP.
+- Pick a country, compare two years, or values in billion euros (nominal or at 2025 prices), % of the total and % of GDP.
 - Copy a short link to the current view, such as `/en/economy?country=de`, or switch to a table.
+- Save diagrams as SVG or PNG and their values as CSV.
 - The interface is available in English and German, with a light and a dark theme.
 
 ## Structure
@@ -60,7 +62,7 @@ keeps its address after `#`.
 
 ## Licence
 
-Code: [MIT](LICENSE). Data: terms of Eurostat, the European Commission (AMECO), Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
+Code: [MIT](LICENSE). Data: terms of Eurostat, the European Commission (AMECO, Weekly Oil Bulletin), Statistik Austria, Destatis and BMAS, see [DATA.md](DATA.md).
 Other notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---

@@ -18,7 +18,9 @@
   ];
   // wirken nur in der Flussansicht
   const NUR_FLUSS = ["b-tabelle", "b-ebenen", "b-szenarien", "s-simfarbe", "b-zuruecksetzen", "b-positionen", "b-details",
-    "b-legende", "zoomleiste", "b-vollbild", "x-csv", "x-svg", "x-png"];
+    "b-legende", "zoomleiste", "b-vollbild"];
+  // wirken überall, wo Diagramme mit eigenen Datenreihen stehen
+  const NUR_BILD = ["x-csv", "x-svg", "x-png"], BILD_ANSICHTEN = ["fluss", "zeit", "planung", "umwelt"];
   let band, eigen;
 
   function el(tag, klasse, eltern) {
@@ -66,6 +68,7 @@
         const e = neu[t] || $(t);
         if (!e) continue;
         if (NUR_FLUSS.includes(t)) e.classList.add("nur-fluss");
+        if (NUR_BILD.includes(t)) e.classList.add("nur-bild");
         inhalt.appendChild(e);
       }
       el("span", "gruppe-name", g).dataset.text = name;
@@ -93,6 +96,11 @@
       g.hidden = ![...g.firstChild.children].some((e) => !e.hidden && getComputedStyle(e).display !== "none" && (e !== eigen || e.firstChild));
     }
   }
+  function bildknoepfe() {
+    const ansicht = document.body.dataset.ansicht;
+    $("x-csv").disabled = !BILD_ANSICHTEN.includes(ansicht);
+    $("x-svg").disabled = $("x-png").disabled = !BILD_ANSICHTEN.includes(ansicht) || !FF.band.bilder().length;
+  }
   function texte() {
     for (const e of document.querySelectorAll("[data-text]")) {
       e.textContent = FF.t(e.dataset.text);
@@ -109,14 +117,15 @@
       for (const m of [breit, hoch]) m.addEventListener("change", () => { ordne(); neuZeichnen(); });
     },
     /* Auswahlfelder von Karte, Kette und Klima stehen in der Gruppe „Inhalt“ */
-    felder(leiste) { eigen.replaceChildren(leiste); gruppen(); },
-    stand(ansicht, tabelle, fehlt) {
+    felder(leiste) { eigen.replaceChildren(leiste); gruppen(); queueMicrotask(bildknoepfe); },
+    /* Von app.js gesetzt: die Diagramme der gezeigten Ansicht */
+    bilder: () => [],
+    stand(ansicht, fehlt) {
       if (document.body.dataset.ansicht !== ansicht || fehlt) eigen.replaceChildren();
       document.body.dataset.ansicht = ansicht;
       texte();
-      $("x-csv").disabled = ansicht !== "fluss";
-      $("x-svg").disabled = $("x-png").disabled = ansicht !== "fluss" || tabelle;
-      queueMicrotask(gruppen); // erst wenn die Ansicht fertig aufgebaut ist
+      document.body.classList.toggle("ohne-bild", !BILD_ANSICHTEN.includes(ansicht));
+      queueMicrotask(() => { bildknoepfe(); gruppen(); }); // erst wenn die Ansicht fertig aufgebaut ist
     }
   };
 })(window.FF = window.FF || {});

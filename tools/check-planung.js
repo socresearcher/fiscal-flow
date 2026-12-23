@@ -9,6 +9,8 @@ Object.assign(window.FF, { t: (s) => s, daten: window.FISKAL, sprache: { aktuell
 require(path.join(app, "daten", "indikatoren.js"));
 require(path.join(app, "daten", "folgekosten.js"));
 require(path.join(app, "js", "folgekosten.js"));
+require(path.join(app, "daten", "preise.js"));
+require(path.join(app, "js", "preise.js"));
 require(path.join(app, "js", "planung.js"));
 const K = window.FF.folgekosten.rechnen, F = window.FF_FK, R = window.FF.planung.rechnen, D = window.FF_IND, probleme = [], ohne = [];
 let n = 0;
@@ -78,5 +80,64 @@ for (const { id: land } of window.FISKAL.laender) {
   const x = R.rechne(b, 0, true, null, folge), y = R.rechne(b, folge.bip, true), z0 = R.rechne(b, 0, true);
   x.forEach((q, i) => { if (q[1] != null) pruefe(`${land} ${q[0]} Pfad mit Szenario`, q[1], q[0] > D.prognoseAb ? y[i][1] / (1 - folge.verlust / 100) : z0[i][1], 1e-9); });
 }
+// Preise: reale Werte und Preisschock, unabhängig nachgerechnet
+const PR = window.FF_PREISE, S = window.FF.preise.rechnen, abweichend = [];
+for (const { id: land } of window.FISKAL.laender) {
+  const ds = window.FISKAL.datensaetze.find((d) => d.land === land && d.bereich === "staat"), J = window.FISKAL.jahre;
+  for (const art of ["bip", "hvpi"]) {
+    const real = window.FF.preise.real(ds, art);
+    pruefe(`${land} real = nominal im Basisjahr (${art})`, real.bip.werte[PR.basis], ds.bip.werte[PR.basis], 1e-6);
+    // Quoten dürfen sich durch die Preisbereinigung nicht ändern, und jede Tabellenzeile trägt denselben Faktor wie die Summe
+    for (const j of J) if (real.bip.werte[j] && real.summen[j]) {
+      pruefe(`${land} ${j} Quote real = nominal (${art})`, real.summen[j].ausgaben / real.bip.werte[j], ds.summen[j].ausgaben / ds.bip.werte[j], 1e-12);
+      const i = J.indexOf(j), summe = (d) => d.fakten[0].zeilen.reduce((a, z) => a + (z[z.length - 1][i] || 0), 0), a = summe(ds);
+      if (a && real.fakten[0].jahre.includes(j)) pruefe(`${land} ${j} Zeilen (${art})`, summe(real) / a, real.bip.werte[j] / ds.bip.werte[j], 1e-9);
+    }
+  }
+  // Reales Wachstum aus nominalem BIP der App und Deflator gegen die amtliche Rate; Abweichungen sind Revisionen zwischen den Ausgaben
+  const r = window.FF.preise.real(ds, "bip").bip.werte;
+  for (let j = 1996; j <= PR.basis; j++) { const w = D.werte.wachstum[land][D.jahre.indexOf(j)]; if (r[j] && r[j - 1] && w != null) { n++; const x = (r[j] / r[j - 1] - 1) * 100 - w; if (Math.abs(x) > 0.3) abweichend.push(`${land} ${j} ${x.toFixed(1)}`); } }
+  // Sozialleistungen: AMECO gegen die Flussdaten
+  const h = { ps: 30, po: 50, pw: 70, pc: 60, pi: 80, pz: 1.5, pb: -1 }, s = S.schock(land, h), P = s.P, N = PR.nutzung[land], g = PR.gewicht[land];
+  pruefe(`${land} Sozialleistungen AMECO = Flussdaten`, PR.sozial[land][PR.jahre.indexOf(P.jahr * 1)] * 1000 / P.bip * 100, P.geld, 0.35);
+  if (P.D5 == null && P.D61 == null && PR.steuern[land] && PR.steuern[land][P.jahr]) {
+    const q = PR.steuern[land][P.jahr];
+    pruefe(`${land} Einzelsteuern gov_10a_taxag = Flussdaten`, P.lohnsteuer + P.gewinnsteuer + P.beitraege, q.D51A_C1 + q.D51B_C2 + q.D611 + q.D613, 0.1);
+  }
+  // Preisgleichung durch Wiederholen statt mit der geschlossenen Formel
+  let E = 0; if (N) for (const x of Object.values(N.bereiche)) E += x[0] * 0.3 + x[1] * 0.5;
+  const direkt = g.wohnen * 0.3 + g.oel * 0.5; let pi = direkt;
+  if (N) for (let k = 0; k < 200; k++) pi = direkt + (0.7 * (E + (0.6 * pi / 100) * s.Lu)) / N.verwendung * 100;
+  pruefe(`${land} Teuerung`, s.p, pi, 1e-9);
+  // Kein Geld verschwindet: Mehrkosten der Betriebe = Weitergabe an die Endnachfrage + entgangener Gewinn
+  if (N) pruefe(`${land} Mehrkosten verteilt`, E + (0.6 * pi / 100) * s.Lu, (s.p2 * N.verwendung) / 100 - s.gewinn, 1e-9);
+  const semi = F.arbeit[land].semi, u = F.arbeit[land].unternehmen, lohn = 0.6 * pi;
+  const ein = P.mwst * pi / 100 + P.beitraege * lohn / 100 + P.lohnsteuer * (lohn * s.L + 0.8 * pi * P.geld) / (s.L + P.geld) / 100 + (u ? s.gewinn * u[1] / 100 : 0);
+  const aus = (N ? P.kauf * (N.staat[0] * 0.3 + N.staat[1] * 0.5) / 100 : 0) + (P.kauf + P.sach) * (pi - direkt) / 100 + P.loehne * lohn / 100 + P.geld * 0.8 * pi / 100;
+  pruefe(`${land} Haushalt ohne Zinsen`, s.ohneZins, ein - aus + (semi ? -semi : 0), 1e-9);
+  const null0 = S.schock(land, { ps: 0, po: 0, pw: 100, pc: 100, pi: 100, pz: 0, pb: 0 });
+  pruefe(`${land} ohne Schock keine Wirkung`, Math.abs(null0.saldo) + Math.abs(null0.p) + Math.abs(null0.bip), 0, 1e-12);
+  // Faktoren im Flussdiagramm ergeben denselben Saldo wie die Rechnung (ohne Produktion, die dort keine Position hat)
+  const karte = { ein: window.FF.planung.positionen("ein", land, P.jahr).karte, ausart: window.FF.planung.positionen("ausart", land, P.jahr).karte };
+  const imBild = S.faktoren(s).reduce((a, [dim, id, f]) => { const k = karte[dim].get(id); return a + (k && k.da ? (dim === "ein" ? 1 : -1) * k.wert * (f - 1) : 0); }, 0);
+  pruefe(`${land} Flussdiagramm = Rechnung`, (imBild / P.bip) * 100, s.saldo - (s.produktion || 0), 1e-9);
+  // Pfad: Zinsaufschlag und BIP-Niveau gegen eine eigene Schleife
+  const Z = { land, pl: window.FF.planung.pruefe({ up: true, ps: 30, po: 50, pw: 70, pc: 60, pi: 80, pz: 1.5, pb: -1 }) };
+  R.setze(Z);
+  const b = R.basis(), fo = R.folgen(Z);
+  if (!b) continue;
+  const pfad = R.rechne(b, 0, false, null, fo), teil = PR.faellig[land] ? PR.faellig[land][1] / 100 : 0;
+  let d = null, ab = 0;
+  for (const [j, wert] of pfad) {
+    const zins = j < 2027 ? 0 : 1.5 * Math.min(1, teil * (j - 2026)), i = D.jahre.indexOf(j);
+    if (j <= b.jahr) {
+      const zj = D.werte.zinssatz[land][i], gj = b.wachstum(j);
+      if (j >= 2027) ab = ab * (1 + zj / 100) / (1 + gj / 100) - fo.bip + d * zins / 100 / (1 + gj / 100);
+      d = D.werte.schuld[land][i] + ab;
+    } else d = d * (1 + (b.z + zins) / 100) / (1 + b.g / 100) - b.s - fo.bip;
+    pruefe(`${land} ${j} Pfad mit Preisschock`, wert, j < 2027 ? d : d / (1 + s.bip / 100), 1e-9);
+  }
+}
+if (abweichend.length) console.log(`${abweichend.length} Abweichungen über 0,3 Punkte beim realen Wachstum (Revisionen, kein Fehler): ${abweichend.join(", ")}`);
 console.log(`${n} Prüfungen, ${probleme.length} Probleme; ohne vollständige Schuldenprognose: ${ohne.join(", ") || "keine"}`);
 if (probleme.length) { console.log(probleme.slice(0, 40).join("\n")); process.exit(1); }

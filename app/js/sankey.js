@@ -369,6 +369,26 @@
     const symbolVon = (k) => (k.art === "saldo" || k.art === "auto" || k.art === "gruppe" ? null : FF.symbol(graph.ds, k.dim, k.id));
     const platzIn = (col) => (col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - (knopfSpalten.has(col) ? 28 : 7);
     const symbolSpalten = new Set(L.knoten.filter((k) => platzIn(k.col) >= 108 && modus.get(k.key) && symbolVon(k)).map((k) => k.col));
+    // Zu lange Namen auf zwei Zeilen umbrechen, wenn darüber und darunter nichts steht (Modus 3: zwei Namenszeilen und Wert)
+    const einzugVon = (col) => (knopfSpalten.has(col) ? 28 : 7) + (symbolSpalten.has(col) ? SYMBOL + 5 : 0);
+    const platzFuer = (col) => (col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - einzugVon(col);
+    const ohneCode = (x) => x.replace(/\s*\([^)]*\)\s*$/, "");
+    const oberkante = Math.min(...L.knoten.map((k) => k.y0)) - 8;
+    for (const ks of proSpalte.values()) {
+      const halb = { 1: 6.5, 2: 14, 3: 20.5 };
+      for (const k of ks) {
+        if (modus.get(k.key) !== 2 || messen(ohneCode(k.name)) <= platzFuer(k.col) || !/[\s-]\S/.test(ohneCode(k.name))) continue;
+        const m = (k.y0 + k.y1) / 2;
+        const frei = m - 20.5 >= oberkante && !ks.some((o) => { const b = o !== k && halb[modus.get(o.key)], n = (o.y0 + o.y1) / 2; return b && m - 20.5 < n + b && m + 20.5 > n - b; });
+        if (frei) modus.set(k.key, 3);
+      }
+    }
+    /** Erste Zeile: so viele Wörter, wie passen; Trennstelle ist ein Leerzeichen oder ein Bindestrich */
+    const umbruch = (text, px) => {
+      let teil = 0;
+      for (const m of text.matchAll(/[\s-](?=\S)/g)) { const bis = m.index + 1; if (messen(text.slice(0, bis).trimEnd()) <= px) teil = bis; else break; }
+      return teil ? [text.slice(0, teil).trimEnd(), text.slice(teil)] : null;
+    };
     for (const k of L.knoten) {
       const g = el("g", { class: "kn kn-" + k.art + (opt.auswahl && opt.auswahl.has(k.key) ? " gewaehlt" : "") + (k.kontext ? " kn-kontext" : "") + (opt.effekt && opt.effekt.knoten.has(k.key) ? " kn-sim " + (opt.effekt.knoten.get(k.key) > 0 ? "sim-plus" : "sim-minus") : ""),
         tabindex: "0", role: "button", "data-key": k.key,
@@ -388,20 +408,21 @@
       // Sichtbarer Knopf zum Auf- und Zuklappen (statt nur Doppelklick); nur wo die Beschriftung Platz hat
       const mitKnopf = istKlappbar(k) && md > 0;
       const links = knopfSpalten.has(k.col) ? 28 : 7;
-      const einzug = links + (symbolSpalten.has(k.col) ? SYMBOL + 5 : 0);
+      const einzug = einzugVon(k.col);
+      const oben = md === 3 ? ty - 13 : md === 2 ? ty - 6.5 : ty; // Mitte der ersten Zeile
       const gespiegelt = false; // die Fläche ist offen, Beschriftungen bleiben auf ihrer Seite
       const richtung = gespiegelt ? -1 : 1, anker = gespiegelt ? k.x0 : k.x1;
       const symbol = symbolSpalten.has(k.col) ? symbolVon(k) : null;
       if (symbol) {
         const s = el("g", { class: "lab-sym" + (md ? "" : " lab-aus"), "data-key": k.key,
-          transform: `translate(${gespiegelt ? k.x0 - links - SYMBOL : k.x1 + links} ${(md === 2 ? ty - 6.5 : ty) - SYMBOL / 2}) scale(${SYMBOL / 24})` }, gT);
+          transform: `translate(${gespiegelt ? k.x0 - links - SYMBOL : k.x1 + links} ${oben - SYMBOL / 2}) scale(${SYMBOL / 24})` }, gT);
         for (const d of FF.icons.pfade(symbol)) { el("path", { d, class: "hof" }, s); }
         for (const d of FF.icons.pfade(symbol)) el("path", { d }, s);
       }
       if (mitKnopf) {
         const zu = !k.kannAuf;
         const titel = k.name + ": " + FF.t(k.art === "gruppe" ? "Gruppe auftrennen" : zu ? "zuklappen" : "Unterpositionen aufklappen");
-        const cx = anker + 16 * richtung, cy = md === 2 ? ty - 6.5 : ty;
+        const cx = anker + 16 * richtung, cy = oben;
         const b = el("g", { class: "auf-b" + (zu ? " zu" : ""), tabindex: "0", role: "button", "aria-label": titel, "data-key": k.key }, gA);
         el("title", {}, b).textContent = titel;
         el("rect", { x: cx - 13, y: cy - 13, width: 26, height: 26, class: "auf-treffer" }, b);
@@ -409,9 +430,9 @@
         el("path", { d: zu || k.art === "gruppe" ? `M${cx - 3.5} ${cy}h7` : `M${cx - 3.5} ${cy}h7M${cx} ${cy - 3.5}v7`, class: "auf-zeichen" }, b);
         b._k = k;
       }
-      const platz = (gespiegelt ? Math.min(260, k.x0 - 8) : k.col === letzteSpalte ? randRechts - 2 : spAbst - L.nb - 8) - einzug;
+      const platz = platzFuer(k.col);
       const tx = anker + einzug * richtung;
-      const t = el("text", { x: tx, "text-anchor": gespiegelt ? "end" : "start", y: md === 2 ? ty - 6.5 : ty, class: "lab" + (md ? "" : " lab-aus") + (k.art === "saldo" ? " lab-saldo" : ""), "dominant-baseline": "middle", "data-key": k.key }, gT);
+      const t = el("text", { x: tx, "text-anchor": gespiegelt ? "end" : "start", y: oben, class: "lab" + (md ? "" : " lab-aus") + (k.art === "saldo" ? " lab-saldo" : ""), "dominant-baseline": "middle", "data-key": k.key }, gT);
       const zeichen = mitKnopf ? "" : k.art === "zwischen" ? "− " : k.kannAuf ? "+ " : "";
       const wertText = FF.fmt.wert(k.werte[opt.ji], opt.einheit, basis(k));
       let deltaText = "";
@@ -422,15 +443,17 @@
       const kuerze = (txt, px) => {
         if (messen(txt) <= px) return txt;
         // zuerst den Klammerzusatz (Code wie „(D.61)“) weglassen, erst dann abschneiden
-        const ohne = txt.replace(/\s*\([^)]*\)\s*$/, "");
+        const ohne = ohneCode(txt);
         if (ohne !== txt && messen(ohne) <= px) return ohne;
         let n = ohne.length - 1;
         while (n > 3 && messen(ohne.slice(0, n).trimEnd() + "…") > px) n--;
         return ohne.slice(0, n).trimEnd() + "…";
       };
       const ts1 = el("tspan", { class: "lab-n" }, t);
-      if (md === 2) {
-        ts1.textContent = kuerze(zeichen + k.name, platz);
+      if (md >= 2) {
+        const zeilen = md === 3 ? umbruch(zeichen + ohneCode(k.name), platz) : null;
+        ts1.textContent = zeilen ? zeilen[0] : kuerze(zeichen + k.name, platz);
+        if (zeilen) el("tspan", { class: "lab-n", x: tx, dy: "13" }, t).textContent = kuerze(zeilen[1], platz);
         const ts2 = el("tspan", { class: "lab-w", x: tx, dy: "13" }, t);
         ts2.textContent = wertText;
         if (deltaText) { const ts3 = el("tspan", { class: "lab-d", dx: "5" }, t); ts3.textContent = deltaText; }

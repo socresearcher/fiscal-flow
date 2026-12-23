@@ -326,11 +326,12 @@
     for (const ds of dsListe) {
       const s = h("section", "karte", null, ziel);
       h("h2", null, `${ds.land}: ${ds.titel}`, s);
-      const tj = h("table", "daten kompakt", null, s);
+      const tj = h("table", "daten kompakt pl-karten", null, s);
       const tr0 = h("tr", null, null, h("thead", null, null, tj));
       // Summenspalten aus den Daten (ohne Saldo; das BIP steht immer in der letzten Spalte)
       const arten = Object.keys(ds.summenNamen).filter((a) => a !== "saldo" && a !== "bip");
-      [FF.t("Jahr"), FF.t("Datenstand")].concat(arten.map((a) => ds.summenNamen[a]), [FF.t("BIP")]).forEach((x, i) => { h("th", i < 2 ? null : "zahl", x, tr0).scope = "col"; });
+      const spalten = [FF.t("Jahr"), FF.t("Datenstand")].concat(arten.map((a) => ds.summenNamen[a]), [FF.t("BIP")]);
+      spalten.forEach((x, i) => { h("th", i < 2 ? null : "zahl", x, tr0).scope = "col"; });
       const tb = h("tbody", null, null, tj);
       for (const j of P.jahre.filter((x) => ds.jahrStatus[x] || ds.summen[x]).reverse()) {
         const tr = h("tr", null, null, tb);
@@ -338,6 +339,7 @@
         h("td", null, ds.jahrStatus[j] || "–", tr);
         for (const a of arten) h("td", "zahl", ds.summen[j] && ds.summen[j][a] != null ? FF.fmt.wert(ds.summen[j][a], "mrd") : FF.t("nicht veröffentlicht"), tr);
         h("td", "zahl", FF.fmt.wert(ds.bip.werte[j], "mrd"), tr);
+        [...tr.children].forEach((c, i) => { if (i) c.dataset.l = spalten[i]; }); // Spaltenname für die Kartenansicht am Smartphone
       }
       if (ds.hinweise && ds.hinweise.length) {
         h("h3", null, FF.t("Hinweise und Lücken"), s);

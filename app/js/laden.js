@@ -31,17 +31,32 @@
   }
   const hat = (land) => fertig.has(land) || uebernehmen(land);
 
+  function datei(pfad, beiEnde) {
+    const s = document.createElement("script"), eigen = document.querySelector('script[src*="js/laden.js"]');
+    s.src = pfad + (eigen && eigen.src.includes("?") ? "?" + eigen.src.split("?")[1] : "");
+    s.onload = () => { s.remove(); beiEnde(true); };
+    s.onerror = () => { s.remove(); beiEnde(false); };
+    document.head.appendChild(s);
+  }
+
   /* Lädt ein Land und ruft danach beiFertig(erfolg) auf */
   function land(id, beiFertig) {
     if (hat(id)) { beiFertig(true); return; }
     if (offen.has(id)) { offen.get(id).push(beiFertig); return; }
     offen.set(id, [beiFertig]);
-    const s = document.createElement("script"), eigen = document.querySelector('script[src*="js/laden.js"]');
-    const ende = (gut) => { const liste = offen.get(id) || []; offen.delete(id); s.remove(); for (const f of liste) f(gut); };
-    s.src = "daten/land/" + id + ".js" + (eigen && eigen.src.includes("?") ? "?" + eigen.src.split("?")[1] : "");
-    s.onload = () => ende(uebernehmen(id));
-    s.onerror = () => ende(false);
-    document.head.appendChild(s);
+    const ende = (gut) => { const liste = offen.get(id) || []; offen.delete(id); for (const f of liste) f(gut); };
+    datei("daten/land/" + id + ".js", (gut) => ende(gut && uebernehmen(id)));
   }
-  FF.laden = { land, hat, uebernehmen };
+  /* Klimadaten eines Landes (daten/umwelt/XX.js), gleiches Verfahren */
+  const klimaOffen = new Map();
+  function klima(id, beiFertig) {
+    if (klimaOffen.has(id)) { klimaOffen.get(id).push(beiFertig); return; }
+    klimaOffen.set(id, [beiFertig]);
+    datei("daten/umwelt/" + id + ".js", () => {
+      const liste = klimaOffen.get(id), gut = !!(window.FISKAL_UMWELT && window.FISKAL_UMWELT.laender[id]);
+      klimaOffen.delete(id);
+      for (const f of liste) f(gut);
+    });
+  }
+  FF.laden = { land, klima, hat, uebernehmen };
 })(window.FF = window.FF || {});

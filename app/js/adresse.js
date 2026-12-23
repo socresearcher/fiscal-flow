@@ -19,10 +19,12 @@
   const KLIMA = [["j", "period", null], ["g", "gas", "GHG"], ["m", "measure", "bip"], ["p", "population", null], ["a", "growth", null], ["t", "intensity", null], ["zj", "until", 2040], ["red", "target", 55]];
   // Felder der Planungsansicht → Parameter
   const PLANUNG = [["t", "topic", "haushalt"], ["v", "with", "EU"], ["k", "indicator", null], ["j", "period", null], ["s", "primary", null], ["g", "growth", null], ["z", "interest", null],
-    ["f", "cost", "alterung"], ["al", "joblosses", null], ["aw", "rehired", null], ["ap", "output", null], ["lo", "wage", null], ["mi", "emissioncut", null]];
-  const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", folgekosten: "costs", vergleich: "countries" };
+    ["f", "cost", "alterung"], ["al", "joblosses", null], ["aw", "rehired", null], ["ap", "output", null], ["lo", "wage", null], ["mi", "emissioncut", null],
+    ["n", "quantity", "bip"], ["e", "energy", "strom_haushalt"], ["ps", "power", null], ["po", "fuel", null], ["pw", "passthrough", null], ["pc", "payrise", null], ["pi", "indexation", null], ["pz", "rates", null], ["pb", "gdp", null]];
+  const THEMA = { haushalt: "budget", verteilung: "distribution", demografie: "population", wirtschaft: "economy", klima: "climate", folgekosten: "costs", preise: "prices", vergleich: "countries" };
   const KOSTEN = { alterung: "ageing", umwelt: "environment", arbeit: "unemployment" };
   const EINHEIT = { mrd: "bn", anteil: "share", bip: "gdp" };
+  const PREISE = { bip: "real-gdp", hvpi: "real-cpi" }; // Mrd. € zu Preisen des Basisjahrs, siehe preise.js
   const FAERBUNG = { kategorie: "category", richtung: "direction", veraenderung: "change" };
   const SCHALTER = { tabelle: "table", intern: "internal", zwischen: "sublevels", festerMassstab: "fixedscale" };
   const rueck = (karte, wert) => Object.keys(karte).find((k) => karte[k] === wert);
@@ -84,7 +86,7 @@
       wenn(Z.welt.g, "trade", "all");
       wenn(Z.welt.g && Z.welt.n, "links", Z.welt.n);
       wenn(Z.welt.p !== "globus", "globe", "0");
-      wenn(Z.welt.l.join() !== "AUT", "countries", Z.welt.l.join(",") || "-");
+      wenn(Z.welt.l, "countries", Z.welt.l && (Z.welt.l.join(",") || "-"));
       wenn(Z.welt.d != null, "detail", Z.welt.d || "-");
     }
     if (Z.ansicht === "umwelt" && Z.um) for (const [f, name, vor] of KLIMA) wenn(Z.um[f] != null && Z.um[f] !== vor, name, String(Z.um[f]));
@@ -92,6 +94,7 @@
       for (const [f, name, vor] of PLANUNG) wenn(Z.pl[f] != null && Z.pl[f] !== vor, name, f === "t" ? THEMA[Z.pl.t] : f === "f" ? KOSTEN[Z.pl.f] : String(Z.pl[f]));
       wenn(Z.pl.a, "ageing", "1");
       wenn(Z.pl.ue, "inpath", "1");
+      wenn(Z.pl.up, "pricesinpath", "1");
       wenn(Z.pl.m.length, "measures", FF.planung.alsText(Z.pl.m));
     }
     if (Z.ansicht === "kette" && Z.gk) {
@@ -108,7 +111,8 @@
       }
       wenn(!Z.jahrAuto, "year", Z.jahr);
       wenn(Z.vgl, "compare", Z.vgl);
-      wenn(Z.einheit !== S.einheit, "unit", EINHEIT[Z.einheit]);
+      if (Z.preise && Z.einheit === "mrd" && !ueb) wenn(true, "unit", PREISE[Z.preise]);
+      else wenn(Z.einheit !== S.einheit, "unit", EINHEIT[Z.einheit]);
       if (!ueb) {
         wenn(Z.faerbung !== S.faerbung, "colour", FAERBUNG[Z.faerbung]);
         wenn(Z.schwelle !== S.schwelle, "bundle", String(Z.schwelle));
@@ -154,6 +158,7 @@
       for (const [f, name] of PLANUNG) nimm(name, (v) => { z.pl[f] = f === "t" ? rueck(THEMA, v) : f === "f" ? rueck(KOSTEN, v) : v; });
       nimm("ageing", (v) => { z.pl.a = v === "1"; });
       nimm("inpath", (v) => { z.pl.ue = v === "1"; });
+      nimm("pricesinpath", (v) => { z.pl.up = v === "1"; });
       nimm("measures", (v) => { z.pl.m = FF.planung.ausText(v); });
     }
     if (z.ansicht === "umwelt") {
@@ -168,10 +173,11 @@
       nimm("links", (v) => { z.welt.n = +v; });
       nimm("globe", (v) => { z.welt.p = v === "0" ? "karte" : "globus"; });
       nimm("countries", (v) => { z.welt.l = v.split(","); });
-      nimm("detail", (v) => { z.welt.d = v === "-" ? "" : v; });
+      // Ältere Links nennen das Land nur hier; es gilt für alle Ansichten
+      nimm("detail", (v) => { z.welt.d = v === "-" ? "" : v; if (FF.welt.land(v)) z.land = FF.welt.land(v); });
     }
     nimm("levers", (v) => { z.szp = v === "1"; });
-    nimm("unit", (v) => { z.einheit = rueck(EINHEIT, v); });
+    nimm("unit", (v) => { z.preise = rueck(PREISE, v) || null; z.einheit = z.preise ? "mrd" : rueck(EINHEIT, v); });
     nimm("colour", (v) => { z.faerbung = rueck(FAERBUNG, v); });
     for (const [f, name] of Object.entries(SCHALTER)) nimm(name, (v) => { z[f] = v === "1"; });
     if (z.bereich) {

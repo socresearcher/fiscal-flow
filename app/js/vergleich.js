@@ -109,6 +109,7 @@
         x += w;
       }
     });
+    svg._bild = { titel: opt.titel || FF.t("Struktur je Jahr in Prozent"), legende: legendeVon(bloecke, C) };
     svg.addEventListener("pointermove", (ev) => {
       const r = ev.target.closest(".stueck");
       if (!r) { opt.tooltip.weg(); return; }
@@ -157,6 +158,7 @@
         }
       });
     });
+    svg._bild = { titel: opt.titel, legende: legendeVon(bloecke, C) };
     svg.addEventListener("pointermove", (ev) => {
       const seg = ev.target.closest(".stueck");
       if (!seg) { opt.tooltip.weg(); return; }
@@ -177,6 +179,8 @@
     const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
     return (1.05) / (L + 0.05) < (L + 0.05) / 0.05; // Weiß kontrastärmer als Schwarz
   }
+  /** Legende für den Bildexport: jede gezeichnete Position einmal, mit ihrer Farbe */
+  const legendeVon = (bloecke, C) => [...new Map(bloecke.flatMap((x) => x.daten.zeilen.filter((r) => !r.intern && r.werte.some(Boolean)).map((r) => [r.name, { name: r.name, farbe: farbeFuer(x.ds, r, C) }]))).values()];
   function farbeFuer(ds, r, C) {
     const V = FF.modell.vorbereiten(ds);
     const D = V.dims[r.dim];
@@ -266,7 +270,7 @@
     const tr1 = h("tr", null, null, thead);
     h("th", null, FF.t("Position"), tr1).scope = "col";
     const land = (b) => (bloecke.length > 1 ? b.land + " " : "");
-    const dKopf = FF.t("Δ nominal") + " " + J[a] + "→" + J[z];
+    const dKopf = FF.t(opt.real ? "Δ real" : "Δ nominal") + " " + J[a] + "→" + J[z];
     for (const b of bloecke) { const th = h("th", "zahl delta", land(b) + dKopf, tr1); th.scope = "col"; }
     // Neuestes Jahr zuerst: Es steht so ohne Rollen neben der Position
     const folge = jahre.length > 6 ? [...jahre].reverse() : jahre;
